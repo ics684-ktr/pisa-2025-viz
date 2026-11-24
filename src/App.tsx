@@ -506,7 +506,7 @@ function App() {
 
     // Highlight the country selected on the map or through search with purple colored line.
     if (selectedCountry) {
-      const { iso3 } = selectedCountry;
+      const iso3 = selectedCountry.toString();
       const dot = DOT_POSITIONS[iso3];
       const selectionColor = "#7425BB";
   
