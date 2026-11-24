@@ -496,6 +496,56 @@ function App() {
     },
   ];
 
+    // Highlight the country selected on the map or through search with purple colored line.
+    if (selectedCountry) {
+      const { iso3 } = selectedCountry;
+      const dot = DOT_POSITIONS[iso3];
+      const selectionColor = "#7425BB";
+  
+      if (dot) {
+        filteredData.push({
+          type: "scattergeo",
+          mode: "markers",
+          lat: [dot.lat],
+          lon: [dot.lon],
+          marker: {
+            size: 19,
+            symbol: "circle-open",
+            color: selectionColor,
+            line: { width: 3 },
+          },
+          showlegend: false,
+          hoverinfo: "skip",
+        });
+      } else {
+        const purpleLayers = [
+          { width: 10, color: "rgba(116, 37, 187, 0.16)" },
+          { width: 6, color: "rgba(139, 62, 207, 0.34)" },
+          { width: 3, color: "rgba(116, 37, 187, 0.85)" },
+          { width: 1.5, color: "#E9C7FF" },
+        ];
+  
+        for (const { width, color } of purpleLayers) {
+          filteredData.push({
+            type: "choropleth",
+            locationmode: "ISO-3",
+            locations: [iso3],
+            z: [0],
+            zmin: 0,
+            zmax: 1,
+            colorscale: [
+              [0, "rgba(0,0,0,0)"],
+              [1, "rgba(0,0,0,0)"],
+            ],
+            marker: { line: { color, width } },
+            showscale: false,
+            showlegend: false,
+            hoverinfo: "skip",
+          });
+        }
+      }
+    }
+
   return (
     <div className="page">
       <header>
