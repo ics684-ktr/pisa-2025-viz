@@ -332,6 +332,16 @@ function getCountryCoordinates(iso3: string) {
   };
 }
 
+// this function sorts countries based on its ai use index
+const rankedCountries = withData
+  .flatMap((iso3) => {
+    const score = AIUseIndex[iso3]?.value;
+    if (typeof score !== "number" || !Number.isFinite(score)) return [];
+
+    return [{ iso3, country: Participants[iso3]?.name ?? iso3, score }];
+  })
+  .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
+
 /* The title and source are plain HTML rather than Plotly text,
 so they wrap properly on narrow screens. */
 function App() {
@@ -554,6 +564,22 @@ function App() {
       }
     }
 
+    //it finds where this country is in the sorted list
+    const selectedRankIndex = rankedCountries.findIndex(
+      (row) => row.iso3 === selectedCountry
+    );
+    
+    //to find the countries whose values are closer to the selected country's index
+    const aiUseRanks =
+      selectedRankIndex === -1
+        ? []
+        : rankedCountries
+            .slice(Math.max(0, selectedRankIndex - 2), selectedRankIndex + 3)
+            .map((row) => ({
+              ...row,
+              rank: rankedCountries.findIndex((entry) => entry.score === row.score) + 1,
+            }));
+
   return (
     <div className="page">
       <header>
@@ -689,6 +715,30 @@ function App() {
           </div>
         )}
       </main>
+
+      {aiUseRanks.length > 0 && (
+        <section className="aiUse-ranks" aria-label="AI use ranks">
+          <h3>AI Use ranking</h3>
+
+          <ul>
+            {aiUseRanks.map((row) => (
+              <li key={row.iso3}>
+                <button
+                  type="button"
+                  className="aiUse-ranks__row"
+                  aria-current={row.iso3 === selectedCountry ? "true" : undefined}
+                  onClick={() => handleSelectCountry(row)}
+                >
+                  <span>#{row.rank}</span>
+                  <span>{row.country}</span>
+                  <strong>{signed(row.score)}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )} 
+
       <footer>
         <span>Source: OECD, PISA 2025 Results (Volume I)</span>
       </footer>

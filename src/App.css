@@ -281,7 +281,64 @@
   padding: 10px 12px;
 }
 
+.aiUse-ranks {
+  box-sizing: border-box;
+  width: min(50%, 420px);
+  margin: 16px auto 16px 0;
+  padding: 16px;
+  background: #fcfcfb;
+  border: 1px solid #e1e0d9;
+  border-radius: 14px;
+}
 
+.aiUse-ranks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.aiUse-ranks__row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.aiUse-ranks__row:hover,
+.aiUse-ranks__row[aria-current="true"] {
+  background: #f1e7fb;
+  color: #7425bb;
+}
+
+.aiUse-ranks__row[aria-current="true"] {
+  font-weight: 700;
+}
+
+.aiUse-ranks__row:focus-visible {
+  outline: 2px solid #7425bb;
+  outline-offset: 2px;
+}
+
+.aiUse-ranks h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.aiUse-ranks p {
+  margin: 0 0 12px;
+  color: #52514e;
+  font-size: 0.875rem;
+}
 
 /* Stack the controls on smaller screens. */
 @media (max-width: 760px) {
@@ -307,4 +364,10 @@
   box-shadow: 0 2px 12px rgba(0,0,0,0.15);
   min-width: 200px;
   z-index: 10;
+}
+
+@media (max-width: 640px) {
+  .aiUse-ranks {
+    width: 100%;
+  }
 }
