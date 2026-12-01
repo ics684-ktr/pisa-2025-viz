@@ -5,7 +5,7 @@ import { PAGES } from "./pages";
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Layout />}>
+      <Route element={<Layout />}>
         {PAGES.map((p) => (
           <Route key={p.path} path={p.path} element={p.element} />
         ))}

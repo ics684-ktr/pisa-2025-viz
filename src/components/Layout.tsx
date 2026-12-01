@@ -5,17 +5,13 @@ export default function Layout() {
     return (
         <div className="page">
             <header>
-                <h1>How much do 15-year-olds use AI for school work?</h1>
-                <p>
-                    Index of students' AI use at school (AIUSESCH), PISA 2025. 0 is the
-                    OECD average. Hover over or click a country for details.
-                </p>
-            </header>
-            <nav className="navigation" aria-label="Pages">
+                <h1>Analysis of the PISA 2025 study Results</h1>
+                <nav className="navigation" aria-label="Pages">
                 {PAGES.map((p) => (
                     <NavLink key={p.path} to={p.path} end>{p.label}</NavLink>
                 ))}
             </nav>
+            </header>
             <Outlet />
             <footer>
                 <span>Source: OECD, PISA 2025 Results (Volume I)</span>

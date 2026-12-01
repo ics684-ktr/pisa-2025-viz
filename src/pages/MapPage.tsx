@@ -543,6 +543,11 @@ export default function MapPage() {
                 }));
     return (
         <>
+            <h2> How much do 15-year-olds use AI for School work?</h2>
+            <p className="page-intro">
+                Index of students' AI use at school (AIUSESCH), PISA 2025. 0 is the
+                OECD average. Hover over or click a country for details.
+            </p>
             <div className="map-controls">
                 <CountrySearch
                     participants={Object.entries(Participants).map(([iso3, country]) => ({
