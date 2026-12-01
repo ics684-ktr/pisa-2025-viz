@@ -371,3 +371,36 @@
     width: 100%;
   }
 }
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;   /* wraps onto a second line on narrow screens */
+  gap: 8px;          /* space between links */
+  margin: 16px 0;    /* space above and below the nav */
+}
+
+.navigation a {
+  padding: 8px 14px;
+  border: 1px solid #d5d4ce;
+  border-radius: 8px;
+  color: #0b0b0b;
+  text-decoration: none;
+}
+
+.navigation a:hover {
+  background: #f0f0ed;
+}
+
+/* the link for the page you're on — NavLink adds this attribute automatically */
+.navigation a[aria-current="page"] {
+  background: #0b0b0b;
+  border-color: #0b0b0b;
+  color: #fff;
+}
+
+.page header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
