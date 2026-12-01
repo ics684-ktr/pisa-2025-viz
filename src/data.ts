@@ -2,16 +2,17 @@ import PisaData from "@/pisa_data.json";
 
 type Estimate = { value: number | null; se: number | null; coverage?: string };
 
-type AIUseEntries = {
-    [iso3: string]: Estimate;
-};
+export type Indicator = {
+    label: string;
+    source: {table: string; statlink: string};
+    oecd_average: Estimate;
+    countries: Record<string, Estimate>;
+}
 
-type ScienceScoreEntries = {
-    [iso3: string]: Estimate;
-};
+export type IndicatorKey = keyof typeof PisaData.INDICATORS;
+
+export const Indicators = PisaData.INDICATORS as Record<IndicatorKey, Indicator>;
 
 export const Participants: Record<string, { name: string; caution: boolean }> = PisaData.PARTICIPANTS;
-const Indicators = PisaData.INDICATORS;
-
-export const AIUseIndex: AIUseEntries = Indicators.AIUSESCH.countries;
-export const ScienceScores: ScienceScoreEntries = Indicators.SCIENCE_SCORES.countries;
+export const AIUseIndex = Indicators.AIUSESCH.countries;
+export const ScienceScores = Indicators.SCIENCE_SCORES.countries;

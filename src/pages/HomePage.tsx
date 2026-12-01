@@ -67,7 +67,7 @@ export default function HomePage() {
             <h2>Navigating the Site</h2>
             <p>
                 Use the navigation bar at the top of the page to explore the data. The <Link to="/map">Map</Link> page shows a 
-                world map of AI usage in school, and the <Link to="/stats">Statistics</Link> allows you to explore the data and discover
+                world map of AI usage in schools around the world, and the <Link to="/stats">Statistics</Link> allows you to explore the data and discover
                 trends in student performance. Click on a country in either view to see more details about that country.
             </p>
         </div>

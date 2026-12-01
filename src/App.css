@@ -432,3 +432,52 @@
 .home-materials a:hover {
   text-decoration: none;
 }
+
+.axis-controls {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.axis-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #000000;
+  font-size: 1rem;
+  font-weight: 800;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+select {
+  font-size: 0.75rem;
+  min-height: 44px;
+  border: 2px solid #c787e1;
+  border-radius: 8px;
+  background: #fcfcfb;
+  text-align: center;
+  text-align-last: center;
+  field-sizing: content-box;
+  padding: 0px 14px;
+}
+
+.stats-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.plot-container {
+  min-width: 320px;
+  aspect-ratio: 1;
+  width: 50%;
+}

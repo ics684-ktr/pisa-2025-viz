@@ -79,7 +79,7 @@ const CHAPTER_4: Spreadsheet = {
 
         return {
           ASSESS_AI_OUTPUT: {
-            label: "Students who assess the quality of AI output in lessons (%)",
+            label: "% tasked in lessons to assess AI output",
             oecd_average: assess_ai(average_row),
             countries: mapRows(country_rows, assess_ai),
           },

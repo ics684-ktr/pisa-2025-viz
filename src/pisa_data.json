@@ -755,7 +755,7 @@
       }
     },
     "ASSESS_AI_OUTPUT": {
-      "label": "Students who assess the quality of AI output in lessons (%)",
+      "label": "% tasked in lessons to assess AI output",
       "source": {
         "table": "Table I.B1.4.68",
         "statlink": "https://stat.link/xmra2f"
