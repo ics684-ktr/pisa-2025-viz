@@ -1,6 +1,12 @@
 import Plot from "react-plotly.js";
-import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
-import { Participants, AIUseIndex, ScienceScores } from "@/data";
+import type {
+  Config,
+  Data,
+  Layout,
+  PlotDatum,
+  PlotMouseEvent,
+} from "plotly.js";
+import { Participants, AIUseIndex, ScienceScores, OECDScienceAverage } from "@/data";
 import { useEffect, useRef, useState } from "react";
 import CountrySearch from "@/components/CountrySearch";
 import Countries from "@/countries_coordinates.json";

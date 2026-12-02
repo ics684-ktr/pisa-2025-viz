@@ -15,3 +15,6 @@ const Indicators = PisaData.INDICATORS;
 
 export const AIUseIndex: AIUseEntries = Indicators.AIUSESCH.countries;
 export const ScienceScores: ScienceScoreEntries = Indicators.SCIENCE_SCORES.countries;
+
+export const OECDScienceAverage =
+  Indicators.SCIENCE_SCORES.oecd_average.value;
