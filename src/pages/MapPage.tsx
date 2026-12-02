@@ -1,3 +1,4 @@
+import { parseAsString, useQueryState, useQueryStates } from "nuqs";
 import Plot from "react-plotly.js";
 import type {
   Config,
@@ -315,7 +316,7 @@ const rankedCountries = withData
   .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
 
 export default function MapPage() {
-  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+    const [selectedCountry, setSelectedCountry] = useQueryState("country");
 
   /*  const selectedEntry = AIUseEntries.find(
        (entry) => entry.iso3 === selectedCountry?.iso3
@@ -400,9 +401,9 @@ export default function MapPage() {
   }
 
   //for the filtering feature
-  const [range, setRange] = useState<ValueRange>({
-    min: "",
-    max: "",
+  const [range, setRange] = useQueryStates({
+    min: parseAsString.withDefault(""),
+    max: parseAsString.withDefault(""),
   });
 
   //if min is greater than max, it is invalid
