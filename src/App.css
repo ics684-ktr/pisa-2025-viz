@@ -378,6 +378,44 @@
   z-index: 10;
 }
 
+.map-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.map-dashboard > .map-wrapper {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: clamp(360px, 65vh, 640px);
+}
+
+.map-dashboard > .ai-sidebar {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ai-sidebar > .aiUse-ranks,
+.ai-sidebar > .ai-histogram {
+  width: 100%;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .map-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .map-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
   .aiUse-ranks {
     width: 100%;

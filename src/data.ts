@@ -16,3 +16,6 @@ export const Indicators = PisaData.INDICATORS as Record<IndicatorKey, Indicator>
 export const Participants: Record<string, { name: string; caution: boolean }> = PisaData.PARTICIPANTS;
 export const AIUseIndex = Indicators.AIUSESCH.countries;
 export const ScienceScores = Indicators.SCIENCE_SCORES.countries;
+
+export const OECDScienceAverage =
+  Indicators.SCIENCE_SCORES.oecd_average.value;
