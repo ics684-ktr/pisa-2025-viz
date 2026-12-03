@@ -295,12 +295,12 @@
 
 .aiUse-ranks {
   box-sizing: border-box;
-  width: min(50%, 420px);
-  margin: 16px auto 16px 0;
-  padding: 16px;
-  background: #fcfcfb;
+  padding: 8px 12px;
+  background: #fff;
   border: 1px solid #e1e0d9;
   border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+  font-size: 0.875rem;
 }
 
 .aiUse-ranks ul {
@@ -315,7 +315,7 @@
   gap: 12px;
   align-items: center;
   width: 100%;
-  padding: 10px 12px;
+  padding: 4px 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -326,24 +326,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-.aiUse-ranks__row:hover,
-.aiUse-ranks__row[aria-current="true"] {
-  background: #f1e7fb;
-  color: #7425bb;
+.aiUse-ranks__row:hover {
+  background: #eef3ff;
 }
 
 .aiUse-ranks__row[aria-current="true"] {
+  background: #f1e7fb;
+  color: #7425bb;
   font-weight: 700;
 }
 
 .aiUse-ranks__row:focus-visible {
-  outline: 2px solid #7425bb;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
 .aiUse-ranks h3 {
   margin: 0 0 4px;
-  font-size: 1rem;
+  color: #52514e;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .aiUse-ranks p {
@@ -380,7 +382,7 @@
 
 .map-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
   gap: 16px;
   align-items: start;
 }
@@ -389,12 +391,12 @@
   position: relative;
   min-width: 0;
   width: 100%;
-  height: clamp(360px, 65vh, 640px);
+  height: clamp(360px, 55vh, 520px);
 }
 
 .map-dashboard > .ai-sidebar {
   display: grid;
-  gap: 16px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -425,8 +427,8 @@
 .navigation {
   display: flex;
   flex-wrap: wrap; 
-  justify-content: center;  /* wraps onto a second line on narrow screens */
-  gap: 8px;          /* space between links */  /* space above and below the nav */
+  justify-content: center; 
+  gap: 8px;         
 }
 
 .navigation a {
@@ -475,8 +477,7 @@
   display: flex;
   align-items: flex-start;
   gap: 24px;
-  width: 35%;
-  min-width: 320px;
+  width: 100%;
 }
 
 .axis-label {
@@ -504,13 +505,14 @@ select {
   field-sizing: content-box;
   padding: 0px 14px;
   width: 100%;
-  font-size: clamp(0.75rem, 0.6rem + 0.4w, 1rem);
+  font-size: clamp(0.75rem, 0.6rem + 0.4vw, 1rem);
 }
 
 .stats-layout {
   display: flex;
   flex-direction: column;
   gap: 0px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
 }
 
 .page-header {
@@ -521,29 +523,47 @@ select {
 }
 
 .plot-container {
-  min-width: 320px;
-  aspect-ratio: 1;
-  width: 35%;
+  aspect-ratio: 4/3;
+  width: 100%;
 }
 
 .plot-row {
+  flex-direction: column;
   display: flex;
   align-items: flex-start;
-  gap: 24px;
-  flex-wrap: wrap;   /* box drops below the plot on narrow screens */
+  gap: 8px;
+  flex-wrap: wrap;   
 }
 
 .stats-box {
-  min-width: 220px;
-  padding: 16px;
+  padding: 8px 12px;
   border: 1px solid #d9d9d4;
   border-radius: 8px;
   background: #fafaf8;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 0.875rem;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
 }
 
-.stats-box fieldset { border: none; padding: 0; margin: 0 0 12px; }
-.stats-box legend { font-weight: 700; margin-bottom: 4px; }
-.stats-box label { display: block; cursor: pointer; }
+.stats-box fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  border: none;
+  padding: 0;
+  margin: 0 0 6px;
+}
+
+.stats-box legend { 
+  font-weight: 700; 
+  margin-bottom: 4px; 
+}
+
+.stats-box label { 
+  display: block; 
+  cursor: pointer; 
+}
 
 .stats-values {
   display: grid;
@@ -551,5 +571,69 @@ select {
   gap: 4px 12px;
   margin: 0;
 }
-.stats-values dt { font-weight: 600; }
-.stats-values dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.stats-values dt { 
+  font-weight: 600; 
+}
+
+.stats-values dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-sidebar .stats-layout,
+.ai-sidebar .stats-box {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e1e0d9;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+}
+
+.ai-sidebar .axis-controls {
+  gap: 8px;
+}
+
+.ai-sidebar .axis-label {
+  align-items: stretch;
+  gap: 6px;
+  color: #52514e;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ai-sidebar .axis-label select {
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #d5d4ce;
+  border-radius: 8px;
+  background: #fcfcfb;
+  color: #0b0b0b;
+  font: inherit;
+  text-align: left;
+  text-align-last: left;
+}
+
+.ai-sidebar .axis-label select:focus-visible,
+.ai-sidebar .stats-box input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.ai-sidebar .stats-box h3 {
+  margin: 0 0 6px;
+  color: #52514e;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ai-sidebar .stats-box legend {
+  color: #52514e;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ai-sidebar .stats-box input[type="checkbox"] {
+  accent-color: #2563eb;
+}

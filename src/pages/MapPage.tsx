@@ -7,12 +7,32 @@ import type {
   PlotDatum,
   PlotMouseEvent,
 } from "plotly.js";
-import { Participants, AIUseIndex, ScienceScores, OECDScienceAverage } from "@/data";
-import { useEffect, useRef, useState } from "react";
+import { Participants, AIUseIndex, ScienceScores, OECDScienceAverage, Indicators, type IndicatorKey } from "@/data";
+import { useEffect, useRef, useState, useMemo } from "react";
 import CountrySearch from "@/components/CountrySearch";
 import Countries from "@/countries_coordinates.json";
 
 import ValueFilter from "@/components/ValueFilter";
+
+import { linearRegression, linearRegressionLine } from "simple-statistics";
+import pcorrtest from "@stdlib/stats-pcorrtest";
+
+function joinedIndicatorKeys(xKey: IndicatorKey, yKey: IndicatorKey) {
+  const xCountries = Indicators[xKey].countries;
+  const yCountries = Indicators[yKey].countries;
+
+  return Object.keys(Participants)
+    .map(iso3 => {
+      const country = Participants[iso3];
+      const x = xCountries[iso3];
+      const y = yCountries[iso3];
+      if (!country || !x || !y || x.value === null || y.value === null) return null;
+      return { iso3, country, x, y };
+    })
+    .filter(d => d !== null);
+}
+
+const indicatorKeys = Object.keys(Indicators) as IndicatorKey[];
 
 const COUNTRY_CODES = Object.keys(Participants);
 /* Colours, from the dataviz reference palette. */
@@ -315,21 +335,21 @@ const rankedCountries = withData
   .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
 
 export default function MapPage() {
-    const [selectedCountry, setSelectedCountry] = useQueryState("country");
+  const [selectedCountry, setSelectedCountry] = useQueryState("country");
 
   /*  const selectedEntry = AIUseEntries.find(
        (entry) => entry.iso3 === selectedCountry?.iso3
      ); */
 
-     const [view, setView] = useState(() => {
-        const coordinates = selectedCountry
-          ? getCountryCoordinates(selectedCountry)
-          : null;
-      
-        return coordinates
-          ? { ...coordinates, scale: 4 }
-          : { lat: 0, lon: 0, scale: 1 };
-      });
+  const [view, setView] = useState(() => {
+    const coordinates = selectedCountry
+      ? getCountryCoordinates(selectedCountry)
+      : null;
+
+    return coordinates
+      ? { ...coordinates, scale: 4 }
+      : { lat: 0, lon: 0, scale: 1 };
+  });
 
   const viewRef = useRef(view);
   const animationRef = useRef<number | null>(null);
@@ -546,15 +566,15 @@ export default function MapPage() {
     selectedRankIndex === -1
       ? rankedCountries.slice(0, 5)
       : rankedCountries.slice(
-          Math.max(0, selectedRankIndex - 2),
-          selectedRankIndex + 3
-        )
+        Math.max(0, selectedRankIndex - 2),
+        selectedRankIndex + 3
+      )
   ).map((row) => ({
     ...row,
     rank: rankedCountries.findIndex((entry) => entry.score === row.score) + 1,
   }));
 
-    const oecdScience = OECDScienceAverage;
+  const oecdScience = OECDScienceAverage;
 
 
   const comparisonPoints: {
@@ -587,15 +607,37 @@ export default function MapPage() {
     }
   }
 
+  const [xKey, setXKey] = useState<IndicatorKey>("AIUSESCH");
+  const [yKey, setYKey] = useState<IndicatorKey>("SCIENCE_SCORES");
+
+  const joinedData = useMemo(() => joinedIndicatorKeys(xKey, yKey), [xKey, yKey]);
+  const reg = useMemo(
+    () => linearRegression(joinedData.map(d => [d.x.value!, d.y.value!])),
+    [joinedData]
+  );
+  const line = useMemo(() => linearRegressionLine(reg), [reg]);
+  const minX = useMemo(() => Math.min(...joinedData.map(d => d.x.value!)), [joinedData]);
+  const maxX = useMemo(() => Math.max(...joinedData.map(d => d.x.value!)), [joinedData]);
+
+  const stats = useMemo(() => {
+    const xs = joinedData.map(d => d.x.value!);
+    const ys = joinedData.map(d => d.y.value!);
+    const result = pcorrtest(xs, ys);
+    const r = result.statistic;
+    return { n: xs.length, r, r2: r * r, p: result.pValue };
+  }, [joinedData]);
+
+  const formatP = (p: number) => (p < 0.001 ? "< 0.001" : p.toFixed(3));
+
+  const [show, setShow] = useState({
+    line: true, equation: true, r: false, r2: true, p: true, n: false,
+  });
+  const toggle = (k: keyof typeof show) => setShow(s => ({ ...s, [k]: !s[k] }));
+
   return (
     <>
-            <div className="page-header">
-          <h2> How much do 15-year-olds use AI for school work?</h2>
-          <p className="page-intro">
-            Index of students' AI use at school (AIUSESCH), PISA 2025. 0 is the OECD
-            average. Hover over or click a country for details.
-          </p>
-            </div>
+      <div className="page-header">
+      </div>
       <div className="map-controls">
         <CountrySearch
           participants={Object.entries(Participants).map(([iso3, country]) => ({
@@ -620,79 +662,169 @@ export default function MapPage() {
         </div>
       </div>
       <div className="map-dashboard">
-      <main className="map-wrapper">
-            <Plot
-              data={filteredData}
-              layout={{
-                ...layout,
-                geo: {
-                  ...layout.geo,
-                  center: {
-                    lat: view.lat,
-                    lon: view.lon,
-                  },
-                  projection: {
-                    type: "natural earth",
-                    scale: view.scale,
-                    rotation: { lon: view.lon },
-                  },
+        <main className="map-wrapper">
+          <Plot
+            data={filteredData}
+            layout={{
+              ...layout,
+              geo: {
+                ...layout.geo,
+                center: {
+                  lat: view.lat,
+                  lon: view.lon,
                 },
-              }}
-              config={config}
-              useResizeHandler
-              style={{ width: "100%", height: "100%" }}
-              //event handler for clicking on the map
-              onClick={(event: PlotMouseEvent) => {
-                if (!event?.points.length) return;
-                const point: (PlotDatum & { location?: string }) | undefined =
-                  event.points[0];
+                projection: {
+                  type: "natural earth",
+                  scale: view.scale,
+                  rotation: { lon: view.lon },
+                },
+              },
+            }}
+            config={config}
+            useResizeHandler
+            style={{ width: "100%", height: "100%" }}
+            //event handler for clicking on the map
+            onClick={(event: PlotMouseEvent) => {
+              if (!event?.points.length) return;
+              const point: (PlotDatum & { location?: string }) | undefined =
+                event.points[0];
 
-                const iso3 =
-                  point?.location ??
-                  (typeof point?.customdata === "string"
-                    ? point.customdata
-                    : null);
-                if (!iso3) return;
-                setSelectedCountry(iso3);
-                const coords = COUNTRY_CENTROIDS[iso3];
-                if (coords) {
-                  setView({ lat: coords.lat, lon: coords.lon, scale: 4 });
-                }
-              }}
-            />
-            {/*info panel for the selected country*/}
-            {selectedCountry && (
-              <div className="country-panel">
-                <button
-                  onClick={() => {
-                    setSelectedCountry(null);
-                    setView({ lat: 0, lon: 0, scale: 1 });
-                  }}
-                >
-                  ✕
-                </button>
-                <h2>
-                  {Participants[selectedCountry]?.name ?? selectedCountry}
-                </h2>
-                <p>
-                  AI Use Index:{" "}
-                  {AIUseIndex[selectedCountry]?.value?.toFixed(2) ?? "No data"}
-                </p>
-                <p>
-                  Science Score:{" "}
-                  {ScienceScores[selectedCountry]?.value?.toFixed(2) ??
-                    "No data"}
-                </p>
-              </div>
-            )}
-          </main>
+              const iso3 =
+                point?.location ??
+                (typeof point?.customdata === "string"
+                  ? point.customdata
+                  : null);
+              if (!iso3) return;
+              setSelectedCountry(iso3);
+              const coords = COUNTRY_CENTROIDS[iso3];
+              if (coords) {
+                setView({ lat: coords.lat, lon: coords.lon, scale: 4 });
+              }
+            }}
+          />
+          {/*info panel for the selected country*/}
+          {selectedCountry && (
+            <div className="country-panel">
+              <button
+                onClick={() => {
+                  setSelectedCountry(null);
+                  setView({ lat: 0, lon: 0, scale: 1 });
+                }}
+              >
+                ✕
+              </button>
+              <h2>
+                {Participants[selectedCountry]?.name ?? selectedCountry}
+              </h2>
+              <p>
+                AI Use Index:{" "}
+                {AIUseIndex[selectedCountry]?.value?.toFixed(2) ?? "No data"}
+              </p>
+              <p>
+                Science Score:{" "}
+                {ScienceScores[selectedCountry]?.value?.toFixed(2) ??
+                  "No data"}
+              </p>
+            </div>
+          )}
+        </main>
         <aside className="ai-sidebar" aria-label="AI use statistics">
           <section aria-label="OECD and country comparison">
-            <h3>AI Use vs. Science Score</h3>
+            <div className="stats-layout">
+              <div className="axis-controls">
+                <label className="axis-label">
+                  X axis:
+                  <select value={xKey} onChange={e => setXKey(e.target.value as IndicatorKey)}>
+                    {indicatorKeys.map(key => (
+                      <option key={key} value={key} disabled={key === yKey}>
+                        {Indicators[key].label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="axis-label">
+                  Y axis:
+                  <select value={yKey} onChange={e => setYKey(e.target.value as IndicatorKey)}>
+                    {indicatorKeys.map(key => (
+                      <option key={key} value={key} disabled={key === xKey}>
+                        {Indicators[key].label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="plot-row">
+                <div className="plot-container">
+                  <Plot
+                    config={{ displayModeBar: false }}
+                    data={[{
+                      type: "scatter",
+                      mode: "markers",
+                      showlegend: false,
+                      x: joinedData.map(d => d.x.value),
+                      y: joinedData.map(d => d.y.value),
+                      error_y: {
+                        type: "data",
+                        array: joinedData.map(d => d.y.se),
+                        visible: true,
+                        thickness: 1,
+                        color: "#b5b5b0",
+                      },
+                      text: joinedData.map(d => d.country.name),
+                      hovertemplate: "<b>%{text}</b><br>" + Indicators[xKey].label + ": %{x:.2f}<br>" +
+                        Indicators[yKey].label + ": %{y:.2f}<extra></extra>",
+                      marker: { size: 6, color: "#d3a8e4", opacity: 0.8 },
+                    },
+                    ...(show.line ? [{
+                      type: "scatter" as const,
+                      mode: "lines" as const,
+                      showlegend: false,
+                      hoverinfo: "skip" as const,
+                      x: [minX, maxX],
+                      y: [line(minX), line(maxX)],
+                      line: { color: "black", dash: "dash" as const },
+                    }] : []),
+                    ]}
+                    useResizeHandler
+                    style={{ width: "100%", height: "100%" }}
+                    layout={{
+                      autosize: true,
+                      margin: { t: 20, r: 20, b: 55, l: 55 },
+                      xaxis: { title: { text: Indicators[xKey].label } },
+                      yaxis: { title: { text: Indicators[yKey].label } },
+                      font: { family: "system-ui, sans-serif", color: "#0b0b0b" },
+                    }}
+                  />
+                </div>
+                <aside className="stats-box">
+                  <h3>Explore the data by toggling the options below</h3>
+                  <fieldset>
+                    <legend>Line of Best Fit</legend>
+                    <label><input type="checkbox" checked={show.line} onChange={() => toggle("line")} /> Show Line</label>
+                    <label><input type="checkbox" checked={show.equation} onChange={() => toggle("equation")} /> Equation</label>
+                  </fieldset>
+                  <fieldset>
+                    <legend>Show Statistics</legend>
+                    <label><input type="checkbox" checked={show.r2} onChange={() => toggle("r2")} /> R²</label>
+                    <label><input type="checkbox" checked={show.p} onChange={() => toggle("p")} /> p-value</label>
+                    <label><input type="checkbox" checked={show.r} onChange={() => toggle("r")} /> Correlation (r)</label>
+                    <label><input type="checkbox" checked={show.n} onChange={() => toggle("n")} /> Countries (n)</label>
+                  </fieldset>
+
+                  <dl className="stats-values">
+                    {show.equation && <><dt>Equation:</dt><dd>y = {reg.m.toFixed(2)}x {reg.b >= 0 ? "+" : "−"} {Math.abs(reg.b).toFixed(2)}</dd></>}
+                    {show.r2 && <><dt>R²:</dt><dd>{stats.r2.toFixed(3)}</dd></>}
+                    {show.p && <><dt>p-value:</dt><dd>{formatP(stats.p)}</dd></>}
+                    {show.r && <><dt>r:</dt><dd>{stats.r.toFixed(3)}</dd></>}
+                    {show.n && <><dt>n:</dt><dd>{stats.n}</dd></>}
+                  </dl>
+                </aside>
+              </div>
+            </div >
 
             {oecdScience === null && <p>OECD science average unavailable.</p>}
 
-            <Plot
+            {/* <Plot
               data={[
                 {
                   type: "scatter",
@@ -718,11 +850,9 @@ export default function MapPage() {
               config={{ responsive: true, displayModeBar: false }}
               useResizeHandler
               style={{ display: "block", width: "100%", height: 245 }}
-            />
+            /> */}
 
           </section>
-
-         
 
           {aiUseRanks.length > 0 && (
             <section className="aiUse-ranks" aria-label="AI use ranks">
