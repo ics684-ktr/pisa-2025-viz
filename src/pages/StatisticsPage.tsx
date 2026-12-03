@@ -2,6 +2,8 @@ import Plot from "react-plotly.js";
 import { linearRegression, linearRegressionLine } from "simple-statistics";
 import { Indicators, Participants, type IndicatorKey } from "@/data";
 import { useMemo, useState } from "react";
+import pcorrtest from "@stdlib/stats-pcorrtest";
+
 
 function joinedIndicatorKeys(xKey: IndicatorKey, yKey: IndicatorKey) {
     const xCountries = Indicators[xKey].countries;
@@ -33,6 +35,22 @@ export default function StatisticsPage() {
     const line = useMemo(() => linearRegressionLine(reg), [reg]);
     const minX = useMemo(() => Math.min(...joinedData.map(d => d.x.value!)), [joinedData]);
     const maxX = useMemo(() => Math.max(...joinedData.map(d => d.x.value!)), [joinedData]);
+
+    const stats = useMemo(() => {
+        const xs = joinedData.map(d => d.x.value!);
+        const ys = joinedData.map(d => d.y.value!);
+        const result = pcorrtest(xs, ys);
+        const r = result.statistic;
+        return { n: xs.length, r, r2: r * r, p: result.pValue };
+    }, [joinedData]);
+
+    const formatP = (p: number) => (p < 0.001 ? "< 0.001" : p.toFixed(3));
+
+    const [show, setShow] = useState({
+        line: true, equation: true, r: false, r2: true, p: true, n: false,
+    });
+    const toggle = (k: keyof typeof show) => setShow(s => ({ ...s, [k]: !s[k] }));
+
     return (
         <>
             <div className="page-header">
@@ -65,57 +83,74 @@ export default function StatisticsPage() {
                         </select>
                     </label>
                 </div>
-                <div className="plot-container">
-                    <Plot
-                        config={{ displayModeBar: false }}
-                        data={[{
-                            type: "scatter",
-                            mode: "markers",
-                            showlegend: false,
-                            x: joinedData.map(d => d.x.value),
-                            y: joinedData.map(d => d.y.value),
-                            error_y: {
-                                type: "data",
-                                array: joinedData.map(d => d.y.se),
-                                visible: true,
-                                thickness: 1,
-                                color: "#b5b5b0",
+                <div className="plot-row">
+                    <div className="plot-container">
+                        <Plot
+                            config={{ displayModeBar: false }}
+                            data={[{
+                                type: "scatter",
+                                mode: "markers",
+                                showlegend: false,
+                                x: joinedData.map(d => d.x.value),
+                                y: joinedData.map(d => d.y.value),
+                                error_y: {
+                                    type: "data",
+                                    array: joinedData.map(d => d.y.se),
+                                    visible: true,
+                                    thickness: 1,
+                                    color: "#b5b5b0",
+                                },
+                                text: joinedData.map(d => d.country.name),
+                                hovertemplate: "<b>%{text}</b><br>" + Indicators[xKey].label + ": %{x:.2f}<br>" +
+                                    Indicators[yKey].label + ": %{y:.2f}<extra></extra>",
+                                marker: { size: 6, color: "#d3a8e4", opacity: 0.8 },
                             },
-                            text: joinedData.map(d => d.country.name),
-                            hovertemplate: "<b>%{text}</b><br>" + Indicators[xKey].label + ": %{x:.2f}<br>" +
-                                Indicators[yKey].label + ": %{y:.2f}<extra></extra>",
-                            marker: { size: 6, color: "#d3a8e4", opacity: 0.8 },
-                        },
-                        {
-                            type: "scatter",
-                            mode: "lines+text",
-                            showlegend: false,
-                            x: [minX, maxX],
-                            y: [line(minX), line(maxX)],
-                            line: { color: "black", dash: "dash" },
-                        }]}
-                        useResizeHandler
-                        style={{ width: "100%", height: "100%" }}
-                        layout={{
-                            autosize: true,
-                            margin: { t: 20, r: 20, b: 80, l: 80 },
-                            xaxis: { title: { text: Indicators[xKey].label } },
-                            yaxis: { title: { text: Indicators[yKey].label } },
-                            annotations: [{
-                                x: maxX,
-                                y: line(maxX),
-                                xref: "x",
-                                yref: "y",
-                                text: `y = ${reg.m.toFixed(2)}x + ${reg.b.toFixed(2)}`,
-                                showarrow: false,
-                                yshift: -12,
-                                xshift: 15,
-                            }],
-                            font: { family: "system-ui, sans-serif", color: "#0b0b0b" },
-                        }}
-                    />
+                            ...(show.line ? [{
+                                type: "scatter" as const,
+                                mode: "lines" as const,
+                                showlegend: false,
+                                hoverinfo: "skip" as const,
+                                x: [minX, maxX],
+                                y: [line(minX), line(maxX)],
+                                line: { color: "black", dash: "dash" as const },
+                            }] : []),
+                            ]}
+                            useResizeHandler
+                            style={{ width: "100%", height: "100%" }}
+                            layout={{
+                                autosize: true,
+                                margin: { t: 20, r: 20, b: 80, l: 80 },
+                                xaxis: { title: { text: Indicators[xKey].label } },
+                                yaxis: { title: { text: Indicators[yKey].label } },
+                                font: { family: "system-ui, sans-serif", color: "#0b0b0b" },
+                            }}
+                        />
+                    </div>
+                    <aside className="stats-box">
+                        <h3>Statistics</h3>
+                        <fieldset>
+                            <legend>Line of Best Fit</legend>
+                            <label><input type="checkbox" checked={show.line} onChange={() => toggle("line")} /> Show Line</label>
+                            <label><input type="checkbox" checked={show.equation} onChange={() => toggle("equation")} /> Equation</label>
+                        </fieldset>
+                        <fieldset>
+                            <legend>Show</legend>
+                            <label><input type="checkbox" checked={show.r2} onChange={() => toggle("r2")} /> R²</label>
+                            <label><input type="checkbox" checked={show.p} onChange={() => toggle("p")} /> p-value</label>
+                            <label><input type="checkbox" checked={show.r} onChange={() => toggle("r")} /> Correlation (r)</label>
+                            <label><input type="checkbox" checked={show.n} onChange={() => toggle("n")} /> Countries (n)</label>
+                        </fieldset>
+
+                        <dl className="stats-values">
+                            {show.equation && <><dt>Equation</dt><dd>y = {reg.m.toFixed(2)}x {reg.b >= 0 ? "+" : "−"} {Math.abs(reg.b).toFixed(2)}</dd></>}
+                            {show.r2 && <><dt>R²</dt><dd>{stats.r2.toFixed(3)}</dd></>}
+                            {show.p && <><dt>p-value</dt><dd>{formatP(stats.p)}</dd></>}
+                            {show.r && <><dt>r</dt><dd>{stats.r.toFixed(3)}</dd></>}
+                            {show.n && <><dt>n</dt><dd>{stats.n}</dd></>}
+                        </dl>
+                    </aside>
                 </div>
-            </div>
+            </div >
         </>
     );
 }

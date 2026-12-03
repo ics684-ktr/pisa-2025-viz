@@ -475,6 +475,8 @@
   display: flex;
   align-items: flex-start;
   gap: 24px;
+  width: 35%;
+  min-width: 320px;
 }
 
 .axis-label {
@@ -487,6 +489,8 @@
   font-weight: 800;
   max-width: 100%;
   cursor: pointer;
+  flex: 1;
+  min-width: 0;
 }
 
 select {
@@ -499,6 +503,8 @@ select {
   text-align-last: center;
   field-sizing: content-box;
   padding: 0px 14px;
+  width: 100%;
+  font-size: clamp(0.75rem, 0.6rem + 0.4w, 1rem);
 }
 
 .stats-layout {
@@ -517,5 +523,33 @@ select {
 .plot-container {
   min-width: 320px;
   aspect-ratio: 1;
-  width: 32%;
+  width: 35%;
 }
+
+.plot-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;   /* box drops below the plot on narrow screens */
+}
+
+.stats-box {
+  min-width: 220px;
+  padding: 16px;
+  border: 1px solid #d9d9d4;
+  border-radius: 8px;
+  background: #fafaf8;
+}
+
+.stats-box fieldset { border: none; padding: 0; margin: 0 0 12px; }
+.stats-box legend { font-weight: 700; margin-bottom: 4px; }
+.stats-box label { display: block; cursor: pointer; }
+
+.stats-values {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.stats-values dt { font-weight: 600; }
+.stats-values dd { margin: 0; font-variant-numeric: tabular-nums; }
