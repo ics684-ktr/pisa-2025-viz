@@ -1,3 +1,4 @@
+import { parseAsString, useQueryState, useQueryStates } from "nuqs";
 import Plot from "react-plotly.js";
 import type {
   Config,
@@ -12,7 +13,6 @@ import CountrySearch from "@/components/CountrySearch";
 import Countries from "@/countries_coordinates.json";
 
 import ValueFilter from "@/components/ValueFilter";
-import type { ValueRange } from "@/components/ValueFilter";
 
 const COUNTRY_CODES = Object.keys(Participants);
 /* Colours, from the dataviz reference palette. */
@@ -315,17 +315,21 @@ const rankedCountries = withData
   .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
 
 export default function MapPage() {
-  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+    const [selectedCountry, setSelectedCountry] = useQueryState("country");
 
   /*  const selectedEntry = AIUseEntries.find(
        (entry) => entry.iso3 === selectedCountry?.iso3
      ); */
 
-  const [view, setView] = useState({
-    lat: 0,
-    lon: 0,
-    scale: 1,
-  });
+     const [view, setView] = useState(() => {
+        const coordinates = selectedCountry
+          ? getCountryCoordinates(selectedCountry)
+          : null;
+      
+        return coordinates
+          ? { ...coordinates, scale: 4 }
+          : { lat: 0, lon: 0, scale: 1 };
+      });
 
   const viewRef = useRef(view);
   const animationRef = useRef<number | null>(null);
@@ -400,9 +404,9 @@ export default function MapPage() {
   }
 
   //for the filtering feature
-  const [range, setRange] = useState<ValueRange>({
-    min: "",
-    max: "",
+  const [range, setRange] = useQueryStates({
+    min: parseAsString.withDefault(""),
+    max: parseAsString.withDefault(""),
   });
 
   //if min is greater than max, it is invalid

@@ -4,11 +4,14 @@ import './index.css'
 import "@/App.css"
 import App from './App.tsx'
 import { HashRouter } from 'react-router'
+import { NuqsAdapter } from "nuqs/adapters/react";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HashRouter>
-      <App />
-    </HashRouter>
+    <NuqsAdapter>
+      <HashRouter>
+        <App />
+      </HashRouter>
+    </NuqsAdapter>
   </StrictMode>,
 )
