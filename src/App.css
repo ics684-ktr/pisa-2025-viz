@@ -368,16 +368,124 @@
   }
 }
 
+.map-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
 .country-panel {
+  position: relative;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e1e0d9;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+}
+
+.country-panel button {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
-  background: white;
+  top: 6px;
+  right: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
   border-radius: 8px;
-  padding: 1rem;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
-  min-width: 200px;
-  z-index: 10;
+  background: transparent;
+  color: #52514e;
+  font: inherit;
+  cursor: pointer;
+}
+
+.country-panel button:hover {
+  background: #f0f0ed;
+}
+
+.country-panel button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.country-panel h2 {
+  padding-right: 40px; 
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.country-panel__meta {
+  margin: 2px 0 10px;
+  color: #52514e;
+  font-size: 0.8rem;
+}
+
+.country-panel__values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.country-panel__item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fcfcfb;
+  border: 1px solid #efeee9;
+}
+
+.country-panel__item dt {
+  color: #52514e;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.country-panel__item dd {
+  margin: 0;
+}
+
+.country-panel__value {
+  margin-top: 2px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.country-panel__value--missing {
+  color: #73726b;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.country-panel__ci {
+  color: #73726b;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.country-panel__diff {
+  color: #52514e;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.country-panel__notes {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #73726b;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.country-panel__notes + .country-panel__notes {
+  margin-top: 2px;
+}
+
+.country-panel--empty {
+  margin: 0;
+  color: #52514e;
+  font-size: 0.85rem;
 }
 
 .map-dashboard {
@@ -387,7 +495,7 @@
   align-items: start;
 }
 
-.map-dashboard > .map-wrapper {
+.map-column > .map-wrapper {
   position: relative;
   min-width: 0;
   width: 100%;

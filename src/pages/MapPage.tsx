@@ -334,12 +334,33 @@ const rankedCountries = withData
   })
   .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
 
+const PANEL_INDICATORS: {
+  key: IndicatorKey;
+  label: string;
+  digits: number;
+  unit?: string;
+  vsOecd: boolean;
+}[] = [
+    { key: "AIUSESCH", label: "AI use index", digits: 2, vsOecd: false },
+    { key: "ASSESS_AI_OUTPUT", label: "Asked to assess AI output", digits: 1, unit: "%", vsOecd: true },
+    { key: "SCIENCE_SCORES", label: "Science", digits: 0, vsOecd: true },
+    { key: "READING_SCORES", label: "Reading", digits: 0, vsOecd: true },
+    { key: "MATHEMATICS_SCORES", label: "Mathematics", digits: 0, vsOecd: true },
+    { key: "COMPUTATIONAL_PROBLEM_SOLVING_SCORES", label: "Computational problem-solving", digits: 0, vsOecd: true },
+  ];
+
+function signedTo(v: number, digits: number) {
+  const rounded = Number(v.toFixed(digits));
+  return (rounded > 0 ? "+" : rounded < 0 ? "−" : "") + Math.abs(rounded).toFixed(digits);
+}
+
+const COVERAGE_NOTES: Record<string, string> = {
+  "†": "Estimate covers 50–75% of the population.",
+  "‡": "Estimate covers less than 50% of the population.",
+};
+
 export default function MapPage() {
   const [selectedCountry, setSelectedCountry] = useQueryState("country");
-
-  /*  const selectedEntry = AIUseEntries.find(
-       (entry) => entry.iso3 === selectedCountry?.iso3
-     ); */
 
   const [view, setView] = useState(() => {
     const coordinates = selectedCountry
@@ -634,6 +655,15 @@ export default function MapPage() {
   });
   const toggle = (k: keyof typeof show) => setShow(s => ({ ...s, [k]: !s[k] }));
 
+  const selectedCoverageMarks: string[] = selectedCountry
+    ? [...new Set(
+      PANEL_INDICATORS.flatMap(({ key }) => {
+        const mark = Indicators[key].countries[selectedCountry]?.coverage;
+        return mark ? [mark] : [];
+      })
+    )]
+    : [];
+
   return (
     <>
       <div className="page-header">
@@ -662,50 +692,54 @@ export default function MapPage() {
         </div>
       </div>
       <div className="map-dashboard">
-        <main className="map-wrapper">
-          <Plot
-            data={filteredData}
-            layout={{
-              ...layout,
-              geo: {
-                ...layout.geo,
-                center: {
-                  lat: view.lat,
-                  lon: view.lon,
+        <div className="map-column">
+          <main className="map-wrapper">
+            <Plot
+              data={filteredData}
+              layout={{
+                ...layout,
+                geo: {
+                  ...layout.geo,
+                  center: {
+                    lat: view.lat,
+                    lon: view.lon,
+                  },
+                  projection: {
+                    type: "natural earth",
+                    scale: view.scale,
+                    rotation: { lon: view.lon },
+                  },
                 },
-                projection: {
-                  type: "natural earth",
-                  scale: view.scale,
-                  rotation: { lon: view.lon },
-                },
-              },
-            }}
-            config={config}
-            useResizeHandler
-            style={{ width: "100%", height: "100%" }}
-            //event handler for clicking on the map
-            onClick={(event: PlotMouseEvent) => {
-              if (!event?.points.length) return;
-              const point: (PlotDatum & { location?: string }) | undefined =
-                event.points[0];
+              }}
+              config={config}
+              useResizeHandler
+              style={{ width: "100%", height: "100%" }}
+              //event handler for clicking on the map
+              onClick={(event: PlotMouseEvent) => {
+                if (!event?.points.length) return;
+                const point: (PlotDatum & { location?: string }) | undefined =
+                  event.points[0];
 
-              const iso3 =
-                point?.location ??
-                (typeof point?.customdata === "string"
-                  ? point.customdata
-                  : null);
-              if (!iso3) return;
-              setSelectedCountry(iso3);
-              const coords = COUNTRY_CENTROIDS[iso3];
-              if (coords) {
-                setView({ lat: coords.lat, lon: coords.lon, scale: 4 });
-              }
-            }}
-          />
-          {/*info panel for the selected country*/}
-          {selectedCountry && (
-            <div className="country-panel">
+                const iso3 =
+                  point?.location ??
+                  (typeof point?.customdata === "string"
+                    ? point.customdata
+                    : null);
+                if (!iso3) return;
+                setSelectedCountry(iso3);
+                const coords = COUNTRY_CENTROIDS[iso3];
+                if (coords) {
+                  setView({ lat: coords.lat, lon: coords.lon, scale: 4 });
+                }
+              }}
+            />
+          </main>
+          {/*info panel for the selected country, shown below the map*/}
+          {selectedCountry ? (
+            <section className="country-panel" aria-label="Selected country details">
               <button
+                type="button"
+                aria-label="Clear selected country"
                 onClick={() => {
                   setSelectedCountry(null);
                   setView({ lat: 0, lon: 0, scale: 1 });
@@ -716,18 +750,64 @@ export default function MapPage() {
               <h2>
                 {Participants[selectedCountry]?.name ?? selectedCountry}
               </h2>
-              <p>
-                AI Use Index:{" "}
-                {AIUseIndex[selectedCountry]?.value?.toFixed(2) ?? "No data"}
+              <p className="country-panel__meta">
+                {selectedRankIndex === -1
+                  ? "Not ranked for AI use (no data)"
+                  : `#${selectedRankIndex + 1} of ${rankedCountries.length} for AI use at school`}
               </p>
-              <p>
-                Science Score:{" "}
-                {ScienceScores[selectedCountry]?.value?.toFixed(2) ??
-                  "No data"}
-              </p>
-            </div>
+
+              <dl className="country-panel__values">
+                {PANEL_INDICATORS.map(({ key, label, digits, unit = "", vsOecd }) => {
+                  const estimate = Indicators[key].countries[selectedCountry];
+                  const oecd = Indicators[key].oecd_average.value;
+                  const value = estimate?.value ?? null;
+                  const se = estimate?.se ?? null;
+
+                  return (
+                    <div key={key} className="country-panel__item">
+                      <dt>{label}</dt>
+                      {value === null ? (
+                        <dd className="country-panel__value country-panel__value--missing">No data</dd>
+                      ) : (
+                        <>
+                          <dd className="country-panel__value">
+                            {key === "AIUSESCH" ? signedTo(value, digits) : value.toFixed(digits)}
+                            {unit}
+                            {estimate?.coverage && <sup>{estimate.coverage}</sup>}
+                            {se !== null && (
+                              <span className="country-panel__ci"> ± {(1.96 * se).toFixed(digits)}</span>
+                            )}
+                          </dd>
+                          {vsOecd && oecd !== null && (
+                            <dd className="country-panel__diff">
+                              {signedTo(value - oecd, digits)} vs OECD avg
+                            </dd>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </dl>
+
+              {(selectedCoverageMarks.length > 0 || Participants[selectedCountry]?.caution) && (
+                <ul className="country-panel__notes">
+                  {selectedCoverageMarks.map((mark) => (
+                    <li key={mark}>{mark} {COVERAGE_NOTES[mark]}</li>
+                  ))}
+                  {Participants[selectedCountry]?.caution && (
+                    <li>Caution: PISA sampling standards not met.</li>
+                  )}
+                </ul>
+              )}
+              <p className="country-panel__notes">± is the 95% margin of error.</p>
+            </section>
+          ) : (
+            <p className="country-panel country-panel--empty">
+              Select a country on the map, in the search, or in the ranking to see its details.
+            </p>
           )}
-        </main>
+        </div>
         <aside className="ai-sidebar" aria-label="AI use statistics">
           <section aria-label="OECD and country comparison">
             <div className="stats-layout">
