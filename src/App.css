@@ -517,5 +517,5 @@ select {
 .plot-container {
   min-width: 320px;
   aspect-ratio: 1;
-  width: 50%;
+  width: 32%;
 }

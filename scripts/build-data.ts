@@ -114,6 +114,70 @@ const CHAPTER_2: Spreadsheet = {
         }
       },
     },
+    {
+      sheet_name: "Table I.B1.2a.2",
+      parse: rows => {
+        const average_row = findRow(rows, "OECD average")
+        const country_rows = findCountryRows(rows)
+
+        /* A country's average reading score */
+        const reading = (row: Row) => ({
+          value: num(row.B),        // country mean
+          se: num(row.C),           // its standard error
+        })
+
+        return {
+          READING_SCORES: {
+            label: "Mean score in reading",
+            oecd_average: reading(average_row),
+            countries: mapRows(country_rows, reading),
+          },
+        }
+      }
+    },
+    {
+      sheet_name: "Table I.B1.2a.3",
+      parse: rows => {
+        const average_row = findRow(rows, "OECD average")
+        const country_rows = findCountryRows(rows)
+
+        /* A country's average math score */
+        const mathematics = (row: Row) => ({
+          value: num(row.B),        // country mean
+          se: num(row.C),           // its standard error
+        })
+
+        return {
+          MATHEMATICS_SCORES: {
+            label: "Mean score in mathematics",
+            oecd_average: mathematics(average_row),
+            countries: mapRows(country_rows, mathematics),
+          },
+        }
+      }
+    },
+    {
+      sheet_name: "Table I.B1.2a.4",
+      parse: rows => {
+        const average_row = findRow(rows, "OECD average")
+        const country_rows = findCountryRows(rows)
+
+
+        /* A country's average computational problem-solving score */
+        const COMPUTATIONAL_PROBLEM_SOLVING = (row: Row) => ({
+          value: num(row.B),        // country mean
+          se: num(row.C),           // its standard error
+        })
+
+        return {
+          COMPUTATIONAL_PROBLEM_SOLVING_SCORES: {
+            label: "Mean score in computational problem-solving",
+            oecd_average: COMPUTATIONAL_PROBLEM_SOLVING(average_row),
+            countries: mapRows(country_rows, COMPUTATIONAL_PROBLEM_SOLVING),
+          },
+        }
+      }
+    },
   ],
 }
 
