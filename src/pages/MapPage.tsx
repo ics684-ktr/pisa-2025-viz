@@ -729,6 +729,16 @@ export default function MapPage() {
                 const country = Participants[iso3]?.name ?? ""
                 handleSelectCountry({ country, iso3 });
               }}
+              onRelayout={(event) => {
+                const lat = event["geo.center.lat"], lon = event["geo.center.lon"], scale = event["geo.projection.scale"];
+                const newView = {
+                  lat: typeof lat === "number" ? lat : viewRef.current.lat,
+                  lon: typeof lon === "number" ? lon : viewRef.current.lon,
+                  scale: typeof scale === "number" ? scale : viewRef.current.scale,
+                }
+                viewRef.current = newView
+                setView(newView)
+              }}
             />
           </main>
           {/*info panel for the selected country, shown below the map*/}
