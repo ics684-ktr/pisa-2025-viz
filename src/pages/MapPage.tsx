@@ -42,6 +42,7 @@ const COLORS = {
   textSecondary: "#52514e",
   noData: "#e3e3e0", // countries with no AI data, including ones that didn't take part in PISA.
   border: "#e1e0d9",
+  selection: "#7425BB", // the selected country, on the map and in the scatter plot
 };
 
 /* Places Plotly's world map doesn't draw: too small at its default resolution,
@@ -531,7 +532,7 @@ export default function MapPage() {
   if (selectedCountry) {
     const iso3 = selectedCountry.toString();
     const dot = DOT_POSITIONS[iso3];
-    const selectionColor = "#7425BB";
+    const selectionColor = COLORS.selection;
 
     if (dot) {
       filteredData.push({
@@ -654,6 +655,55 @@ export default function MapPage() {
     line: true, equation: true, r: false, r2: true, p: true, n: false,
   });
   const toggle = (k: keyof typeof show) => setShow(s => ({ ...s, [k]: !s[k] }));
+
+  const scatterData: Data[] = [
+    {
+      type: "scatter",
+      mode: "markers",
+      showlegend: false,
+      x: joinedData.map(d => d.x.value),
+      y: joinedData.map(d => d.y.value),
+      customdata: joinedData.map(d => d.iso3),
+      error_y: {
+        type: "data",
+        array: joinedData.map(d => d.y.se),
+        visible: true,
+        thickness: 1,
+        color: "#b5b5b0",
+      },
+      text: joinedData.map(d => d.country.name),
+      hovertemplate: "<b>%{text}</b><br>" + Indicators[xKey].label + ": %{x:.2f}<br>" +
+        Indicators[yKey].label + ": %{y:.2f}<extra></extra>",
+      marker: { size: 6, color: "#d3a8e4", opacity: 0.8 },
+    },
+    ...(show.line ? [{
+      type: "scatter" as const,
+      mode: "lines" as const,
+      showlegend: false,
+      hoverinfo: "skip" as const,
+      x: [minX, maxX],
+      y: [line(minX), line(maxX)],
+      line: { color: "black", dash: "dash" as const },
+    }] : []),
+  ];
+
+  const selectedPoint = joinedData.find(d => d.iso3 === selectedCountry);
+  if (selectedPoint) {
+    scatterData.push({
+      type: "scatter",
+      mode: "markers",
+      x: [selectedPoint.x.value],
+      y: [selectedPoint.y.value],
+      marker: {
+        size: 8,
+        symbol: "circle-open",
+        color: COLORS.selection,
+        line: { width: 2.5 },
+      },
+      showlegend: false,
+      hoverinfo: "skip",
+    });
+  }
 
   const selectedCoverageMarks: string[] = selectedCountry
     ? [...new Set(
@@ -844,35 +894,7 @@ export default function MapPage() {
                 <div className="plot-container">
                   <Plot
                     config={{ displayModeBar: false }}
-                    data={[{
-                      type: "scatter",
-                      mode: "markers",
-                      showlegend: false,
-                      x: joinedData.map(d => d.x.value),
-                      y: joinedData.map(d => d.y.value),
-                      customdata: joinedData.map(d => d.iso3),
-                      error_y: {
-                        type: "data",
-                        array: joinedData.map(d => d.y.se),
-                        visible: true,
-                        thickness: 1,
-                        color: "#b5b5b0",
-                      },
-                      text: joinedData.map(d => d.country.name),
-                      hovertemplate: "<b>%{text}</b><br>" + Indicators[xKey].label + ": %{x:.2f}<br>" +
-                        Indicators[yKey].label + ": %{y:.2f}<extra></extra>",
-                      marker: { size: 6, color: "#d3a8e4", opacity: 0.8 },
-                    },
-                    ...(show.line ? [{
-                      type: "scatter" as const,
-                      mode: "lines" as const,
-                      showlegend: false,
-                      hoverinfo: "skip" as const,
-                      x: [minX, maxX],
-                      y: [line(minX), line(maxX)],
-                      line: { color: "black", dash: "dash" as const },
-                    }] : []),
-                    ]}
+                    data={scatterData}
                     useResizeHandler
                     style={{ width: "100%", height: "100%" }}
                     layout={{
