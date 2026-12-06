@@ -20,10 +20,15 @@ export type Indicator = {
 
 export type IndicatorKey = keyof typeof PisaData.INDICATORS;
 
+export function isIndicatorKey(key: string): key is IndicatorKey {
+  return Object.hasOwn(Indicators, key);
+}
+
 export const Indicators: Record<IndicatorKey, Indicator> = PisaData.INDICATORS;
 
 export const Participants: Record<Iso3, { name: string; caution: boolean }> = PisaData.PARTICIPANTS;
 export const AIUseIndex = Indicators.AIUSESCH.countries;
+export const UseAI = Indicators.USE_AI.countries;
 export const ScienceScores = Indicators.SCIENCE_SCORES.countries;
 
 export const OECDScienceAverage =

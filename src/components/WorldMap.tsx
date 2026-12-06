@@ -1,94 +1,10 @@
 import { useMemo } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
-import { Participants, AIUseIndex, isIso3, withAIUseData, withoutAIUseData, type Iso3 } from "@/data";
+import { isIso3, type Iso3 } from "@/data";
 import { DOT_POSITIONS, type MapView } from "@/hooks/useMapView";
 import { COLORS } from "@/lib/colors";
-import { signed } from "@/lib/format";
-
-const isDot = (code: Iso3) => code in DOT_POSITIONS;
-
-const asShapes = withAIUseData.filter((code) => !isDot(code));
-const asDots = withAIUseData.filter(isDot);
-
-/* Make the scale symmetric around 0 and just wide enough for the most extreme country,
-rounded up to the next 0.1 (e.g. Japan at -0.69 gives -0.7 to +0.7). */
-const largestValue = Math.max(
-  ...withAIUseData.map((code) => Math.abs(AIUseIndex[code]?.value ?? 0)),
-);
-const SCALE_LIMIT = Math.ceil(largestValue * 10) / 10;
-const ticks = [-SCALE_LIMIT, 0, SCALE_LIMIT];
-
-const HOVER_TEMPLATE = "%{hovertext}<extra></extra>";
-
-/* The text that shows when you hover over a country. */
-function hoverText(code: Iso3): string {
-  const country = Participants[code];
-  const aiusesch = AIUseIndex[code];
-  if (!aiusesch) return "";
-
-  const lines = [`<b>${country.name}</b>`];
-  if (aiusesch.value === null || aiusesch.se === null) {
-    lines.push("Took part in PISA 2025, but has no AI data");
-  } else {
-    // ± 1.96 standard errors is the 95% confidence interval
-    // https://medium.com/@alfie.baines/statistical-significance-in-1000-words-why-1-96-rules-research-c11d515b17e7
-    lines.push(
-      `AI use index: ${signed(aiusesch.value)} ± ${(1.96 * aiusesch.se).toFixed(
-        2,
-      )}`,
-    );
-  }
-  if (country.caution) lines.push("Caution: PISA sampling standards not met");
-  return lines.join("<br>");
-}
-
-const baseTraces: Data[] = [
-  {
-    type: "choropleth",
-    name: "No AI data",
-    showlegend: true,
-    locationmode: "ISO-3",
-    locations: withoutAIUseData,
-    z: withoutAIUseData.map(() => 0),
-    colorscale: [
-      [0, COLORS.noData],
-      [1, COLORS.noData],
-    ],
-    showscale: false,
-    marker: { line: { color: COLORS.surface, width: 0.5 } },
-    hovertext: withoutAIUseData.map(hoverText),
-    hovertemplate: HOVER_TEMPLATE,
-  },
-  {
-    type: "choropleth",
-    name: "AI use index",
-    locationmode: "ISO-3",
-    locations: asShapes,
-    z: asShapes.map((e) => AIUseIndex[e]?.value ?? null),
-    coloraxis: "coloraxis",
-    marker: { line: { color: COLORS.surface, width: 0.5 } },
-    hovertext: asShapes.map(hoverText),
-    hovertemplate: HOVER_TEMPLATE,
-  },
-  {
-    type: "scattergeo",
-    name: "Small places",
-    mode: "markers",
-    lat: asDots.map((code) => DOT_POSITIONS[code]?.lat ?? null),
-    lon: asDots.map((code) => DOT_POSITIONS[code]?.lon ?? null),
-    customdata: asDots.map((code) => code),
-    marker: {
-      size: 9,
-      color: asDots.map((code) => AIUseIndex[code]?.value ?? 0),
-      coloraxis: "coloraxis",
-      line: { color: COLORS.textSecondary, width: 1 },
-    },
-    showlegend: false,
-    hovertext: asDots.map(hoverText),
-    hovertemplate: HOVER_TEMPLATE,
-  },
-];
+import { baseTraces, colorAxis, isDot, type MapIndicator } from "@/lib/mapTraces";
 
 /* A transparent copy of some countries that only draws their outline. */
 function outline(locations: string[], color: string, width: number): Data {
@@ -202,29 +118,6 @@ const layout: Partial<Layout> = {
     showsubunits: false,
     bgcolor: COLORS.surface,
   },
-  coloraxis: {
-    colorscale: "RdBu", // Plotly's built-in diverging scale: blue (less AI use), grey at 0, red (more)
-    cmin: -SCALE_LIMIT,
-    cmax: SCALE_LIMIT,
-    colorbar: {
-      orientation: "h",
-      x: 0.5,
-      xanchor: "center",
-      y: 0,
-      yanchor: "top",
-      len: 0.5,
-      thickness: 10,
-      outlinewidth: 0,
-      title: {
-        text: "Less AI use ← → More AI use",
-        side: "top",
-        font: { size: 12 },
-      },
-      tickvals: ticks,
-      ticktext: ticks.map((tick) => signed(tick)),
-      tickfont: { size: 11, color: COLORS.textSecondary },
-    },
-  },
   hoverlabel: {
     bgcolor: COLORS.surface,
     bordercolor: COLORS.border,
@@ -240,6 +133,7 @@ const config: Partial<Config> = {
 
 type Props = {
   view: MapView;
+  selectedIndicator: MapIndicator;
   selectedCountry: Iso3 | null;
   highlightedCountries: Iso3[];
   onSelectCountry: (iso3: Iso3) => void;
@@ -248,6 +142,7 @@ type Props = {
 
 export default function WorldMap({
   view,
+  selectedIndicator,
   selectedCountry,
   highlightedCountries,
   onSelectCountry,
@@ -255,11 +150,11 @@ export default function WorldMap({
 }: Props) {
   const data = useMemo(
     () => [
-      ...baseTraces,
+      ...baseTraces(selectedIndicator),
       ...filterHighlightTraces(highlightedCountries),
       ...selectionTraces(selectedCountry),
     ],
-    [highlightedCountries, selectedCountry],
+    [selectedIndicator, highlightedCountries, selectedCountry],
   );
 
   return (
@@ -268,6 +163,7 @@ export default function WorldMap({
         data={data}
         layout={{
           ...layout,
+          coloraxis: colorAxis(selectedIndicator),
           geo: {
             ...layout.geo,
             center: {

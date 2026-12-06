@@ -1,5 +1,5 @@
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { Participants, AIUseIndex, ISO3_CODES, withAIUseData, type Iso3 } from "@/data";
+import { Participants, ISO3_CODES, withAIUseData, Indicators, type Iso3, type IndicatorKey } from "@/data";
 import CountrySearch from "@/components/CountrySearch";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
@@ -8,16 +8,32 @@ import IndicatorScatter from "@/components/IndicatorScatter";
 import AIUseRanking from "@/components/AIUseRanking";
 import { useMapView } from "@/hooks/useMapView";
 import { useValueFilter } from "@/hooks/useValueFilter";
+import MapDropdown from "@/components/MapDropdown";
+import type { MapIndicator } from "@/lib/mapTraces";
 
 const SEARCH_ENTRIES = ISO3_CODES.map((iso3) => ({
   iso3,
   country: Participants[iso3].name,
 }));
 
+// List of indicators available in the "map measure" dropdown
+const MAP_INDICATORS = [
+  "AIUSESCH",
+  "USE_AI"
+] as const satisfies readonly MapIndicator[];
+
+const PERCENT_INDICATORS: readonly IndicatorKey[] = ["USE_AI", "ASSESS_AI_OUTPUT"];
+
 export default function MapPage() {
   const [selectedCountry, setSelectedCountry] = useQueryState("country", parseAsStringLiteral(ISO3_CODES));
+  const [selectedIndicator, setSelectedIndicator] = useQueryState(
+    "indicator",
+    parseAsStringLiteral(MAP_INDICATORS).withDefault("AIUSESCH")
+  );
   const map = useMapView(selectedCountry);
-  const filter = useValueFilter(AIUseIndex);
+
+  const filter = useValueFilter(Indicators[selectedIndicator].countries);
+  const unit = PERCENT_INDICATORS.includes(selectedIndicator) ? "%" : "";
 
   //Update the selected country and smoothly move and zoom the map to it.
   function selectCountry(iso3: Iso3) {
@@ -28,6 +44,18 @@ export default function MapPage() {
   function clearCountry() {
     setSelectedCountry(null);
     map.reset();
+  }
+
+  function changeIndicator(value: string) {
+    const indicator = MAP_INDICATORS.find(i => value === i);
+    if (!indicator) return;
+
+    setSelectedIndicator(indicator);
+    // Reset the range when changing indicators for now. Better UX may come later.
+    filter.setRange({
+      min: "",
+      max: "",
+    })
   }
 
   return (
@@ -41,6 +69,21 @@ export default function MapPage() {
             selectCountry(entry.iso3);
           }}
         />
+        <div className="map-dropdowns">
+          <MapDropdown
+            label="Map measure"
+            value={selectedIndicator}
+            hint={`Range: ${filter.dataMin.toFixed(1)}${unit} to ${filter.dataMax.toFixed(1)}${unit}`}
+            onChange={changeIndicator}
+          >
+            <optgroup label="AI Use">
+              <option value="AIUSESCH">AI use index</option>
+              <option value="USE_AI">% who use AI for schoolwork</option>
+            </optgroup>
+            {/* <optgroup label="Assess AI"></optgroup>
+            <optgroup label="Scores"></optgroup> */}
+          </MapDropdown>
+        </div>
         <div className="filter-group">
           <ValueFilter
             range={filter.range}
@@ -60,6 +103,7 @@ export default function MapPage() {
         <div className="map-column">
           <WorldMap
             view={map.view}
+            selectedIndicator={selectedIndicator}
             selectedCountry={selectedCountry}
             highlightedCountries={filter.matchingCountries}
             onSelectCountry={selectCountry}

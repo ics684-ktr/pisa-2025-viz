@@ -11,6 +11,13 @@ export function useValueFilter(
   });
   const { min, max } = range;
 
+  const values = Object.values(estimates)
+    .map(e => e?.value)
+    .filter((v) => v != null);
+
+  const dataMin = values.length ? Math.min(...values) : -Infinity;
+  const dataMax = values.length ? Math.max(...values) : Infinity;
+
   //if min is greater than max, it is invalid
   const invalid = min !== "" && max !== "" && Number(min) > Number(max);
 
@@ -26,5 +33,13 @@ export function useValueFilter(
     });
   }, [estimates, active, min, max]);
 
-  return { range, setRange, invalid, active, matchingCountries };
+  return {
+    range,
+    setRange,
+    dataMin,
+    dataMax,
+    invalid,
+    active,
+    matchingCountries
+  };
 }
