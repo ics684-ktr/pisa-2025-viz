@@ -44,9 +44,9 @@ export default function IndicatorScatter({ selectedCountry, onSelectCountry }: P
   const [show, setShow] = useState(DEFAULT_SHOWN);
   const toggle = (key: keyof Shown) => setShow((s) => ({ ...s, [key]: !s[key] }));
 
-  const points = joinIndicators(xKey, yKey);
+  const points = useMemo(() => joinIndicators(xKey, yKey), [xKey, yKey]);
 
-  const fit = linearRegression(points.map((d) => [d.x, d.y]));
+  const fit = useMemo(() => linearRegression(points.map((d) => [d.x, d.y])), [points]);
 
   const stats = useMemo(() => {
     const xs = points.map((d) => d.x);

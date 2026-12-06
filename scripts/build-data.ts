@@ -542,11 +542,20 @@ function main() {
         if (indicator in all_breakdowns) fail(`Duplicated breakdowns for: ${indicator}.`)
         all_breakdowns[indicator] = Object.fromEntries(
           Object.entries(by_name).map(([name, breakdown]) => {
-            for (const [group, estimates] of Object.entries(breakdown.groups)) {
-              console.log(`    ${indicator} by ${name}: ${group}`)
-              checkIndicator(estimates)
-            }
-            return [name, { label: breakdown.label, source, groups: breakdown.groups }]
+            /* Each group gets its table's source, the same as an indicator, so a group is an indicator. */
+            const groups = Object.fromEntries(
+              Object.entries(breakdown.groups).map(([group, estimates]) => {
+                console.log(`    ${indicator} by ${name}: ${group}`)
+                checkIndicator(estimates)
+                return [group, {
+                  label: estimates.label,
+                  source,
+                  oecd_average: estimates.oecd_average,
+                  countries: estimates.countries,
+                }]
+              }),
+            )
+            return [name, { label: breakdown.label, groups }]
           }),
         )
       }

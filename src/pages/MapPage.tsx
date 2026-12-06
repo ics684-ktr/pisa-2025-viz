@@ -1,5 +1,5 @@
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { Participants, ISO3_CODES, withAIUseData, Indicators, type Iso3, type IndicatorKey } from "@/data";
+import { Participants, ISO3_CODES, type Iso3, type IndicatorKey } from "@/data";
 import CountrySearch from "@/components/CountrySearch";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
@@ -8,32 +8,35 @@ import IndicatorScatter from "@/components/IndicatorScatter";
 import AIUseRanking from "@/components/AIUseRanking";
 import { useMapView } from "@/hooks/useMapView";
 import { useValueFilter } from "@/hooks/useValueFilter";
+import { useMapSelection } from "@/hooks/useMapSelection";
 import MapDropdown from "@/components/MapDropdown";
-import type { MapIndicator } from "@/lib/mapTraces";
+import ButtonGroup from "@/components/ButtonGroup";
 
 const SEARCH_ENTRIES = ISO3_CODES.map((iso3) => ({
   iso3,
   country: Participants[iso3].name,
 }));
 
-// List of indicators available in the "map measure" dropdown
-const MAP_INDICATORS = [
-  "AIUSESCH",
-  "USE_AI"
-] as const satisfies readonly MapIndicator[];
-
 const PERCENT_INDICATORS: readonly IndicatorKey[] = ["USE_AI", "ASSESS_AI_OUTPUT"];
 
 export default function MapPage() {
   const [selectedCountry, setSelectedCountry] = useQueryState("country", parseAsStringLiteral(ISO3_CODES));
-  const [selectedIndicator, setSelectedIndicator] = useQueryState(
-    "indicator",
-    parseAsStringLiteral(MAP_INDICATORS).withDefault("AIUSESCH")
-  );
   const map = useMapView(selectedCountry);
 
-  const filter = useValueFilter(Indicators[selectedIndicator].countries);
+  const {
+    selectedIndicator,
+    selectIndicator,
+    selectedBreakdown,
+    selectBreakdown,
+    selectBreakdownGroup,
+    groupOptions,
+    activeGroup,
+    activeEstimates
+  }  = useMapSelection();
+
+  const filter = useValueFilter(activeEstimates.countries);
   const unit = PERCENT_INDICATORS.includes(selectedIndicator) ? "%" : "";
+  const step = unit === "%" ? 1 : 0.05; // for the filter inputs' arrows
 
   //Update the selected country and smoothly move and zoom the map to it.
   function selectCountry(iso3: Iso3) {
@@ -47,10 +50,7 @@ export default function MapPage() {
   }
 
   function changeIndicator(value: string) {
-    const indicator = MAP_INDICATORS.find(i => value === i);
-    if (!indicator) return;
-
-    setSelectedIndicator(indicator);
+    selectIndicator(value);
     // Reset the range when changing indicators for now. Better UX may come later.
     filter.setRange({
       min: "",
@@ -83,10 +83,40 @@ export default function MapPage() {
             {/* <optgroup label="Assess AI"></optgroup>
             <optgroup label="Scores"></optgroup> */}
           </MapDropdown>
+          <div className="map-split">
+            <MapDropdown
+              label="Breakdown"
+              value={selectedBreakdown ?? "none"}
+              onChange={selectBreakdown}
+            >
+              <option value="none">None (all students)</option>
+              <optgroup label="Students">
+                <option value="gender">Gender</option>
+                <option value="ses">Socio-economic status</option>
+                <option value="immigrant_background">Immigrant background</option>
+                <option value="education_level">Education level</option>
+                <option value="programme">Programme orientation</option>
+              </optgroup>
+              <optgroup label="Schools">
+                <option value="school_ses">School socio-economic profile</option>
+                <option value="school_location">School location</option>
+                <option value="school_type">Type of school</option>
+              </optgroup>
+            </MapDropdown>
+            <div className={selectedBreakdown ? undefined : "is-hidden"}>
+              <ButtonGroup
+                label="Group"
+                options={groupOptions}
+                value={activeGroup?.key ?? ""}
+                onChange={selectBreakdownGroup}
+              />
+            </div>
+          </div>
         </div>
         <div className="filter-group">
           <ValueFilter
             range={filter.range}
+            step={step}
             onChange={filter.setRange}
             invalid={filter.invalid}
           />
@@ -94,7 +124,7 @@ export default function MapPage() {
             {filter.invalid
               ? "Filter paused: fix the range to apply it."
               : filter.active
-                ? `${filter.matchingCountries.length} of ${withAIUseData.length} countries with AI data match. Gray also includes countries with missing data.`
+                ? `${filter.matchingCountries.length} of ${filter.withDataCount} countries with data match. Gray also includes countries with missing data.`
                 : "Showing all countries."}
           </p>
         </div>
@@ -104,6 +134,7 @@ export default function MapPage() {
           <WorldMap
             view={map.view}
             selectedIndicator={selectedIndicator}
+            activeEstimates={activeEstimates}
             selectedCountry={selectedCountry}
             highlightedCountries={filter.matchingCountries}
             onSelectCountry={selectCountry}

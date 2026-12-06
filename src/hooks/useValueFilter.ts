@@ -38,6 +38,7 @@ export function useValueFilter(
     setRange,
     dataMin,
     dataMax,
+    withDataCount: values.length, // how many countries have a value to filter
     invalid,
     active,
     matchingCountries

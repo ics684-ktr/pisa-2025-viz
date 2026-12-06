@@ -44,10 +44,10 @@ The file has `PARTICIPANTS`, `INDICATORS` and `BREAKDOWNS`. `PARTICIPANTS` is a 
     "AIUSESCH": {
       "gender": {
         "label": "Gender",
-        "source": { "table": "Table I.B1.4.54", "statlink": "https://stat.link/xmra2f" },
         "groups": {
           "girls": {
             "label": "Girls",
+            "source": { "table": "Table I.B1.4.54", "statlink": "https://stat.link/xmra2f" },
             "oecd_average": { "value": -0.0196, "se": 0.00378 },
             "countries": {
               "ARG": { "value": 0.30525, "se": 0.031, "coverage": "†" },
@@ -81,8 +81,7 @@ The file has `PARTICIPANTS`, `INDICATORS` and `BREAKDOWNS`. `PARTICIPANTS` is a 
 
 **`BREAKDOWNS`** is keyed by the indicator it breaks down. Each breakdown has:
 - `label`: human-readable label, e.g. "Gender".
-- `source`: its source spreadsheet, which can be a different table from its indicator's.
-- `groups`: each group, e.g. `girls` and `boys`, with the same `label`, `oecd_average` and `countries` as an indicator.
+- `groups`: each group, e.g. `girls` and `boys`, which is an indicator for just those students: the same `label`, `source`, `oecd_average` and `countries` as an indicator. Its `source` can be a different table from its indicator's.
 
 Things to keep in mind:
 - **Missing vs. `null`:** a participant missing from an indicator's `countries` means that country wasn't in that table. One with `null` values was in the table but has no data.

@@ -7,25 +7,27 @@ export type ValueRange = {
 // for data passing between this file and App.tsx
   type Props = {
     range: ValueRange;
+    step: number; // how much the arrows change the value
     onChange: (range: ValueRange) => void;
     invalid: boolean;
   };
   
   export default function ValueFilter({
     range,
+    step,
     onChange,
     invalid,
   }: Props) {
     return (
       <fieldset className="value-filter">
-        <legend>Filter AI use index</legend>
+        <legend>Filter indicator</legend>
   
         <div className="filter-controls">
           <label>
             Minimum
             <input
               type="number"
-              step="0.01"
+              step={step}
               placeholder="No minimum"
               value={range.min}
               aria-invalid={invalid}
@@ -44,7 +46,7 @@ export type ValueRange = {
             Maximum
             <input
               type="number"
-              step="0.01"
+              step={step}
               placeholder="No maximum"
               value={range.max}
               aria-invalid={invalid}

@@ -3060,13 +3060,13 @@
     "AIUSESCH": {
       "gender": {
         "label": "Gender",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "girls": {
             "label": "Girls",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.0196,
               "se": 0.00378
@@ -3447,6 +3447,10 @@
           },
           "boys": {
             "label": "Boys",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.01832,
               "se": 0.00388
@@ -3838,13 +3842,13 @@
       },
       "ses": {
         "label": "Socio-economic status",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "disadvantaged": {
             "label": "Disadvantaged students",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.09668,
               "se": 0.00511
@@ -4231,6 +4235,10 @@
           },
           "advantaged": {
             "label": "Advantaged students",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.08896,
               "se": 0.00508
@@ -4609,13 +4617,13 @@
       },
       "immigrant_background": {
         "label": "Immigrant background",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "non_immigrant": {
             "label": "Non-immigrant students",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.02484,
               "se": 0.0034
@@ -4993,6 +5001,10 @@
           },
           "immigrant": {
             "label": "Immigrant students",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.03493,
               "se": 0.01001
@@ -5376,13 +5388,13 @@
       },
       "education_level": {
         "label": "Education level",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "lower_secondary": {
             "label": "Lower secondary (ISCED 2)",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.08666,
               "se": 0.00957
@@ -5777,6 +5789,10 @@
           },
           "upper_secondary": {
             "label": "Upper secondary (ISCED 3)",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.06551,
               "se": 0.00823
@@ -6162,13 +6178,13 @@
       },
       "programme": {
         "label": "Programme orientation",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "vocational": {
             "label": "Pre-vocational or vocational",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.00417,
               "se": 0.01456
@@ -6555,6 +6571,10 @@
           },
           "general": {
             "label": "General or modular",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.00059,
               "se": 0.00322
@@ -6938,13 +6958,13 @@
       },
       "school_ses": {
         "label": "School socio-economic profile",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "disadvantaged": {
             "label": "Disadvantaged schools",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.09339,
               "se": 0.00629
@@ -7340,6 +7360,10 @@
           },
           "average": {
             "label": "Socio-economically average schools",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.01768,
               "se": 0.00419
@@ -7722,6 +7746,10 @@
           },
           "advantaged": {
             "label": "Advantaged schools",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.08966,
               "se": 0.00624
@@ -8102,13 +8130,13 @@
       },
       "school_location": {
         "label": "School location",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "rural": {
             "label": "Rural area or village (fewer than 3 000 people)",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.13118,
               "se": 0.0147
@@ -8496,6 +8524,10 @@
           },
           "town": {
             "label": "Town (3 000 to 100 000 people)",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.01825,
               "se": 0.00513
@@ -8881,6 +8913,10 @@
           },
           "city": {
             "label": "City (over 100 000 people)",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.03746,
               "se": 0.00592
@@ -9266,13 +9302,13 @@
       },
       "school_type": {
         "label": "Type of school",
-        "source": {
-          "table": "Table I.B1.4.54",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "public": {
             "label": "Public",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": -0.01359,
               "se": 0.00351
@@ -9658,6 +9694,10 @@
           },
           "private": {
             "label": "Private",
+            "source": {
+              "table": "Table I.B1.4.54",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 0.08227,
               "se": 0.01287
@@ -10039,13 +10079,13 @@
     "USE_AI": {
       "gender": {
         "label": "Gender",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "girls": {
             "label": "Girls",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 87.51759,
               "se": 0.12061
@@ -10425,6 +10465,10 @@
           },
           "boys": {
             "label": "Boys",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 85.04407,
               "se": 0.13353
@@ -10812,13 +10856,13 @@
       },
       "ses": {
         "label": "Socio-economic status",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "disadvantaged": {
             "label": "Disadvantaged students",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 83.64265,
               "se": 0.18729
@@ -11200,6 +11244,10 @@
           },
           "advantaged": {
             "label": "Advantaged students",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 88.64807,
               "se": 0.15798
@@ -11578,13 +11626,13 @@
       },
       "immigrant_background": {
         "label": "Immigrant background",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "non_immigrant": {
             "label": "Non-immigrant students",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 85.56569,
               "se": 0.11161
@@ -11962,6 +12010,10 @@
           },
           "immigrant": {
             "label": "Immigrant students",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 87.81254,
               "se": 0.37576
@@ -12342,13 +12394,13 @@
       },
       "education_level": {
         "label": "Education level",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "lower_secondary": {
             "label": "Lower secondary (ISCED 2)",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 84.33422,
               "se": 0.35847
@@ -12738,6 +12790,10 @@
           },
           "upper_secondary": {
             "label": "Upper secondary (ISCED 3)",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 88.00466,
               "se": 0.19333
@@ -13119,13 +13175,13 @@
       },
       "programme": {
         "label": "Programme orientation",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "vocational": {
             "label": "Pre-vocational or vocational",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 84.84545,
               "se": 0.50743
@@ -13510,6 +13566,10 @@
           },
           "general": {
             "label": "General or modular",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 86.55629,
               "se": 0.10271
@@ -13891,13 +13951,13 @@
       },
       "school_ses": {
         "label": "School socio-economic profile",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "disadvantaged": {
             "label": "Disadvantaged schools",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 83.30628,
               "se": 0.22389
@@ -14291,6 +14351,10 @@
           },
           "average": {
             "label": "Socio-economically average schools",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 85.94504,
               "se": 0.13661
@@ -14669,6 +14733,10 @@
           },
           "advantaged": {
             "label": "Advantaged schools",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 89.11043,
               "se": 0.18268
@@ -15047,13 +15115,13 @@
       },
       "school_location": {
         "label": "School location",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "rural": {
             "label": "Rural area or village (fewer than 3 000 people)",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 82.21429,
               "se": 0.59161
@@ -15440,6 +15508,10 @@
           },
           "town": {
             "label": "Town (3 000 to 100 000 people)",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 85.89093,
               "se": 0.15234
@@ -15821,6 +15893,10 @@
           },
           "city": {
             "label": "City (over 100 000 people)",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 87.34188,
               "se": 0.17955
@@ -16204,13 +16280,13 @@
       },
       "school_type": {
         "label": "Type of school",
-        "source": {
-          "table": "Table I.B1.4.55",
-          "statlink": "https://stat.link/xmra2f"
-        },
         "groups": {
           "public": {
             "label": "Public",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 85.93004,
               "se": 0.11774
@@ -16594,6 +16670,10 @@
           },
           "private": {
             "label": "Private",
+            "source": {
+              "table": "Table I.B1.4.55",
+              "statlink": "https://stat.link/xmra2f"
+            },
             "oecd_average": {
               "value": 88.96002,
               "se": 0.39034

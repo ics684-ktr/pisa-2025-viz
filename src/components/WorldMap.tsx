@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
-import { isIso3, type Iso3 } from "@/data";
+import { isIso3, type Indicator, type Iso3 } from "@/data";
 import { DOT_POSITIONS, type MapView } from "@/hooks/useMapView";
 import { COLORS } from "@/lib/colors";
 import { baseTraces, colorAxis, isDot, type MapIndicator } from "@/lib/mapTraces";
@@ -134,6 +134,7 @@ const config: Partial<Config> = {
 type Props = {
   view: MapView;
   selectedIndicator: MapIndicator;
+  activeEstimates: Indicator;
   selectedCountry: Iso3 | null;
   highlightedCountries: Iso3[];
   onSelectCountry: (iso3: Iso3) => void;
@@ -143,6 +144,7 @@ type Props = {
 export default function WorldMap({
   view,
   selectedIndicator,
+  activeEstimates,
   selectedCountry,
   highlightedCountries,
   onSelectCountry,
@@ -150,33 +152,38 @@ export default function WorldMap({
 }: Props) {
   const data = useMemo(
     () => [
-      ...baseTraces(selectedIndicator),
+      ...baseTraces(selectedIndicator, activeEstimates),
       ...filterHighlightTraces(highlightedCountries),
       ...selectionTraces(selectedCountry),
     ],
-    [selectedIndicator, highlightedCountries, selectedCountry],
+    [selectedIndicator, activeEstimates, highlightedCountries, selectedCountry],
+  );
+
+  const plotLayout = useMemo(
+    (): Partial<Layout> => ({
+      ...layout,
+      coloraxis: colorAxis(selectedIndicator),
+      geo: {
+        ...layout.geo,
+        center: {
+          lat: view.lat,
+          lon: view.lon,
+        },
+        projection: {
+          type: "natural earth",
+          scale: view.scale,
+          rotation: { lon: view.lon },
+        },
+      },
+    }),
+    [view, selectedIndicator],
   );
 
   return (
     <main className="map-wrapper">
       <Plot
         data={data}
-        layout={{
-          ...layout,
-          coloraxis: colorAxis(selectedIndicator),
-          geo: {
-            ...layout.geo,
-            center: {
-              lat: view.lat,
-              lon: view.lon,
-            },
-            projection: {
-              type: "natural earth",
-              scale: view.scale,
-              rotation: { lon: view.lon },
-            },
-          },
-        }}
+        layout={plotLayout}
         config={config}
         useResizeHandler
         style={{ width: "100%", height: "100%" }}

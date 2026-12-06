@@ -248,7 +248,7 @@
 
 .map-controls .map-dropdowns {
   display: flex;
-  flex: 0 1 300px;
+  flex: 0 1 720px;
   gap: 12px;
   min-width: 0;
 }
@@ -298,6 +298,66 @@
   box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
 }
 
+/* The Split by dropdown with its group switch underneath. */
+.map-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than its space, however long the button labels */
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A pill of segments sized to their labels; the chosen one is white and raised. */
+.button-group {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid #d5d4ce;
+  border-radius: 10px;
+  background: #f0f0ed;
+}
+
+.button-group label {
+  flex: 1 1 auto; /* each button starts at its label's width, then they share the rest */
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: #52514e;
+  font-size: 0.8rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.button-group label:hover {
+  color: #0b0b0b;
+}
+
+.button-group label:has(input:checked) {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+  color: #0b0b0b;
+  font-weight: 600;
+}
+
+.button-group label:has(input:focus-visible) {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+/* The radio buttons themselves are hidden; their labels are the segments. */
+.button-group input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .filter-summary {
   margin: 8px 0 0;
   color: #52514e;
@@ -312,6 +372,7 @@
 
 .map-controls {
   display: flex;
+  flex-wrap: wrap; /* the filter moves to its own line when the row is too narrow */
   align-items: flex-start;
   gap: 24px;
   margin: 24px 0;
@@ -335,7 +396,7 @@
 .map-controls .country-search {
   flex: 1;
   width: auto;
-  min-width: 0;
+  min-width: 220px;
   margin: 0;
 }
 
@@ -418,6 +479,11 @@
   .map-controls .filter-group {
     flex: none;
     width: 100%;
+  }
+
+  /* Stack Map measure and Split by, so the group buttons get the full width. */
+  .map-controls .map-dropdowns {
+    flex-direction: column;
   }
 }
 
@@ -797,4 +863,19 @@ select {
 
 .ai-sidebar .stats-box input[type="checkbox"] {
   accent-color: #2563eb;
+}
+
+/* Hidden but still takes up its space, so the layout doesn't jump. */
+.is-hidden {
+  visibility: hidden;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

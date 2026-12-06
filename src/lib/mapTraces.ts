@@ -1,5 +1,5 @@
 import type { Data, Layout } from "plotly.js";
-import { Indicators, ISO3_CODES, Participants, type IndicatorKey, type Iso3 } from "@/data";
+import { ISO3_CODES, Participants, type Indicator, type IndicatorKey, type Iso3 } from "@/data";
 import { DOT_POSITIONS } from "@/hooks/useMapView";
 import { COLORS } from "@/lib/colors";
 import { signed } from "@/lib/format";
@@ -82,20 +82,23 @@ export const isDot = (code: Iso3) => code in DOT_POSITIONS;
 
 const HOVER_TEMPLATE = "%{hovertext}<extra></extra>";
 
-/* Participants with and without a value for this indicator. */
-function splitByData(key: MapIndicator) {
-  const estimates = Indicators[key].countries;
+/* Participants with and without a value in these estimates. */
+function splitByData(estimates: Indicator["countries"]) {
   return {
     withData: ISO3_CODES.filter((code) => estimates[code]?.value != null),
     withoutData: ISO3_CODES.filter((code) => estimates[code]?.value == null),
   };
 }
 
-/* The coloured countries and dots, and the grey "no data" countries. */
-export function baseTraces(key: MapIndicator): Data[] {
-  const style = MAP_STYLES[key];
-  const { label, countries: estimates } = Indicators[key];
-  const { withData, withoutData } = splitByData(key);
+/* The coloured countries and dots, and the grey "no data" countries. `indicator` picks the
+formatting; `activeEstimates` is what's drawn: the whole indicator, or one group of a breakdown. */
+export function baseTraces(
+  indicator: MapIndicator,
+  activeEstimates: Indicator,
+): Data[] {
+  const style = MAP_STYLES[indicator];
+  const { label, countries: estimates } = activeEstimates;
+  const { withData, withoutData } = splitByData(estimates);
   const asShapes = withData.filter((code) => !isDot(code));
   const asDots = withData.filter(isDot);
 
