@@ -1,4 +1,4 @@
-import { Indicators, Participants, rankedByAIUse, type IndicatorKey } from "@/data";
+import { Indicators, Participants, rankedByAIUse, type IndicatorKey, type Iso3 } from "@/data";
 import { signed } from "@/lib/format";
 
 const PANEL_INDICATORS: {
@@ -22,7 +22,7 @@ const COVERAGE_NOTES: Record<string, string> = {
 };
 
 type Props = {
-  iso3: string | null;
+  iso3: Iso3 | null;
   onClear: () => void;
 };
 
@@ -53,7 +53,7 @@ export default function CountryPanel({ iso3, onClear }: Props) {
       <button type="button" aria-label="Clear selected country" onClick={onClear}>
         ✕
       </button>
-      <h2>{participant?.name ?? iso3}</h2>
+      <h2>{participant.name}</h2>
       <p className="country-panel__meta">
         {rankIndex === -1
           ? "Not ranked for AI use (no data)"
@@ -94,12 +94,12 @@ export default function CountryPanel({ iso3, onClear }: Props) {
         })}
       </dl>
 
-      {(coverageMarks.length > 0 || participant?.caution) && (
+      {(coverageMarks.length > 0 || participant.caution) && (
         <ul className="country-panel__notes">
           {coverageMarks.map((mark) => (
             <li key={mark}>{mark} {COVERAGE_NOTES[mark]}</li>
           ))}
-          {participant?.caution && <li>Caution: PISA sampling standards not met.</li>}
+          {participant.caution && <li>Caution: PISA sampling standards not met.</li>}
         </ul>
       )}
       <p className="country-panel__notes">± is the 95% margin of error.</p>

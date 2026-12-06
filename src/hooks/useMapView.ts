@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import Countries from "@/countries_coordinates.json";
+import type { Iso3 } from "@/data";
 
 /* Places Plotly's world map doesn't draw: too small at its default resolution,
 or (Kosovo) not on its map at all. We show these as dots instead.
 Positions are the label points (LABEL_Y, LABEL_X) from Natural Earth's 1:50m
 Admin 0 countries, version 5.1.1: https://www.naturalearthdata.com */
-export const DOT_POSITIONS: {
-  [iso3: string]: {
-    lat: number;
-    lon: number;
-  };
-} = {
+export const DOT_POSITIONS: Partial<Record<Iso3, { lat: number; lon: number }>> = {
   HKG: { lat: 22.448829, lon: 114.097769 },
   MAC: { lat: 22.129735, lon: 113.556038 },
   SGP: { lat: 1.366587, lon: 103.816925 },
@@ -19,7 +15,7 @@ export const DOT_POSITIONS: {
 };
 
 //Find and return the selected country's coordinates
-function getCountryCoordinates(iso3: string) {
+function getCountryCoordinates(iso3: Iso3) {
   //for smaller places
   const dotPosition = DOT_POSITIONS[iso3];
   if (dotPosition) return dotPosition;
@@ -42,12 +38,12 @@ export type MapView = { lat: number; lon: number; scale: number };
 const WORLD: MapView = { lat: 0, lon: 0, scale: 1 };
 const COUNTRY_ZOOM = 4;
 
-function countryView(iso3: string | null): MapView | null {
+function countryView(iso3: Iso3 | null): MapView | null {
   const coordinates = iso3 ? getCountryCoordinates(iso3) : null;
   return coordinates ? { ...coordinates, scale: COUNTRY_ZOOM } : null;
 }
 
-export function useMapView(initialCountry: string | null) {
+export function useMapView(initialCountry: Iso3 | null) {
   const [view, setView] = useState(() => countryView(initialCountry) ?? WORLD);
 
   // The latest view, including mid-animation, so a new move starts from where the map really is.
@@ -111,7 +107,7 @@ export function useMapView(initialCountry: string | null) {
   return {
     view,
 
-    flyToCountry(iso3: string) {
+    flyToCountry(iso3: Iso3) {
       const target = countryView(iso3);
       if (target) animateTo(target);
     },

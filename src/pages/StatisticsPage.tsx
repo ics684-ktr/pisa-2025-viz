@@ -1,6 +1,6 @@
 import Plot from "react-plotly.js";
 import { linearRegression, linearRegressionLine } from "simple-statistics";
-import { Indicators, Participants, type IndicatorKey } from "@/data";
+import { Indicators, ISO3_CODES, Participants, type IndicatorKey } from "@/data";
 import { useMemo, useState } from "react";
 import pcorrtest from "@stdlib/stats-pcorrtest";
 
@@ -9,7 +9,7 @@ function joinedIndicatorKeys(xKey: IndicatorKey, yKey: IndicatorKey) {
     const xCountries = Indicators[xKey].countries;
     const yCountries = Indicators[yKey].countries;
 
-    return Object.keys(Participants)
+    return ISO3_CODES
         .map(iso3 => {
             const country = Participants[iso3];
             const x = xCountries[iso3];

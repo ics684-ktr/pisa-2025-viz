@@ -1,5 +1,5 @@
-import { useQueryState } from "nuqs";
-import { Participants, AIUseIndex, withAIUseData } from "@/data";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { Participants, AIUseIndex, ISO3_CODES, withAIUseData, type Iso3 } from "@/data";
 import CountrySearch from "@/components/CountrySearch";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
@@ -9,18 +9,18 @@ import AIUseRanking from "@/components/AIUseRanking";
 import { useMapView } from "@/hooks/useMapView";
 import { useValueFilter } from "@/hooks/useValueFilter";
 
-const SEARCH_ENTRIES = Object.entries(Participants).map(([iso3, country]) => ({
+const SEARCH_ENTRIES = ISO3_CODES.map((iso3) => ({
   iso3,
-  country: country.name,
+  country: Participants[iso3].name,
 }));
 
 export default function MapPage() {
-  const [selectedCountry, setSelectedCountry] = useQueryState("country");
+  const [selectedCountry, setSelectedCountry] = useQueryState("country", parseAsStringLiteral(ISO3_CODES));
   const map = useMapView(selectedCountry);
   const filter = useValueFilter(AIUseIndex);
 
   //Update the selected country and smoothly move and zoom the map to it.
-  function selectCountry(iso3: string) {
+  function selectCountry(iso3: Iso3) {
     setSelectedCountry(iso3);
     map.flyToCountry(iso3);
   }
@@ -37,7 +37,9 @@ export default function MapPage() {
       <div className="map-controls">
         <CountrySearch
           participants={SEARCH_ENTRIES}
-          onSelectCountry={(entry) => selectCountry(entry.iso3)}
+          onSelectCountry={(entry) => {
+            selectCountry(entry.iso3);
+          }}
         />
         <div className="filter-group">
           <ValueFilter

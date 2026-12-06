@@ -1,9 +1,9 @@
-import { rankedByAIUse } from "@/data";
+import { rankedByAIUse, type Iso3 } from "@/data";
 import { signed } from "@/lib/format";
 
 type Props = {
-  selectedCountry: string | null;
-  onSelectCountry: (iso3: string) => void;
+  selectedCountry: Iso3 | null;
+  onSelectCountry: (iso3: Iso3) => void;
 };
 
 export default function AIUseRanking({ selectedCountry, onSelectCountry }: Props) {

@@ -1,10 +1,11 @@
 //import useState
 import { useState } from "react";
+import { type Iso3 } from "@/data";
 
 //define country
 type Participant = {
   country: string;
-  iso3: string;
+  iso3: Iso3;
 };
 
 //to receive from App.tsx

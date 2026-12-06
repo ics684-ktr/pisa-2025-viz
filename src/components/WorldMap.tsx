@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
-import { Participants, AIUseIndex, withAIUseData, withoutAIUseData } from "@/data";
+import { Participants, AIUseIndex, isIso3, withAIUseData, withoutAIUseData, type Iso3 } from "@/data";
 import { DOT_POSITIONS, type MapView } from "@/hooks/useMapView";
 import { COLORS } from "@/lib/colors";
 import { signed } from "@/lib/format";
 
-const isDot = (code: string) => code in DOT_POSITIONS;
+const isDot = (code: Iso3) => code in DOT_POSITIONS;
 
 const asShapes = withAIUseData.filter((code) => !isDot(code));
 const asDots = withAIUseData.filter(isDot);
@@ -22,10 +22,10 @@ const ticks = [-SCALE_LIMIT, 0, SCALE_LIMIT];
 const HOVER_TEMPLATE = "%{hovertext}<extra></extra>";
 
 /* The text that shows when you hover over a country. */
-function hoverText(code: string): string {
+function hoverText(code: Iso3): string {
   const country = Participants[code];
   const aiusesch = AIUseIndex[code];
-  if (!country || !aiusesch) return "";
+  if (!aiusesch) return "";
 
   const lines = [`<b>${country.name}</b>`];
   if (aiusesch.value === null || aiusesch.se === null) {
@@ -110,7 +110,7 @@ function outline(locations: string[], color: string, width: number): Data {
   };
 }
 
-function filterHighlightTraces(matching: string[]): Data[] {
+function filterHighlightTraces(matching: Iso3[]): Data[] {
   const shapes = matching.filter((code) => !isDot(code));
   const dots = matching.filter(isDot);
 
@@ -143,7 +143,7 @@ function filterHighlightTraces(matching: string[]): Data[] {
 }
 
 // Highlight the country selected on the map or through search with purple colored line.
-function selectionTraces(iso3: string | null): Data[] {
+function selectionTraces(iso3: Iso3 | null): Data[] {
   if (!iso3) return [];
 
   const dot = DOT_POSITIONS[iso3];
@@ -240,9 +240,9 @@ const config: Partial<Config> = {
 
 type Props = {
   view: MapView;
-  selectedCountry: string | null;
-  highlightedCountries: string[];
-  onSelectCountry: (iso3: string) => void;
+  selectedCountry: Iso3 | null;
+  highlightedCountries: Iso3[];
+  onSelectCountry: (iso3: Iso3) => void;
   onUserMove: (change: Partial<MapView>) => void;
 };
 
@@ -293,7 +293,7 @@ export default function WorldMap({
           const iso3 =
             point?.location ??
             (typeof point?.customdata === "string" ? point.customdata : null);
-          if (!iso3) return;
+          if (!iso3 || !isIso3(iso3)) return;
           onSelectCountry(iso3);
         }}
         onRelayout={(event) => {

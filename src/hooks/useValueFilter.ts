@@ -1,8 +1,9 @@
 import { parseAsString, useQueryStates } from "nuqs";
 import { useMemo } from "react";
+import { ISO3_CODES, type Iso3 } from "@/data";
 
 export function useValueFilter(
-  estimates: Record<string, { value: number | null }>,
+  estimates: Partial<Record<Iso3, { value: number | null }>>,
 ) {
   const [range, setRange] = useQueryStates({
     min: parseAsString.withDefault(""),
@@ -18,7 +19,7 @@ export function useValueFilter(
 
   const matchingCountries = useMemo(() => {
     if (!active) return [];
-    return Object.keys(estimates).filter((code) => {
+    return ISO3_CODES.filter((code) => {
       const value = estimates[code]?.value ?? null;
       if (value === null || !Number.isFinite(value)) return false;
       return (min === "" || value >= Number(min)) && (max === "" || value <= Number(max));

@@ -3,7 +3,7 @@ import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
 import { linearRegression, linearRegressionLine } from "simple-statistics";
 import pcorrtest from "@stdlib/stats-pcorrtest";
-import { Indicators, Participants, type IndicatorKey } from "@/data";
+import { Indicators, ISO3_CODES, Participants, isIso3, type IndicatorKey, type Iso3 } from "@/data";
 import { COLORS } from "@/lib/colors";
 import ScatterStats, { type Shown } from "./ScatterStats";
 
@@ -25,18 +25,17 @@ function joinIndicators(xKey: IndicatorKey, yKey: IndicatorKey) {
   const xCountries = Indicators[xKey].countries;
   const yCountries = Indicators[yKey].countries;
 
-  return Object.keys(Participants).flatMap((iso3) => {
-    const country = Participants[iso3];
+  return ISO3_CODES.flatMap((iso3) => {
     const x = xCountries[iso3];
     const y = yCountries[iso3];
-    if (!country || !x || !y || x.value === null || y.value === null) return [];
-    return [{ iso3, name: country.name, x: x.value, y: y.value, ySe: y.se }];
+    if (!x || !y || x.value === null || y.value === null) return [];
+    return [{ iso3, name: Participants[iso3].name, x: x.value, y: y.value, ySe: y.se }];
   });
 }
 
 type Props = {
-  selectedCountry: string | null;
-  onSelectCountry: (iso3: string) => void;
+  selectedCountry: Iso3 | null;
+  onSelectCountry: (iso3: Iso3) => void;
 };
 
 export default function IndicatorScatter({ selectedCountry, onSelectCountry }: Props) {
@@ -165,9 +164,8 @@ export default function IndicatorScatter({ selectedCountry, onSelectCountry }: P
                 const point: (PlotDatum & { location?: string }) | undefined =
                   event.points[0];
 
-                if (!point || typeof point.customdata !== "string") return;
-                const iso3 = point.customdata;
-                if (!Participants[iso3]) return;
+                const iso3 = point?.customdata;
+                if (typeof iso3 !== "string" || !isIso3(iso3)) return;
                 onSelectCountry(iso3);
               }}
             />
