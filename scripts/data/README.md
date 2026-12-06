@@ -1,11 +1,11 @@
 # Source spreadsheets
 
-`npm run build:data` reads OECD spreadsheets from this folder and writes the JSON the site uses. The spreadsheets aren't committed (see `.gitignore`), so download each one listed below into this folder before running the build (only one right now, but will add more as we need). Keep OECD's file names.
+`npm run build:data` reads OECD spreadsheets from this folder and writes the JSON the site uses. The spreadsheets aren't committed (see `.gitignore`), so download each one listed below into this folder before running the build (will add more as we need). Keep OECD's file names.
 
 | File | Download | What it is
 | --- | --- | --- |
 | `xmra2f.xlsx` | <https://stat.link/xmra2f> | PISA 2025 Results (Volume I), Annex B1, Chapter 4 tables |
-| `mrq53f.xlsx`| <https://stat.link/mrq53f> | PISA 2025 Results (Volume I, Annex B1, Chapter 2 tables |
+| `mrq53f.xlsx`| <https://stat.link/mrq53f> | PISA 2025 Results (Volume I), Annex B1, Chapter 2 tables |
 
 After running the build, commit the generated `src/pisa_data.json`.
 
@@ -34,14 +34,30 @@ const CHAPTER_2: Spreadsheet = {
         })
 
         return {
-          SCIENCE_SCORES: {
-            label: "Mean score in science",
-            oecd_average: science(average_row),
-            countries: mapRows(country_rows, science),
+          indicators: {
+            SCIENCE_SCORES: {
+              label: "Mean score in science",
+              oecd_average: science(average_row),
+              countries: mapRows(country_rows, science),
+            },
           },
         }
       },
     },
   ],
+}
+```
+
+Chapter 4's tables give each estimate as three columns (value, S.E. and a coverage mark), so their parsers can use `readEstimate(row, column)` to read them. The score tables above have a different shape, so they read their columns B and C directly.
+
+To add breakdowns for an indicator, return them under `breakdowns`, keyed by that indicator. Tables I.B1.4.54–59 and 68 all have the same student and school breakdowns, so `studentBreakdowns` builds them from each group's value column:
+```
+return {
+  breakdowns: {
+    AIUSESCH: studentBreakdowns(rows, readEstimate, {
+      gender: { girls: "B", boys: "E" },
+      ...
+    }),
+  },
 }
 ```
