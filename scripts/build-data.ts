@@ -47,7 +47,7 @@ const CHAPTER_4: Spreadsheet = {
         const country_rows = findCountryRows(rows)
 
         /* OECD's index of AI usage levels (AIUSESCH: students' AI use at school). */
-        const ai_use = (row: Row) => ({
+        const ai_use_index = (row: Row) => ({
           value: num(row.B),        // country mean
           se: num(row.C),           // its standard error
           coverage: flag(row.D),
@@ -56,9 +56,36 @@ const CHAPTER_4: Spreadsheet = {
         return {
           AIUSESCH: {
             label: "Index of students' AI use for schoolwork",
-            oecd_average: ai_use(average_row),
-            countries: mapRows(country_rows, ai_use),
+            oecd_average: ai_use_index(average_row),
+            countries: mapRows(country_rows, ai_use_index),
           },
+        }
+      },
+    },
+
+    {
+      sheet_name: "Table I.B1.4.55",
+      parse: rows => {
+        const average_row = findRow(rows, "OECD average")
+        const country_rows = findCountryRows(rows)
+
+        const use_ai = (row: Row) => {
+          const value = num(row.B)
+          // invert the "never use" percentages to get percent who do use
+          // inverting the percentage doesn't affect the standard error
+          return {
+            value: value !== null ? 100 - value : null,
+            se: num(row.C),
+            coverage: flag(row.D,)
+          }
+        }
+
+        return {
+          USE_AI: {
+            label: "Percent of students who use AI for schoolwork",
+            oecd_average: use_ai(average_row),
+            countries: mapRows(country_rows, use_ai),
+          }
         }
       },
     },
