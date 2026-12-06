@@ -2,6 +2,7 @@ import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import { Breakdowns, Indicators, getEstimates, getGroups, type BreakdownKey, type Indicator } from "@/data";
 import type { MapIndicator } from "@/lib/mapTraces";
+import { useValueFilter } from "@/hooks/useValueFilter";
 
 // List of indicators available in the "map measure" dropdown
 const MAP_INDICATORS = [
@@ -40,7 +41,9 @@ const GROUP_SHORT_LABELS: Record<string, string> = {
   private: "Private",
 };
 
-export function useMapSelection() {
+/* Everything the controls above the map set: the measure, the breakdown and group, and the value
+filter. They're kept in the URL. */
+export function useMapSettings() {
   const [selectedIndicator, setSelectedIndicator] = useQueryState(
     "indicator",
     parseAsStringLiteral(MAP_INDICATORS).withDefault("AIUSESCH")
@@ -75,16 +78,27 @@ export function useMapSelection() {
     return { ...estimates, label };
   }, [selectedIndicator, selectedBreakdown, groupKey, breakdownLabel, groupLabel]);
 
+  // Filters what's shown, so it follows the measure and group.
+  const filter = useValueFilter(activeEstimates.countries);
+
   return {
     selectedIndicator,
     selectedBreakdown,
     groupOptions,
     activeGroup,
     activeEstimates,
+    filter,
 
     selectIndicator(value: string) {
       const indicator = MAP_INDICATORS.find(i => value === i);
-      if (indicator) setSelectedIndicator(indicator);
+      if (!indicator) return;
+
+      setSelectedIndicator(indicator);
+      // Reset the range when changing indicators for now. Better UX may come later.
+      filter.setRange({
+        min: "",
+        max: "",
+      })
     },
 
     selectBreakdown(value: string) {

@@ -7,8 +7,7 @@ import CountryPanel from "@/components/CountryPanel";
 import IndicatorScatter from "@/components/IndicatorScatter";
 import AIUseRanking from "@/components/AIUseRanking";
 import { useMapView } from "@/hooks/useMapView";
-import { useValueFilter } from "@/hooks/useValueFilter";
-import { useMapSelection } from "@/hooks/useMapSelection";
+import { useMapSettings } from "@/hooks/useMapSettings";
 import MapDropdown from "@/components/MapDropdown";
 import ButtonGroup from "@/components/ButtonGroup";
 
@@ -31,10 +30,10 @@ export default function MapPage() {
     selectBreakdownGroup,
     groupOptions,
     activeGroup,
-    activeEstimates
-  }  = useMapSelection();
+    activeEstimates,
+    filter,
+  }  = useMapSettings();
 
-  const filter = useValueFilter(activeEstimates.countries);
   const unit = PERCENT_INDICATORS.includes(selectedIndicator) ? "%" : "";
   const step = unit === "%" ? 1 : 0.05; // for the filter inputs' arrows
 
@@ -47,15 +46,6 @@ export default function MapPage() {
   function clearCountry() {
     setSelectedCountry(null);
     map.reset();
-  }
-
-  function changeIndicator(value: string) {
-    selectIndicator(value);
-    // Reset the range when changing indicators for now. Better UX may come later.
-    filter.setRange({
-      min: "",
-      max: "",
-    })
   }
 
   return (
@@ -74,7 +64,7 @@ export default function MapPage() {
             label="Map measure"
             value={selectedIndicator}
             hint={`Range: ${filter.dataMin.toFixed(1)}${unit} to ${filter.dataMax.toFixed(1)}${unit}`}
-            onChange={changeIndicator}
+            onChange={selectIndicator}
           >
             <optgroup label="AI Use">
               <option value="AIUSESCH">AI use index</option>
