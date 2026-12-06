@@ -19,3 +19,23 @@ export const ScienceScores = Indicators.SCIENCE_SCORES.countries;
 
 export const OECDScienceAverage =
   Indicators.SCIENCE_SCORES.oecd_average.value;
+
+// ISO3 codes of all participants WITH AI use data
+// !=/== instead of !==/=== is intentional
+export const withAIUseData = Object.keys(Participants).filter(
+  (iso3) => AIUseIndex[iso3]?.value != null,
+);
+// ISO3 codes of all participants WITHOUT AI use data
+export const withoutAIUseData = Object.keys(Participants).filter(
+  (iso3) => AIUseIndex[iso3]?.value == null,
+);
+
+// Participants with AI data, sorted by AI use index (highest first, ties by name)
+export const rankedByAIUse = withAIUseData
+  .flatMap((iso3) => {
+    const score = AIUseIndex[iso3]?.value;
+    if (typeof score !== "number" || !Number.isFinite(score)) return [];
+
+    return [{ iso3, country: Participants[iso3]?.name ?? iso3, score }];
+  })
+  .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
