@@ -754,6 +754,395 @@
         }
       }
     },
+    "AI_USE_WEEKLY": {
+      "label": "Students using AI at least weekly to help them learn (%)",
+      "source": {
+        "table": "Table I.B1.4.53",
+        "statlink": "https://stat.link/xmra2f"
+      },
+      "oecd_average": {
+        "value": 45.52491,
+        "se": null
+      },
+      "countries": {
+        "ARG": {
+          "value": 51.811539999999994,
+          "se": null,
+          "coverage": "†"
+        },
+        "ARM": {
+          "value": 49.128550000000004,
+          "se": null,
+          "coverage": "‡"
+        },
+        "AUS": {
+          "value": 50.33762,
+          "se": null
+        },
+        "AUT": {
+          "value": 49.78124,
+          "se": null
+        },
+        "AZE": {
+          "value": 48.20163,
+          "se": null
+        },
+        "BEL": {
+          "value": 42.474599999999995,
+          "se": null
+        },
+        "BRA": {
+          "value": 47.80103,
+          "se": null
+        },
+        "BRN": {
+          "value": 59.344120000000004,
+          "se": null
+        },
+        "CHN": {
+          "value": 40.68092,
+          "se": null
+        },
+        "BGR": {
+          "value": 41.16357,
+          "se": null,
+          "coverage": "†"
+        },
+        "KHM": {
+          "value": null,
+          "se": null
+        },
+        "CAN": {
+          "value": 37.68552,
+          "se": null
+        },
+        "CHL": {
+          "value": 51.14772,
+          "se": null
+        },
+        "COL": {
+          "value": 55.7144,
+          "se": null
+        },
+        "CRI": {
+          "value": 50.062960000000004,
+          "se": null
+        },
+        "HRV": {
+          "value": 48.13526,
+          "se": null
+        },
+        "CYP": {
+          "value": 42.52338,
+          "se": null,
+          "coverage": "†"
+        },
+        "CZE": {
+          "value": 46.5254,
+          "se": null
+        },
+        "DNK": {
+          "value": 48.089200000000005,
+          "se": null
+        },
+        "DOM": {
+          "value": 50.38177,
+          "se": null
+        },
+        "TJK": {
+          "value": null,
+          "se": null
+        },
+        "ECU": {
+          "value": 51.9012,
+          "se": null
+        },
+        "SLV": {
+          "value": 40.05644,
+          "se": null
+        },
+        "EST": {
+          "value": 58.352000000000004,
+          "se": null
+        },
+        "FIN": {
+          "value": 30.125369999999997,
+          "se": null
+        },
+        "FRA": {
+          "value": 37.36515,
+          "se": null
+        },
+        "GEO": {
+          "value": 41.95771,
+          "se": null
+        },
+        "DEU": {
+          "value": 50.20861,
+          "se": null
+        },
+        "GRC": {
+          "value": 33.74055,
+          "se": null
+        },
+        "GTM": {
+          "value": 49.92412,
+          "se": null,
+          "coverage": "†"
+        },
+        "HKG": {
+          "value": 53.16888,
+          "se": null
+        },
+        "HUN": {
+          "value": 36.935900000000004,
+          "se": null
+        },
+        "ISL": {
+          "value": 41.54529,
+          "se": null
+        },
+        "IDN": {
+          "value": 53.499129999999994,
+          "se": null
+        },
+        "IRL": {
+          "value": 25.943170000000002,
+          "se": null
+        },
+        "ISR": {
+          "value": 49.33988,
+          "se": null,
+          "coverage": "†"
+        },
+        "ITA": {
+          "value": 47.481629999999996,
+          "se": null
+        },
+        "JPN": {
+          "value": 27.38552,
+          "se": null
+        },
+        "JOR": {
+          "value": 41.03287,
+          "se": null
+        },
+        "KAZ": {
+          "value": 46.986019999999996,
+          "se": null
+        },
+        "KEN": {
+          "value": 45.69651,
+          "se": null
+        },
+        "KOR": {
+          "value": 50.70355,
+          "se": null
+        },
+        "XKX": {
+          "value": 45.962810000000005,
+          "se": null,
+          "coverage": "†"
+        },
+        "IRQ": {
+          "value": null,
+          "se": null
+        },
+        "KGZ": {
+          "value": 50.39254,
+          "se": null
+        },
+        "LVA": {
+          "value": 50.569919999999996,
+          "se": null
+        },
+        "LBN": {
+          "value": 47.525670000000005,
+          "se": null,
+          "coverage": "†"
+        },
+        "LTU": {
+          "value": 52.54293,
+          "se": null
+        },
+        "LUX": {
+          "value": 46.701769999999996,
+          "se": null
+        },
+        "MAC": {
+          "value": 66.75516999999999,
+          "se": null
+        },
+        "MYS": {
+          "value": 56.3381,
+          "se": null
+        },
+        "MLT": {
+          "value": 55.54785,
+          "se": null
+        },
+        "MUS": {
+          "value": null,
+          "se": null
+        },
+        "MEX": {
+          "value": 47.36244000000001,
+          "se": null
+        },
+        "MDA": {
+          "value": 47.831959999999995,
+          "se": null
+        },
+        "MNG": {
+          "value": 57.15956,
+          "se": null
+        },
+        "MNE": {
+          "value": 43.09982,
+          "se": null
+        },
+        "MAR": {
+          "value": 44.90591,
+          "se": null
+        },
+        "NLD": {
+          "value": 35.19901,
+          "se": null
+        },
+        "NZL": {
+          "value": 46.71467,
+          "se": null
+        },
+        "MKD": {
+          "value": 43.840779999999995,
+          "se": null,
+          "coverage": "†"
+        },
+        "NOR": {
+          "value": 53.71667,
+          "se": null
+        },
+        "PSE": {
+          "value": 44.61671,
+          "se": null
+        },
+        "PRY": {
+          "value": 44.99501,
+          "se": null,
+          "coverage": "†"
+        },
+        "PER": {
+          "value": 53.845259999999996,
+          "se": null
+        },
+        "PHL": {
+          "value": 54.66131,
+          "se": null
+        },
+        "POL": {
+          "value": 55.115939999999995,
+          "se": null
+        },
+        "PRT": {
+          "value": 48.336,
+          "se": null
+        },
+        "QAT": {
+          "value": 46.030370000000005,
+          "se": null
+        },
+        "ROU": {
+          "value": 39.89935,
+          "se": null
+        },
+        "RWA": {
+          "value": null,
+          "se": null
+        },
+        "SAU": {
+          "value": 53.778059999999996,
+          "se": null
+        },
+        "SRB": {
+          "value": 51.81297,
+          "se": null
+        },
+        "SGP": {
+          "value": 65.58834,
+          "se": null
+        },
+        "SVK": {
+          "value": 46.07986,
+          "se": null
+        },
+        "SVN": {
+          "value": 48.29933,
+          "se": null
+        },
+        "ESP": {
+          "value": 54.16429,
+          "se": null
+        },
+        "SWE": {
+          "value": 47.61278,
+          "se": null
+        },
+        "CHE": {
+          "value": 55.38663,
+          "se": null
+        },
+        "TWN": {
+          "value": 40.48022,
+          "se": null
+        },
+        "THA": {
+          "value": 50.74283,
+          "se": null
+        },
+        "TUR": {
+          "value": 52.40766,
+          "se": null
+        },
+        "UKR": {
+          "value": 54.18846,
+          "se": null
+        },
+        "ARE": {
+          "value": 64.31705,
+          "se": null
+        },
+        "GBR": {
+          "value": 31.48135,
+          "se": null
+        },
+        "URY": {
+          "value": 53.02148,
+          "se": null,
+          "coverage": "†"
+        },
+        "UZB": {
+          "value": 48.57259,
+          "se": null
+        },
+        "VNM": {
+          "value": 68.5515,
+          "se": null
+        },
+        "ZMB": {
+          "value": null,
+          "se": null
+        },
+        "ALB": {
+          "value": 45.5323,
+          "se": null
+        },
+        "USA": {
+          "value": 37.31003,
+          "se": null,
+          "coverage": "†"
+        }
+      }
+    },
     "ASSESS_AI_OUTPUT": {
       "label": "% tasked in lessons to assess AI output",
       "source": {

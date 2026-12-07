@@ -20,6 +20,10 @@ export type Indicator = {
 
 export type IndicatorKey = keyof typeof PisaData.INDICATORS;
 
+export function isIndicatorKey(key: string): key is IndicatorKey {
+  return Object.hasOwn(Indicators, key);
+}
+
 export const Indicators: Record<IndicatorKey, Indicator> = PisaData.INDICATORS;
 
 export const Participants: Record<Iso3, { name: string; caution: boolean }> = PisaData.PARTICIPANTS;
@@ -38,6 +42,20 @@ export const withAIUseData = ISO3_CODES.filter(
 export const withoutAIUseData = ISO3_CODES.filter(
   (iso3) => AIUseIndex[iso3]?.value == null,
 );
+
+// Participants with data in the provided indicator, ranked in descending order.
+export function rankByIndicator(countries: Indicator["countries"]) {
+  return ISO3_CODES.filter(
+    (iso3) => countries[iso3]?.value != null,
+  )
+    .flatMap((iso3) => {
+      const score = countries[iso3]?.value;
+      if (typeof score !== "number" || !Number.isFinite(score)) return [];
+
+      return [{ iso3, country: Participants[iso3].name, score }];
+    })
+    .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
+}
 
 // Participants with AI data, sorted by AI use index (highest first, ties by name)
 export const rankedByAIUse = withAIUseData
