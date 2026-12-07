@@ -2670,6 +2670,273 @@
           "se": null
         }
       }
+    },
+    "AI_USE_WEEKLY": {
+      "label": "Students using AI at least weekly to help them learn (%)",
+      "source": {
+        "table": "Table I.6",
+        "statlink": "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report/executive-summary_3701b0ef.html"
+      },
+      "oecd_average": {
+        "value": 45.5
+      },
+      "countries": {
+        "ALB": {
+          "value": 45.5
+        },
+        "ARE": {
+          "value": 64.3
+        },
+        "ARG": {
+          "value": 51.8
+        },
+        "ARM": {
+          "value": 49.1
+        },
+        "AUS": {
+          "value": 50.3
+        },
+        "AUT": {
+          "value": 49.8
+        },
+        "AZE": {
+          "value": 48.2
+        },
+        "BEL": {
+          "value": 42.5
+        },
+        "BGR": {
+          "value": 41.2
+        },
+        "BRA": {
+          "value": 47.8
+        },
+        "BRN": {
+          "value": 59.3
+        },
+        "CAN": {
+          "value": 37.7
+        },
+        "CHE": {
+          "value": 55.4
+        },
+        "CHL": {
+          "value": 51.1
+        },
+        "CHN": {
+          "value": 40.7
+        },
+        "COL": {
+          "value": 55.7
+        },
+        "CRI": {
+          "value": 50.1
+        },
+        "CYP": {
+          "value": 42.5
+        },
+        "CZE": {
+          "value": 46.5
+        },
+        "DEU": {
+          "value": 50.2
+        },
+        "DNK": {
+          "value": 48.1
+        },
+        "DOM": {
+          "value": 50.4
+        },
+        "ECU": {
+          "value": 51.9
+        },
+        "ESP": {
+          "value": 54.2
+        },
+        "EST": {
+          "value": 58.4
+        },
+        "FIN": {
+          "value": 30.1
+        },
+        "FRA": {
+          "value": 37.4
+        },
+        "GBR": {
+          "value": 31.5
+        },
+        "GEO": {
+          "value": 42
+        },
+        "GRC": {
+          "value": 33.7
+        },
+        "GTM": {
+          "value": 49.9
+        },
+        "HKG": {
+          "value": 53.2
+        },
+        "HRV": {
+          "value": 48.1
+        },
+        "HUN": {
+          "value": 36.9
+        },
+        "IDN": {
+          "value": 53.5
+        },
+        "IRL": {
+          "value": 25.9
+        },
+        "ISL": {
+          "value": 41.5
+        },
+        "ISR": {
+          "value": 49.3
+        },
+        "ITA": {
+          "value": 47.5
+        },
+        "JOR": {
+          "value": 41
+        },
+        "JPN": {
+          "value": 27.4
+        },
+        "KAZ": {
+          "value": 47
+        },
+        "KEN": {
+          "value": 45.7
+        },
+        "KGZ": {
+          "value": 50.4
+        },
+        "KOR": {
+          "value": 50.7
+        },
+        "LBN": {
+          "value": 47.5
+        },
+        "LTU": {
+          "value": 52.5
+        },
+        "LUX": {
+          "value": 46.7
+        },
+        "LVA": {
+          "value": 50.6
+        },
+        "MAC": {
+          "value": 66.8
+        },
+        "MAR": {
+          "value": 44.9
+        },
+        "MDA": {
+          "value": 47.8
+        },
+        "MEX": {
+          "value": 47.4
+        },
+        "MKD": {
+          "value": 43.8
+        },
+        "MLT": {
+          "value": 55.5
+        },
+        "MNE": {
+          "value": 43.1
+        },
+        "MNG": {
+          "value": 57.2
+        },
+        "MYS": {
+          "value": 56.3
+        },
+        "NLD": {
+          "value": 35.2
+        },
+        "NOR": {
+          "value": 53.7
+        },
+        "NZL": {
+          "value": 46.7
+        },
+        "PER": {
+          "value": 53.8
+        },
+        "PHL": {
+          "value": 54.7
+        },
+        "POL": {
+          "value": 55.1
+        },
+        "PRT": {
+          "value": 48.3
+        },
+        "PRY": {
+          "value": 45
+        },
+        "PSE": {
+          "value": 44.6
+        },
+        "QAT": {
+          "value": 46
+        },
+        "ROU": {
+          "value": 39.9
+        },
+        "SAU": {
+          "value": 53.8
+        },
+        "SGP": {
+          "value": 65.6
+        },
+        "SLV": {
+          "value": 40.1
+        },
+        "SRB": {
+          "value": 51.8
+        },
+        "SVK": {
+          "value": 46.1
+        },
+        "SVN": {
+          "value": 48.3
+        },
+        "SWE": {
+          "value": 47.6
+        },
+        "THA": {
+          "value": 50.7
+        },
+        "TUR": {
+          "value": 52.4
+        },
+        "TWN": {
+          "value": 40.5
+        },
+        "UKR": {
+          "value": 54.2
+        },
+        "URY": {
+          "value": 53
+        },
+        "USA": {
+          "value": 37.3
+        },
+        "UZB": {
+          "value": 48.6
+        },
+        "VNM": {
+          "value": 68.6
+        },
+        "XKX": {
+          "value": 46
+        }
+      }
     }
   }
 }

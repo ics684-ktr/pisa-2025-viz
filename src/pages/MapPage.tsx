@@ -7,7 +7,14 @@ import type {
   PlotDatum,
   PlotMouseEvent,
 } from "plotly.js";
-import { Participants, AIUseIndex, ScienceScores, OECDScienceAverage, Indicators, type IndicatorKey } from "@/data";
+import {
+  Participants,
+  AIUseIndex,
+  ScienceScores,
+  OECDScienceAverage,
+  Indicators,
+  type IndicatorKey,
+} from "@/data";
 import { useEffect, useRef, useState, useMemo } from "react";
 import CountrySearch from "@/components/CountrySearch";
 import Countries from "@/countries_coordinates.json";
@@ -22,14 +29,15 @@ function joinedIndicatorKeys(xKey: IndicatorKey, yKey: IndicatorKey) {
   const yCountries = Indicators[yKey].countries;
 
   return Object.keys(Participants)
-    .map(iso3 => {
+    .map((iso3) => {
       const country = Participants[iso3];
       const x = xCountries[iso3];
       const y = yCountries[iso3];
-      if (!country || !x || !y || x.value === null || y.value === null) return null;
+      if (!country || !x || !y || x.value === null || y.value === null)
+        return null;
       return { iso3, country, x, y };
     })
-    .filter(d => d !== null);
+    .filter((d) => d !== null);
 }
 
 const indicatorKeys = Object.keys(Indicators) as IndicatorKey[];
@@ -325,15 +333,19 @@ function getCountryCoordinates(iso3: string) {
   };
 }
 
-// this function sorts countries based on its ai use index
-const rankedCountries = withData
-  .flatMap((iso3) => {
-    const score = AIUseIndex[iso3]?.value;
+// this function sorts countries for ranking
+function rankCountries(key: IndicatorKey) {
+  const estimates = Indicators[key].countries;
+
+  return COUNTRY_CODES.flatMap((iso3) => {
+    const score = estimates[iso3]?.value;
     if (typeof score !== "number" || !Number.isFinite(score)) return [];
 
     return [{ iso3, country: Participants[iso3]?.name ?? iso3, score }];
-  })
-  .sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
+  }).sort((a, b) => b.score - a.score || a.country.localeCompare(b.country));
+}
+
+const rankedCountries = rankCountries("AIUSESCH");
 
 const PANEL_INDICATORS: {
   key: IndicatorKey;
@@ -342,17 +354,31 @@ const PANEL_INDICATORS: {
   unit?: string;
   vsOecd: boolean;
 }[] = [
-    { key: "AIUSESCH", label: "AI use index", digits: 2, vsOecd: false },
-    { key: "ASSESS_AI_OUTPUT", label: "Asked to assess AI output", digits: 1, unit: "%", vsOecd: true },
-    { key: "SCIENCE_SCORES", label: "Science", digits: 0, vsOecd: true },
-    { key: "READING_SCORES", label: "Reading", digits: 0, vsOecd: true },
-    { key: "MATHEMATICS_SCORES", label: "Mathematics", digits: 0, vsOecd: true },
-    { key: "COMPUTATIONAL_PROBLEM_SOLVING_SCORES", label: "Computational problem-solving", digits: 0, vsOecd: true },
-  ];
+  { key: "AIUSESCH", label: "AI use index", digits: 2, vsOecd: false },
+  {
+    key: "ASSESS_AI_OUTPUT",
+    label: "Asked to assess AI output",
+    digits: 1,
+    unit: "%",
+    vsOecd: true,
+  },
+  { key: "SCIENCE_SCORES", label: "Science", digits: 0, vsOecd: true },
+  { key: "READING_SCORES", label: "Reading", digits: 0, vsOecd: true },
+  { key: "MATHEMATICS_SCORES", label: "Mathematics", digits: 0, vsOecd: true },
+  {
+    key: "COMPUTATIONAL_PROBLEM_SOLVING_SCORES",
+    label: "Computational problem-solving",
+    digits: 0,
+    vsOecd: true,
+  },
+];
 
 function signedTo(v: number, digits: number) {
   const rounded = Number(v.toFixed(digits));
-  return (rounded > 0 ? "+" : rounded < 0 ? "−" : "") + Math.abs(rounded).toFixed(digits);
+  return (
+    (rounded > 0 ? "+" : rounded < 0 ? "−" : "") +
+    Math.abs(rounded).toFixed(digits)
+  );
 }
 
 const COVERAGE_NOTES: Record<string, string> = {
@@ -584,20 +610,30 @@ export default function MapPage() {
   );
 
   //to find the countries whose values are closer to the selected country's index
-  const aiUseRanks = (
-    selectedRankIndex === -1
-      ? rankedCountries.slice(0, 5)
-      : rankedCountries.slice(
-        Math.max(0, selectedRankIndex - 2),
-        selectedRankIndex + 3
-      )
+  const [rankingKey, setRankingKey] = useState<IndicatorKey>("AIUSESCH");
+  const ranking = useMemo(() => rankCountries(rankingKey), [rankingKey]);
+  const rankingIndex = ranking.findIndex((row) => row.iso3 === selectedCountry);
+
+  // showcase the countries below or above that country
+  const rankingRows = (
+    rankingIndex === -1
+      ? ranking.slice(0, 5)
+      : ranking.slice(Math.max(0, rankingIndex - 2), rankingIndex + 3)
   ).map((row) => ({
     ...row,
-    rank: rankedCountries.findIndex((entry) => entry.score === row.score) + 1,
+    rank: ranking.findIndex((entry) => entry.score === row.score) + 1,
   }));
 
-  const oecdScience = OECDScienceAverage;
+  // for format
+  function formatRankingValue(score: number) {
+    if (rankingKey === "AIUSESCH") return signed(score);
+    if (rankingKey === "AI_USE_WEEKLY" || rankingKey === "ASSESS_AI_OUTPUT") {
+      return `${score.toFixed(1)}%`;
+    }
+    return score.toFixed(0);
+  }
 
+  const oecdScience = OECDScienceAverage;
 
   const comparisonPoints: {
     name: string;
@@ -632,18 +668,27 @@ export default function MapPage() {
   const [xKey, setXKey] = useState<IndicatorKey>("AIUSESCH");
   const [yKey, setYKey] = useState<IndicatorKey>("SCIENCE_SCORES");
 
-  const joinedData = useMemo(() => joinedIndicatorKeys(xKey, yKey), [xKey, yKey]);
+  const joinedData = useMemo(
+    () => joinedIndicatorKeys(xKey, yKey),
+    [xKey, yKey],
+  );
   const reg = useMemo(
-    () => linearRegression(joinedData.map(d => [d.x.value!, d.y.value!])),
-    [joinedData]
+    () => linearRegression(joinedData.map((d) => [d.x.value!, d.y.value!])),
+    [joinedData],
   );
   const line = useMemo(() => linearRegressionLine(reg), [reg]);
-  const minX = useMemo(() => Math.min(...joinedData.map(d => d.x.value!)), [joinedData]);
-  const maxX = useMemo(() => Math.max(...joinedData.map(d => d.x.value!)), [joinedData]);
+  const minX = useMemo(
+    () => Math.min(...joinedData.map((d) => d.x.value!)),
+    [joinedData],
+  );
+  const maxX = useMemo(
+    () => Math.max(...joinedData.map((d) => d.x.value!)),
+    [joinedData],
+  );
 
   const stats = useMemo(() => {
-    const xs = joinedData.map(d => d.x.value!);
-    const ys = joinedData.map(d => d.y.value!);
+    const xs = joinedData.map((d) => d.x.value!);
+    const ys = joinedData.map((d) => d.y.value!);
     const result = pcorrtest(xs, ys);
     const r = result.statistic;
     return { n: xs.length, r, r2: r * r, p: result.pValue };
@@ -652,42 +697,56 @@ export default function MapPage() {
   const formatP = (p: number) => (p < 0.001 ? "< 0.001" : p.toFixed(3));
 
   const [show, setShow] = useState({
-    line: true, equation: true, r: false, r2: true, p: true, n: false,
+    line: true,
+    equation: true,
+    r: false,
+    r2: true,
+    p: true,
+    n: false,
   });
-  const toggle = (k: keyof typeof show) => setShow(s => ({ ...s, [k]: !s[k] }));
+  const toggle = (k: keyof typeof show) =>
+    setShow((s) => ({ ...s, [k]: !s[k] }));
 
   const scatterData: Data[] = [
     {
       type: "scatter",
       mode: "markers",
       showlegend: false,
-      x: joinedData.map(d => d.x.value),
-      y: joinedData.map(d => d.y.value),
-      customdata: joinedData.map(d => d.iso3),
+      x: joinedData.map((d) => d.x.value),
+      y: joinedData.map((d) => d.y.value),
+      customdata: joinedData.map((d) => d.iso3),
       error_y: {
         type: "data",
-        array: joinedData.map(d => d.y.se),
+        array: joinedData.map((d) => d.y.se),
         visible: true,
         thickness: 1,
         color: "#b5b5b0",
       },
-      text: joinedData.map(d => d.country.name),
-      hovertemplate: "<b>%{text}</b><br>" + Indicators[xKey].label + ": %{x:.2f}<br>" +
-        Indicators[yKey].label + ": %{y:.2f}<extra></extra>",
+      text: joinedData.map((d) => d.country.name),
+      hovertemplate:
+        "<b>%{text}</b><br>" +
+        Indicators[xKey].label +
+        ": %{x:.2f}<br>" +
+        Indicators[yKey].label +
+        ": %{y:.2f}<extra></extra>",
       marker: { size: 6, color: "#d3a8e4", opacity: 0.8 },
     },
-    ...(show.line ? [{
-      type: "scatter" as const,
-      mode: "lines" as const,
-      showlegend: false,
-      hoverinfo: "skip" as const,
-      x: [minX, maxX],
-      y: [line(minX), line(maxX)],
-      line: { color: "black", dash: "dash" as const },
-    }] : []),
+    ...(show.line
+      ? [
+          {
+            type: "scatter" as const,
+            mode: "lines" as const,
+            showlegend: false,
+            hoverinfo: "skip" as const,
+            x: [minX, maxX],
+            y: [line(minX), line(maxX)],
+            line: { color: "black", dash: "dash" as const },
+          },
+        ]
+      : []),
   ];
 
-  const selectedPoint = joinedData.find(d => d.iso3 === selectedCountry);
+  const selectedPoint = joinedData.find((d) => d.iso3 === selectedCountry);
   if (selectedPoint) {
     scatterData.push({
       type: "scatter",
@@ -706,18 +765,19 @@ export default function MapPage() {
   }
 
   const selectedCoverageMarks: string[] = selectedCountry
-    ? [...new Set(
-      PANEL_INDICATORS.flatMap(({ key }) => {
-        const mark = Indicators[key].countries[selectedCountry]?.coverage;
-        return mark ? [mark] : [];
-      })
-    )]
+    ? [
+        ...new Set(
+          PANEL_INDICATORS.flatMap(({ key }) => {
+            const mark = Indicators[key].countries[selectedCountry]?.coverage;
+            return mark ? [mark] : [];
+          }),
+        ),
+      ]
     : [];
 
   return (
     <>
-      <div className="page-header">
-      </div>
+      <div className="page-header"></div>
       <div className="map-controls">
         <CountrySearch
           participants={Object.entries(Participants).map(([iso3, country]) => ({
@@ -776,24 +836,30 @@ export default function MapPage() {
                     ? point.customdata
                     : null);
                 if (!iso3) return;
-                const country = Participants[iso3]?.name ?? ""
+                const country = Participants[iso3]?.name ?? "";
                 handleSelectCountry({ country, iso3 });
               }}
               onRelayout={(event) => {
-                const lat = event["geo.center.lat"], lon = event["geo.center.lon"], scale = event["geo.projection.scale"];
+                const lat = event["geo.center.lat"],
+                  lon = event["geo.center.lon"],
+                  scale = event["geo.projection.scale"];
                 const newView = {
                   lat: typeof lat === "number" ? lat : viewRef.current.lat,
                   lon: typeof lon === "number" ? lon : viewRef.current.lon,
-                  scale: typeof scale === "number" ? scale : viewRef.current.scale,
-                }
-                viewRef.current = newView
-                setView(newView)
+                  scale:
+                    typeof scale === "number" ? scale : viewRef.current.scale,
+                };
+                viewRef.current = newView;
+                setView(newView);
               }}
             />
           </main>
           {/*info panel for the selected country, shown below the map*/}
           {selectedCountry ? (
-            <section className="country-panel" aria-label="Selected country details">
+            <section
+              className="country-panel"
+              aria-label="Selected country details"
+            >
               <button
                 type="button"
                 aria-label="Clear selected country"
@@ -804,9 +870,7 @@ export default function MapPage() {
               >
                 ✕
               </button>
-              <h2>
-                {Participants[selectedCountry]?.name ?? selectedCountry}
-              </h2>
+              <h2>{Participants[selectedCountry]?.name ?? selectedCountry}</h2>
               <p className="country-panel__meta">
                 {selectedRankIndex === -1
                   ? "Not ranked for AI use (no data)"
@@ -814,54 +878,71 @@ export default function MapPage() {
               </p>
 
               <dl className="country-panel__values">
-                {PANEL_INDICATORS.map(({ key, label, digits, unit = "", vsOecd }) => {
-                  const estimate = Indicators[key].countries[selectedCountry];
-                  const oecd = Indicators[key].oecd_average.value;
-                  const value = estimate?.value ?? null;
-                  const se = estimate?.se ?? null;
+                {PANEL_INDICATORS.map(
+                  ({ key, label, digits, unit = "", vsOecd }) => {
+                    const estimate = Indicators[key].countries[selectedCountry];
+                    const oecd = Indicators[key].oecd_average.value;
+                    const value = estimate?.value ?? null;
+                    const se = estimate?.se ?? null;
 
-                  return (
-                    <div key={key} className="country-panel__item">
-                      <dt>{label}</dt>
-                      {value === null ? (
-                        <dd className="country-panel__value country-panel__value--missing">No data</dd>
-                      ) : (
-                        <>
-                          <dd className="country-panel__value">
-                            {key === "AIUSESCH" ? signedTo(value, digits) : value.toFixed(digits)}
-                            {unit}
-                            {estimate?.coverage && <sup>{estimate.coverage}</sup>}
-                            {se !== null && (
-                              <span className="country-panel__ci"> ± {(1.96 * se).toFixed(digits)}</span>
-                            )}
+                    return (
+                      <div key={key} className="country-panel__item">
+                        <dt>{label}</dt>
+                        {value === null ? (
+                          <dd className="country-panel__value country-panel__value--missing">
+                            No data
                           </dd>
-                          {vsOecd && oecd !== null && (
-                            <dd className="country-panel__diff">
-                              {signedTo(value - oecd, digits)} vs OECD avg
+                        ) : (
+                          <>
+                            <dd className="country-panel__value">
+                              {key === "AIUSESCH"
+                                ? signedTo(value, digits)
+                                : value.toFixed(digits)}
+                              {unit}
+                              {estimate?.coverage && (
+                                <sup>{estimate.coverage}</sup>
+                              )}
+                              {se !== null && (
+                                <span className="country-panel__ci">
+                                  {" "}
+                                  ± {(1.96 * se).toFixed(digits)}
+                                </span>
+                              )}
                             </dd>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
+                            {vsOecd && oecd !== null && (
+                              <dd className="country-panel__diff">
+                                {signedTo(value - oecd, digits)} vs OECD avg
+                              </dd>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  },
+                )}
               </dl>
 
-              {(selectedCoverageMarks.length > 0 || Participants[selectedCountry]?.caution) && (
+              {(selectedCoverageMarks.length > 0 ||
+                Participants[selectedCountry]?.caution) && (
                 <ul className="country-panel__notes">
                   {selectedCoverageMarks.map((mark) => (
-                    <li key={mark}>{mark} {COVERAGE_NOTES[mark]}</li>
+                    <li key={mark}>
+                      {mark} {COVERAGE_NOTES[mark]}
+                    </li>
                   ))}
                   {Participants[selectedCountry]?.caution && (
                     <li>Caution: PISA sampling standards not met.</li>
                   )}
                 </ul>
               )}
-              <p className="country-panel__notes">± is the 95% margin of error.</p>
+              <p className="country-panel__notes">
+                ± is the 95% margin of error.
+              </p>
             </section>
           ) : (
             <p className="country-panel country-panel--empty">
-              Select a country on the map, in the search, or in the ranking to see its details.
+              Select a country on the map, in the search, or in the ranking to
+              see its details.
             </p>
           )}
         </div>
@@ -871,8 +952,11 @@ export default function MapPage() {
               <div className="axis-controls">
                 <label className="axis-label">
                   X axis:
-                  <select value={xKey} onChange={e => setXKey(e.target.value as IndicatorKey)}>
-                    {indicatorKeys.map(key => (
+                  <select
+                    value={xKey}
+                    onChange={(e) => setXKey(e.target.value as IndicatorKey)}
+                  >
+                    {indicatorKeys.map((key) => (
                       <option key={key} value={key} disabled={key === yKey}>
                         {Indicators[key].label}
                       </option>
@@ -881,8 +965,11 @@ export default function MapPage() {
                 </label>
                 <label className="axis-label">
                   Y axis:
-                  <select value={yKey} onChange={e => setYKey(e.target.value as IndicatorKey)}>
-                    {indicatorKeys.map(key => (
+                  <select
+                    value={yKey}
+                    onChange={(e) => setYKey(e.target.value as IndicatorKey)}
+                  >
+                    {indicatorKeys.map((key) => (
                       <option key={key} value={key} disabled={key === xKey}>
                         {Indicators[key].label}
                       </option>
@@ -902,18 +989,23 @@ export default function MapPage() {
                       margin: { t: 20, r: 20, b: 55, l: 55 },
                       xaxis: { title: { text: Indicators[xKey].label } },
                       yaxis: { title: { text: Indicators[yKey].label } },
-                      font: { family: "system-ui, sans-serif", color: "#0b0b0b" },
+                      font: {
+                        family: "system-ui, sans-serif",
+                        color: "#0b0b0b",
+                      },
                     }}
                     onClick={(event: PlotMouseEvent) => {
                       if (!event?.points.length) return;
-                      const point: (PlotDatum & { location?: string }) | undefined =
+                      const point:
+                        (PlotDatum & { location?: string }) | undefined =
                         event.points[0];
 
-                      if (!point || typeof point.customdata !== "string") return;
+                      if (!point || typeof point.customdata !== "string")
+                        return;
                       const iso3 = point.customdata;
                       const country = Participants[iso3]?.name;
                       if (!country) return;
-                      handleSelectCountry({ country, iso3 })
+                      handleSelectCountry({ country, iso3 });
                     }}
                   />
                 </div>
@@ -921,27 +1013,97 @@ export default function MapPage() {
                   <h3>Explore the data by toggling the options below</h3>
                   <fieldset>
                     <legend>Line of Best Fit</legend>
-                    <label><input type="checkbox" checked={show.line} onChange={() => toggle("line")} /> Show Line</label>
-                    <label><input type="checkbox" checked={show.equation} onChange={() => toggle("equation")} /> Equation</label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={show.line}
+                        onChange={() => toggle("line")}
+                      />{" "}
+                      Show Line
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={show.equation}
+                        onChange={() => toggle("equation")}
+                      />{" "}
+                      Equation
+                    </label>
                   </fieldset>
                   <fieldset>
                     <legend>Show Statistics</legend>
-                    <label><input type="checkbox" checked={show.r2} onChange={() => toggle("r2")} /> R²</label>
-                    <label><input type="checkbox" checked={show.p} onChange={() => toggle("p")} /> p-value</label>
-                    <label><input type="checkbox" checked={show.r} onChange={() => toggle("r")} /> Correlation (r)</label>
-                    <label><input type="checkbox" checked={show.n} onChange={() => toggle("n")} /> Countries (n)</label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={show.r2}
+                        onChange={() => toggle("r2")}
+                      />{" "}
+                      R²
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={show.p}
+                        onChange={() => toggle("p")}
+                      />{" "}
+                      p-value
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={show.r}
+                        onChange={() => toggle("r")}
+                      />{" "}
+                      Correlation (r)
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={show.n}
+                        onChange={() => toggle("n")}
+                      />{" "}
+                      Countries (n)
+                    </label>
                   </fieldset>
 
                   <dl className="stats-values">
-                    {show.equation && <><dt>Equation:</dt><dd>y = {reg.m.toFixed(2)}x {reg.b >= 0 ? "+" : "−"} {Math.abs(reg.b).toFixed(2)}</dd></>}
-                    {show.r2 && <><dt>R²:</dt><dd>{stats.r2.toFixed(3)}</dd></>}
-                    {show.p && <><dt>p-value:</dt><dd>{formatP(stats.p)}</dd></>}
-                    {show.r && <><dt>r:</dt><dd>{stats.r.toFixed(3)}</dd></>}
-                    {show.n && <><dt>n:</dt><dd>{stats.n}</dd></>}
+                    {show.equation && (
+                      <>
+                        <dt>Equation:</dt>
+                        <dd>
+                          y = {reg.m.toFixed(2)}x {reg.b >= 0 ? "+" : "−"}{" "}
+                          {Math.abs(reg.b).toFixed(2)}
+                        </dd>
+                      </>
+                    )}
+                    {show.r2 && (
+                      <>
+                        <dt>R²:</dt>
+                        <dd>{stats.r2.toFixed(3)}</dd>
+                      </>
+                    )}
+                    {show.p && (
+                      <>
+                        <dt>p-value:</dt>
+                        <dd>{formatP(stats.p)}</dd>
+                      </>
+                    )}
+                    {show.r && (
+                      <>
+                        <dt>r:</dt>
+                        <dd>{stats.r.toFixed(3)}</dd>
+                      </>
+                    )}
+                    {show.n && (
+                      <>
+                        <dt>n:</dt>
+                        <dd>{stats.n}</dd>
+                      </>
+                    )}
                   </dl>
                 </aside>
               </div>
-            </div >
+            </div>
 
             {oecdScience === null && <p>OECD science average unavailable.</p>}
 
@@ -972,33 +1134,48 @@ export default function MapPage() {
               useResizeHandler
               style={{ display: "block", width: "100%", height: 245 }}
             /> */}
-
           </section>
 
-          {aiUseRanks.length > 0 && (
-            <section className="aiUse-ranks" aria-label="AI use ranks">
-              <h3>AI Use ranking</h3>
+          <section className="aiUse-ranks" aria-label="Country rankings">
+            <h3>Country rankings</h3>
 
+            <label className="axis-label">
+              Rank by
+              <select
+                value={rankingKey}
+                onChange={(event) =>
+                  setRankingKey(event.target.value as IndicatorKey)
+                }
+              >
+                {indicatorKeys.map((key) => (
+                  <option key={key} value={key}>
+                    {Indicators[key].label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {rankingRows.length === 0 ? (
+              <p>No data available for this indicator.</p>
+            ) : (
               <ul>
-                {aiUseRanks.map((row) => (
+                {rankingRows.map((row) => (
                   <li key={row.iso3}>
                     <button
                       type="button"
                       className="aiUse-ranks__row"
-                      aria-current={
-                        row.iso3 === selectedCountry ? "true" : undefined
-                      }
+                      aria-current={row.iso3 === selectedCountry}
                       onClick={() => handleSelectCountry(row)}
                     >
                       <span>#{row.rank}</span>
                       <span>{row.country}</span>
-                      <strong>{signed(row.score)}</strong>
+                      <strong>{formatRankingValue(row.score)}</strong>
                     </button>
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
+            )}
+          </section>
         </aside>
       </div>
     </>
