@@ -24,11 +24,11 @@ export type ValueRange = {
   
         <div className="filter-controls">
           <label>
-            Minimum
+            <span className="visually-hidden">Minimum</span>
             <input
               type="number"
               step={step}
-              placeholder="No minimum"
+              placeholder="Minimum"
               value={range.min}
               aria-invalid={invalid}
               aria-describedby={invalid ? "filter-error" : undefined}
@@ -43,11 +43,11 @@ export type ValueRange = {
           </span>
   
           <label>
-            Maximum
+            <span className="visually-hidden">Maximum</span>
             <input
               type="number"
               step={step}
-              placeholder="No maximum"
+              placeholder="Maximum"
               value={range.max}
               aria-invalid={invalid}
               aria-describedby={invalid ? "filter-error" : undefined}

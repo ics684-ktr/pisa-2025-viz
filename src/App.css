@@ -375,7 +375,7 @@
   flex-wrap: wrap; /* the filter moves to its own line when the row is too narrow */
   align-items: flex-start;
   gap: 24px;
-  margin: 24px 0;
+  margin: 0 0 24px; /* the header's 24px bottom margin is the space above */
 }
 
 .filter-group .filter-controls {
@@ -400,10 +400,54 @@
   margin: 0;
 }
 
+/* Every field in the controls row is this tall: search, dropdowns, filter inputs and Reset. */
+.map-controls {
+  --control-height: 50px;
+}
+
+.map-controls .search-input-wrapper {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+}
+
+.map-controls .map-dropdown select {
+  height: var(--control-height);
+}
+
+/* On the map page the filter looks like the other controls: a label above, then the fields. */
 .map-controls .filter-group .value-filter {
   width: 100%;
   margin: 0;
-  padding: 10px 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.map-controls .value-filter legend {
+  float: left; /* lets the legend sit above the fields like a normal label */
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  color: #52514e;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.map-controls .value-filter .filter-controls {
+  clear: both;
+  align-items: center;
+}
+
+.map-controls .filter-controls input,
+.map-controls .filter-reset {
+  height: var(--control-height);
+  min-height: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+  font-size: 0.95rem;
 }
 
 .aiUse-ranks {
@@ -623,6 +667,7 @@
 
 .map-dashboard > .ai-sidebar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* otherwise the column keeps the scatter's old width when the window shrinks */
   gap: 8px;
   min-width: 0;
 }

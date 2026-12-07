@@ -32,7 +32,7 @@ export default function MapPage() {
     activeGroup,
     activeEstimates,
     filter,
-  }  = useMapSettings();
+  } = useMapSettings();
 
   const unit = PERCENT_INDICATORS.includes(selectedIndicator) ? "%" : "";
   const step = unit === "%" ? 1 : 0.05; // for the filter inputs' arrows
@@ -50,8 +50,6 @@ export default function MapPage() {
 
   return (
     <>
-      <div className="page-header">
-      </div>
       <div className="map-controls">
         <CountrySearch
           participants={SEARCH_ENTRIES}

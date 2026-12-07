@@ -129,6 +129,7 @@ export default function IndicatorScatter({ selectedCountry, onSelectCountry }: P
   return (
     <section aria-label="OECD and country comparison">
       <div className="stats-layout">
+        <h2>All countries</h2>
         <div className="axis-controls">
           <label className="axis-label">
             X axis:
