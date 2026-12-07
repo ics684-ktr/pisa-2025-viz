@@ -90,46 +90,11 @@ const CHAPTER_4: Spreadsheet = {
       }),
     },
 
-    {
-      sheet_name: "Table I.B1.4.55",
-      parse: rows => {
-        const average_row = findRow(rows, "OECD average")
-        const country_rows = findCountryRows(rows)
-
-        // reverse the "never use" percentages to get percent who do use
-        // reversing the percentage doesn't affect the standard error
-        const use_ai = (row: Row, column: string) => {
-          const { value, se, coverage } = readEstimate(row, column)
-          return {
-            value: value === null ? null : 100 - value,
-            se,
-            coverage
-          }
-        }
-
-        return {
-          indicators: {
-            USE_AI: {
-              label: "Percent of students who use AI for schoolwork",
-              oecd_average: use_ai(average_row, "B"),     // all students
-              countries: mapRows(country_rows, row => use_ai(row, "B")),
-            },
-          },
-          breakdowns: {
-            USE_AI: studentBreakdowns(rows, use_ai, {
-              gender: { girls: "E", boys: "H" },
-              ses: { disadvantaged: "N", advantaged: "Q" },
-              immigrant_background: { non_immigrant: "W", immigrant: "Z" },
-              education_level: { lower_secondary: "AF", upper_secondary: "AI" },
-              programme: { vocational: "AO", general: "AR" },
-              school_ses: { disadvantaged: "AX", average: "BA", advantaged: "BD" },
-              school_location: { rural: "BJ", town: "BM", city: "BP" },
-              school_type: { public: "BV", private: "BY" },
-            }),
-          },
-        }
-      },
-    },
+    aiUseSheet("Table I.B1.4.55", "USE_AI", "Percent of students who use AI for schoolwork"),
+    aiUseSheet("Table I.B1.4.56", "USE_AI_SUMMARISE", "Percent of students who use AI to summarise texts they had to read"),
+    aiUseSheet("Table I.B1.4.57", "USE_AI_RESEARCH", "Percent of students who use AI to research a new topic"),
+    aiUseSheet("Table I.B1.4.58", "USE_AI_DRAFT", "Percent of students who use AI to draft writing assignments"),
+    aiUseSheet("Table I.B1.4.59", "USE_AI_LEARN", "Percent of students who use AI to help them learn"),
 
     {
       sheet_name: "Table I.B1.4.68",
@@ -310,6 +275,17 @@ const readEstimate = (row: Row, column: string) => {
   }
 }
 
+/* Reads a percentage with readEstimate and flips it to 100 - value, e.g. "never use" into "use".
+Flipping a percentage doesn't change its standard error. */
+const reversePercent = (row: Row, column: string) => {
+  const { value, se, coverage } = readEstimate(row, column)
+  return {
+    value: value === null ? null : 100 - value,
+    se,
+    coverage,
+  }
+}
+
 /* OECD's breakdowns are all like this wherever the breakdowns are provided. */
 type StudentColumns = {
   gender: { girls: string, boys: string },
@@ -394,6 +370,40 @@ function studentBreakdowns(
         public: group("Public", columns.school_type.public),
         private: group("Private", columns.school_type.private),
       },
+    },
+  }
+}
+
+/* Tables 55-59 report the percent of students who "never or almost never" use AI chatbots, for
+schoolwork overall (55) and for each purpose (56-59). They all have the same columns. */
+function aiUseSheet(sheet_name: string, key: string, label: string): Sheet {
+  return {
+    sheet_name,
+    parse: rows => {
+      const average_row = findRow(rows, "OECD average")
+      const country_rows = findCountryRows(rows)
+
+      return {
+        indicators: {
+          [key]: {
+            label,
+            oecd_average: reversePercent(average_row, "B"),     // all students
+            countries: mapRows(country_rows, row => reversePercent(row, "B")),
+          },
+        },
+        breakdowns: {
+          [key]: studentBreakdowns(rows, reversePercent, {
+            gender: { girls: "E", boys: "H" },
+            ses: { disadvantaged: "N", advantaged: "Q" },
+            immigrant_background: { non_immigrant: "W", immigrant: "Z" },
+            education_level: { lower_secondary: "AF", upper_secondary: "AI" },
+            programme: { vocational: "AO", general: "AR" },
+            school_ses: { disadvantaged: "AX", average: "BA", advantaged: "BD" },
+            school_location: { rural: "BJ", town: "BM", city: "BP" },
+            school_type: { public: "BV", private: "BY" },
+          }),
+        },
+      }
     },
   }
 }

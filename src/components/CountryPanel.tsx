@@ -1,6 +1,25 @@
-import { Indicators, Participants, rankedByAIUse, type IndicatorKey, type Iso3 } from "@/data";
+import { getEstimates, Indicators, isCoverageMark, Participants, rankByIndicator, type CoverageMark, type IndicatorKey } from "@/data";
+import { useMapSettings } from "@/hooks/useMapSettings";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { signed } from "@/lib/format";
 
+// What the rank line says the country is ranked for ("#3 of 85 for ..."). Every indicator needs
+// one, since the rank follows the map's measure.
+const RANK_TEXT: Record<IndicatorKey, string> = {
+  AIUSESCH: "AI use at school",
+  USE_AI: "share of students who use AI",
+  USE_AI_SUMMARISE: "share of students who use AI to summarise texts",
+  USE_AI_RESEARCH: "share of students who use AI to research a new topic",
+  USE_AI_DRAFT: "share of students who use AI to draft writing assignments",
+  USE_AI_LEARN: "share of students who use AI to help them learn",
+  ASSESS_AI_OUTPUT: "share of students who assessed AI",
+  SCIENCE_SCORES: "science scores",
+  READING_SCORES: "reading scores",
+  MATHEMATICS_SCORES: "math scores",
+  COMPUTATIONAL_PROBLEM_SOLVING_SCORES: "computational problem solving scores",
+};
+
+// The indicators shown as boxes in the panel, a chosen few rather than all of them.
 const PANEL_INDICATORS: {
   key: IndicatorKey;
   label: string;
@@ -9,6 +28,7 @@ const PANEL_INDICATORS: {
   vsOecd: boolean;
 }[] = [
     { key: "AIUSESCH", label: "AI use index", digits: 2, vsOecd: false },
+    { key: "USE_AI", label: "Use AI", digits: 1, unit: "%", vsOecd: true },
     { key: "ASSESS_AI_OUTPUT", label: "Asked to assess AI output", digits: 1, unit: "%", vsOecd: true },
     { key: "SCIENCE_SCORES", label: "Science", digits: 0, vsOecd: true },
     { key: "READING_SCORES", label: "Reading", digits: 0, vsOecd: true },
@@ -16,18 +36,16 @@ const PANEL_INDICATORS: {
     { key: "COMPUTATIONAL_PROBLEM_SOLVING_SCORES", label: "Computational problem-solving", digits: 0, vsOecd: true },
   ];
 
-const COVERAGE_NOTES: Record<string, string> = {
+const COVERAGE_NOTES: Record<CoverageMark, string> = {
   "†": "Estimate covers 50–75% of the population.",
   "‡": "Estimate covers less than 50% of the population.",
 };
 
-type Props = {
-  iso3: Iso3 | null;
-  onClear: () => void;
-};
+//info panel for the selected country, shown below the map. It follows the map's measure and group.
+export default function CountryPanel() {
+  const { selectedCountry: iso3, clearCountry } = useSelectedCountry();
+  const { selectedIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
 
-//info panel for the selected country, shown below the map
-export default function CountryPanel({ iso3, onClear }: Props) {
   if (!iso3) {
     return (
       <p className="country-panel country-panel--empty">
@@ -37,32 +55,33 @@ export default function CountryPanel({ iso3, onClear }: Props) {
   }
 
   const participant = Participants[iso3];
-  const rankIndex = rankedByAIUse.findIndex((row) => row.iso3 === iso3);
+  const rankedCountries = rankByIndicator(activeEstimates.countries);
+  const rankIndex = rankedCountries.findIndex((row) => row.iso3 === iso3);
 
   const coverageMarks = [
     ...new Set(
       PANEL_INDICATORS.flatMap(({ key }) => {
-        const mark = Indicators[key].countries[iso3]?.coverage;
-        return mark ? [mark] : [];
+        const mark = getEstimates(key, activeBreakdown, activeGroup).countries[iso3]?.coverage;
+        return mark && isCoverageMark(mark) ? [mark] : [];
       }),
     ),
   ];
 
   return (
     <section className="country-panel" aria-label="Selected country details">
-      <button type="button" aria-label="Clear selected country" onClick={onClear}>
+      <button type="button" aria-label="Clear selected country" onClick={clearCountry}>
         ✕
       </button>
       <h2>{participant.name}</h2>
       <p className="country-panel__meta">
         {rankIndex === -1
-          ? "Not ranked for AI use (no data)"
-          : `#${rankIndex + 1} of ${rankedByAIUse.length} for AI use at school`}
+          ? "Not ranked (no data)"
+          : `#${rankIndex + 1} of ${rankedCountries.length} for ${RANK_TEXT[selectedIndicator]}`}
       </p>
 
       <dl className="country-panel__values">
         {PANEL_INDICATORS.map(({ key, label, digits, unit = "", vsOecd }) => {
-          const estimate = Indicators[key].countries[iso3];
+          const estimate = getEstimates(key, activeBreakdown, activeGroup).countries[iso3];
           const oecd = Indicators[key].oecd_average.value;
           const value = estimate?.value ?? null;
           const se = estimate?.se ?? null;

@@ -3,7 +3,8 @@ import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
 import { linearRegression, linearRegressionLine } from "simple-statistics";
 import pcorrtest from "@stdlib/stats-pcorrtest";
-import { Indicators, ISO3_CODES, Participants, isIso3, type IndicatorKey, type Iso3 } from "@/data";
+import { Indicators, ISO3_CODES, Participants, isIso3, type IndicatorKey } from "@/data";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { COLORS } from "@/lib/colors";
 import ScatterStats, { type Shown } from "./ScatterStats";
 
@@ -33,12 +34,8 @@ function joinIndicators(xKey: IndicatorKey, yKey: IndicatorKey) {
   });
 }
 
-type Props = {
-  selectedCountry: Iso3 | null;
-  onSelectCountry: (iso3: Iso3) => void;
-};
-
-export default function IndicatorScatter({ selectedCountry, onSelectCountry }: Props) {
+export default function IndicatorScatter() {
+  const { selectedCountry, selectCountry } = useSelectedCountry();
   const [xKey, setXKey] = useState<IndicatorKey>("AIUSESCH");
   const [yKey, setYKey] = useState<IndicatorKey>("SCIENCE_SCORES");
   const [show, setShow] = useState(DEFAULT_SHOWN);
@@ -129,6 +126,7 @@ export default function IndicatorScatter({ selectedCountry, onSelectCountry }: P
   return (
     <section aria-label="OECD and country comparison">
       <div className="stats-layout">
+        <h2>All countries</h2>
         <div className="axis-controls">
           <label className="axis-label">
             X axis:
@@ -166,7 +164,7 @@ export default function IndicatorScatter({ selectedCountry, onSelectCountry }: P
 
                 const iso3 = point?.customdata;
                 if (typeof iso3 !== "string" || !isIso3(iso3)) return;
-                onSelectCountry(iso3);
+                selectCountry(iso3);
               }}
             />
           </div>

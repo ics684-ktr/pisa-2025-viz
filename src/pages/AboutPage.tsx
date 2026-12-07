@@ -5,8 +5,8 @@ export default function AboutPage() {
             <p>
                 Aloha! We are graduate students enrolled in ISC 684 -
                 Advanced Data Visualization at the University of Hawaiʻi at Mānoa.
-                This project was created to help usunderstand how AI usage effects student's
-                performance in school. 
+                This project was created to help us understand the relationship between
+                AI usage and students in school. 
             </p>
             <h2>Team Members</h2>
             <ul>

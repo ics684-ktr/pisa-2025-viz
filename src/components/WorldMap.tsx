@@ -1,10 +1,12 @@
 import { useMemo } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
-import { isIso3, type Indicator, type Iso3 } from "@/data";
-import { DOT_POSITIONS, type MapView } from "@/hooks/useMapView";
+import { isIso3, type Iso3 } from "@/data";
+import { DOT_POSITIONS, useMapView } from "@/hooks/useMapView";
+import { useMapSettings } from "@/hooks/useMapSettings";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { COLORS } from "@/lib/colors";
-import { baseTraces, colorAxis, isDot, type MapIndicator } from "@/lib/mapTraces";
+import { baseTraces, colorAxis, isDot } from "@/lib/mapTraces";
 
 /* A transparent copy of some countries that only draws their outline. */
 function outline(locations: string[], color: string, width: number): Data {
@@ -131,32 +133,19 @@ const config: Partial<Config> = {
   responsive: true,
 };
 
-type Props = {
-  view: MapView;
-  selectedIndicator: MapIndicator;
-  activeEstimates: Indicator;
-  selectedCountry: Iso3 | null;
-  highlightedCountries: Iso3[];
-  onSelectCountry: (iso3: Iso3) => void;
-  onUserMove: (change: Partial<MapView>) => void;
-};
+export default function WorldMap() {
+  const { selectedIndicator, activeBreakdown, activeGroup, filter } = useMapSettings();
+  const { selectedCountry, selectCountry } = useSelectedCountry();
+  const { view, handleUserMove } = useMapView(selectedCountry);
+  const highlightedCountries = filter.matchingCountries;
 
-export default function WorldMap({
-  view,
-  selectedIndicator,
-  activeEstimates,
-  selectedCountry,
-  highlightedCountries,
-  onSelectCountry,
-  onUserMove,
-}: Props) {
   const data = useMemo(
     () => [
-      ...baseTraces(selectedIndicator, activeEstimates),
+      ...baseTraces(selectedIndicator, activeBreakdown, activeGroup),
       ...filterHighlightTraces(highlightedCountries),
       ...selectionTraces(selectedCountry),
     ],
-    [selectedIndicator, activeEstimates, highlightedCountries, selectedCountry],
+    [selectedIndicator, activeBreakdown, activeGroup, highlightedCountries, selectedCountry],
   );
 
   const plotLayout = useMemo(
@@ -197,13 +186,13 @@ export default function WorldMap({
             point?.location ??
             (typeof point?.customdata === "string" ? point.customdata : null);
           if (!iso3 || !isIso3(iso3)) return;
-          onSelectCountry(iso3);
+          selectCountry(iso3);
         }}
         onRelayout={(event) => {
           const lat = event["geo.center.lat"],
             lon = event["geo.center.lon"],
             scale = event["geo.projection.scale"];
-          onUserMove({
+          handleUserMove({
             lat: typeof lat === "number" ? lat : undefined,
             lon: typeof lon === "number" ? lon : undefined,
             scale: typeof scale === "number" ? scale : undefined,

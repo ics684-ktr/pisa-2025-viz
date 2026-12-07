@@ -5,7 +5,7 @@ export default function Layout() {
     return (
         <div className="page">
             <header>
-                <h1>Analysis of the PISA 2025 study Results</h1>
+                <h1>Students' AI Use in PISA 2025</h1>
                 <nav className="navigation" aria-label="Pages">
                 {PAGES.map((p) => (
                     <NavLink key={p.path} to={p.path} end>{p.label}</NavLink>

@@ -1,13 +1,16 @@
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
-import { useMemo } from "react";
-import { Breakdowns, Indicators, getEstimates, getGroups, type BreakdownKey, type Indicator } from "@/data";
+import { getEstimates, getGroups, type BreakdownKey } from "@/data";
 import type { MapIndicator } from "@/lib/mapTraces";
 import { useValueFilter } from "@/hooks/useValueFilter";
 
 // List of indicators available in the "map measure" dropdown
 const MAP_INDICATORS = [
   "AIUSESCH",
-  "USE_AI"
+  "USE_AI",
+  "USE_AI_SUMMARISE",
+  "USE_AI_RESEARCH",
+  "USE_AI_DRAFT",
+  "USE_AI_LEARN",
 ] as const satisfies readonly MapIndicator[];
 
 // List of breakdowns available in the "breakdown" dropdown
@@ -22,25 +25,6 @@ const MAP_BREAKDOWNS = [
   "school_type",
 ] as const satisfies readonly BreakdownKey[];
 
-const GROUP_SHORT_LABELS: Record<string, string> = {
-  girls: "Girls",
-  boys: "Boys",
-  disadvantaged: "Disadvantaged",
-  advantaged: "Advantaged",
-  non_immigrant: "Non-immigrant",
-  immigrant: "Immigrant",
-  lower_secondary: "Lower secondary",
-  upper_secondary: "Upper secondary",
-  vocational: "Vocational",
-  general: "General",
-  average: "Average",
-  rural: "Rural",
-  town: "Town",
-  city: "City",
-  public: "Public",
-  private: "Private",
-};
-
 /* Everything the controls above the map set: the measure, the breakdown and group, and the value
 filter. They're kept in the URL. */
 export function useMapSettings() {
@@ -52,31 +36,21 @@ export function useMapSettings() {
     "breakdown",
     parseAsStringLiteral(MAP_BREAKDOWNS)
   )
-  const [selectedBreakdownGroup, setSelectedBreakdownGroup] = useQueryState(
-    "breakdown_group",
+  const [selectedGroup, setSelectedGroup] = useQueryState(
+    "group",
     parseAsString
   )
 
-  const groups = getGroups(selectedIndicator, selectedBreakdown);
-  const groupOptions = groups.map((group) => ({
-    value: group.key,
-    label: GROUP_SHORT_LABELS[group.key] ?? group.label,
-  }));
-  const activeGroup = groups.find((group) => group.key === selectedBreakdownGroup) ?? groups[0];
+  // The breakdown's groups (empty when nothing is split), and the one shown: the chosen group,
+  // or the breakdown's first group if none is chosen.
+  const groups = getGroups(selectedIndicator, selectedBreakdown) ?? {};
+  const groupKeys = Object.keys(groups);
 
-  const groupKey = activeGroup?.key ?? null;
-  const breakdownLabel = selectedBreakdown ? Breakdowns[selectedIndicator]?.[selectedBreakdown].label : undefined;
-  const groupLabel = groupOptions.find((option) => option.value === groupKey)?.label;
+  const activeBreakdown = groupKeys.length ? selectedBreakdown : null;
+  const activeGroup = groupKeys.find((key) => key === selectedGroup) ?? groupKeys[0] ?? null;
 
-  // The currently selected indicator data, or its broken down data if a breakdown group is selected
-  const activeEstimates = useMemo((): Indicator => {
-    const estimates = getEstimates(selectedIndicator, selectedBreakdown, groupKey);
-    const indicatorLabel = Indicators[selectedIndicator].label;
-    const label = breakdownLabel && groupLabel
-      ? `${indicatorLabel} (${breakdownLabel.toLowerCase()}: ${groupLabel.toLowerCase()})`
-      : indicatorLabel;
-    return { ...estimates, label };
-  }, [selectedIndicator, selectedBreakdown, groupKey, breakdownLabel, groupLabel]);
+  // What the map shows: the whole indicator, or one group of it. Objects from the JSON itself.
+  const activeEstimates = getEstimates(selectedIndicator, selectedBreakdown, activeGroup);
 
   // Filters what's shown, so it follows the measure and group.
   const filter = useValueFilter(activeEstimates.countries);
@@ -84,9 +58,11 @@ export function useMapSettings() {
   return {
     selectedIndicator,
     selectedBreakdown,
-    groupOptions,
+    selectedGroup,
+    activeBreakdown,
     activeGroup,
     activeEstimates,
+    groups,
     filter,
 
     selectIndicator(value: string) {
@@ -104,11 +80,11 @@ export function useMapSettings() {
     selectBreakdown(value: string) {
       const breakdown = MAP_BREAKDOWNS.find(b => value === b) ?? null;
       setSelectedBreakdown(breakdown);
-      setSelectedBreakdownGroup(null);
+      setSelectedGroup(null);
     },
 
-    selectBreakdownGroup(value: string) {
-      setSelectedBreakdownGroup(value);
+    selectGroup(value: string) {
+      setSelectedGroup(value);
     },
   };
 }
