@@ -1,6 +1,5 @@
-//import useState
 import { useState } from "react";
-import { type Iso3 } from "@/data";
+import { Participants, type Iso3 } from "@/data";
 
 //define country
 type Participant = {
@@ -11,15 +10,17 @@ type Participant = {
 //to receive from App.tsx
 type Props = {
   participants: Participant[];
+  selectedCountry: Iso3 | null;
   onSelectCountry: (country: Participant) => void;
 };
 
-export default function CountrySearch({
+export default function CountryPicker({
   //to forward the entry to App.tsx
   participants,
+  selectedCountry,
   onSelectCountry,
 }: Props) {
-  //characters that are entered in the search bar
+  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
   //if empty spaces exist, trim it
@@ -28,71 +29,95 @@ export default function CountrySearch({
   //to look for country
   const matches = normalizedQuery
     ? participants.filter(({ country }) =>
-        country.toLowerCase().includes(normalizedQuery)
-      )
+      country.toLowerCase().includes(normalizedQuery)
+    )
     : [];
 
   //the search bar will be empty
   function selectCountry(country: Participant) {
     onSelectCountry(country);
     setQuery("");
+    setOpen(false);
   }
 
   return (
-    <section className="country-search" aria-label="Country search">
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (matches[0] && matches.length === 1) selectCountry(matches[0]);
-        }}
+    <div
+      className="country-search country-picker"
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        setOpen(false);
+      }}
+    >
+      <span id="country-picker-label" className="search-label">
+        Country
+      </span>
+
+      <button
+        type="button"
+        className="country-picker__trigger"
+        aria-labelledby="country-picker-label"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
       >
-        <label htmlFor="country-search" className="search-label">
-          Country name
-        </label>
-  
-        <div className="search-input-wrapper">
-          <svg
-            className="search-icon"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-          >
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 4.5 4.5" />
-          </svg>
-  
-          <input
-            id="country-search"
-            type="search"
-            placeholder="Type here..."
-            autoComplete="off"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+        <span className={selectedCountry ? "country-picker__value" : "country-picker__value country-picker__placeholder"}>
+          {selectedCountry ? Participants[selectedCountry].name : "Select a country"}
+        </span>
+        <svg
+          className="country-picker__chevron"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="country-picker__panel" tabIndex={-1}>
+          <div className="country-picker__search">
+            <svg
+              className="search-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Search countries"
+              aria-label="Search countries"
+              autoComplete="off"
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+
+          <ul className="search-results country-picker__list" aria-label="Countries">
+            {(normalizedQuery ? matches : participants).map((item) => (
+              <li key={item.iso3}>
+                <button type="button" onClick={() => selectCountry(item)}>
+                  <span>{item.country}</span>
+                  <span className="search-country-code">{item.iso3}</span>
+                </button>
+              </li>
+            ))}
+            {normalizedQuery && matches.length === 0 && (
+              <li className="search-empty">No countries found. Please try again.</li>
+            )}
+          </ul>
         </div>
-      </form>
-  
-      {normalizedQuery && (
-        <ul className="search-results" aria-label="Matching countries">
-          {matches.map((item) => (
-            <li key={item.iso3}>
-              <button type="button" onClick={() => selectCountry(item)}>
-                <span>{item.country}</span>
-                <span className="search-country-code">{item.iso3}</span>
-              </button>
-            </li>
-          ))}
-  
-          {matches.length === 0 && (
-            <li className="search-empty">No countries found. Please try again.</li>
-          )}
-        </ul>
       )}
-    </section>
+    </div>
   );
 }
-
