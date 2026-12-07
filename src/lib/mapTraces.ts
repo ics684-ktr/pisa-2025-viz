@@ -30,6 +30,28 @@ const COLORBAR = {
 
 const colorbarTitle = (text: string) => ({ text, side: "top", font: { size: 12 } }) as const;
 
+// Styles for the % use AI for x purpose, (summarize, research, draft, learn)
+function aiPurposeStyle(title: string): MapStyle {
+  return {
+    format: (value) => `${value.toFixed(1)}%`,
+    formatMargin: (margin) => `${margin.toFixed(1)}%`,
+    colorAxis: () => {
+      const ticks = [25, 50, 75, 100];
+      return {
+        colorscale: "Reds",
+        cmin: 25,
+        cmax: 100,
+        colorbar: {
+          ...COLORBAR,
+          title: colorbarTitle(title),
+          tickvals: ticks,
+          ticktext: ticks.map((tick) => `${tick}%`),
+        },
+      };
+    },
+  };
+}
+
 /* ------ Edit this to adjust the map's styles for each indicator ------ */
 const MAP_STYLES = {
   AIUSESCH: {
@@ -72,6 +94,11 @@ const MAP_STYLES = {
       };
     },
   },
+
+  USE_AI_SUMMARISE: aiPurposeStyle("% of students who use AI to summarise texts they had to read"),
+  USE_AI_RESEARCH: aiPurposeStyle("% of students who use AI to research a new topic"),
+  USE_AI_DRAFT: aiPurposeStyle("% of students who use AI to draft writing assignments"),
+  USE_AI_LEARN: aiPurposeStyle("% of students who use AI to help them learn"),
 } satisfies Partial<Record<IndicatorKey, MapStyle>>;
 
 /* The indicators the map knows how to draw. */

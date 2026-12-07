@@ -6,7 +6,11 @@ import { useValueFilter } from "@/hooks/useValueFilter";
 // List of indicators available in the "map measure" dropdown
 const MAP_INDICATORS = [
   "AIUSESCH",
-  "USE_AI"
+  "USE_AI",
+  "USE_AI_SUMMARISE",
+  "USE_AI_RESEARCH",
+  "USE_AI_DRAFT",
+  "USE_AI_LEARN",
 ] as const satisfies readonly MapIndicator[];
 
 // List of breakdowns available in the "breakdown" dropdown

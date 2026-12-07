@@ -10,7 +10,14 @@ import MapDropdown from "@/components/MapDropdown";
 import ButtonGroup from "@/components/ButtonGroup";
 import { groupShortLabel } from "@/lib/mapTraces";
 
-const PERCENT_INDICATORS: readonly IndicatorKey[] = ["USE_AI", "ASSESS_AI_OUTPUT"];
+const PERCENT_INDICATORS: readonly IndicatorKey[] = [
+  "USE_AI",
+  "USE_AI_SUMMARISE",
+  "USE_AI_RESEARCH",
+  "USE_AI_DRAFT",
+  "USE_AI_LEARN",
+  "ASSESS_AI_OUTPUT",
+];
 
 /* The map page: the controls above the map, then the map, country panel, scatterplot and ranking.
 Each of those reads the URL state it needs itself (useMapSettings, useSelectedCountry). */
@@ -48,6 +55,10 @@ export default function MapPage() {
             <optgroup label="AI Use">
               <option value="AIUSESCH">AI use index</option>
               <option value="USE_AI">% who use AI for schoolwork</option>
+              <option value="USE_AI_SUMMARISE">% who use AI to summarise text</option>
+              <option value="USE_AI_RESEARCH">% who use AI to research a topic</option>
+              <option value="USE_AI_DRAFT">% who use AI to draft texts</option>
+              <option value="USE_AI_LEARN">% who use AI to help them learn</option>
             </optgroup>
             <optgroup label="Assess AI">
               <option disabled>% assessed AI in class</option>
