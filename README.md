@@ -18,7 +18,7 @@ npm run dev
 3. Check the diff of `src/pisa_data.json`, update any code that uses it, then commit it. If some numbers changed, it may mean your spreadsheet versions were different than the ones used to generate the previous one (this may be intended).
 
 ### Structure of `pisa_data.json`
-The file has `PARTICIPANTS` and `INDICATORS`. `PARTICIPANTS` is a list of all 91 participants, each keyed by its ISO3 code. `INDICATORS` consists of every indicator the site uses, read directly from OECD's tables provided in the full report.
+The file has `PARTICIPANTS`, `INDICATORS` and `BREAKDOWNS`. `PARTICIPANTS` is a list of all 91 participants, each keyed by its ISO3 code. `INDICATORS` consists of every indicator the site uses, read directly from OECD's tables provided in the full report. `BREAKDOWNS` splits some of those indicators by student and school characteristics such as gender.
 
 ```json
 {
@@ -39,6 +39,27 @@ The file has `PARTICIPANTS` and `INDICATORS`. `PARTICIPANTS` is a list of all 91
       }
     },
     ...
+  },
+  "BREAKDOWNS": {
+    "AIUSESCH": {
+      "gender": {
+        "label": "Gender",
+        "groups": {
+          "girls": {
+            "label": "Girls",
+            "source": { "table": "Table I.B1.4.54", "statlink": "https://stat.link/xmra2f" },
+            "oecd_average": { "value": -0.0196, "se": 0.00378 },
+            "countries": {
+              "ARG": { "value": 0.30525, "se": 0.031, "coverage": "†" },
+              ...
+            }
+          },
+          "boys": { ... }
+        }
+      },
+      ...
+    },
+    ...
   }
 }
 ```
@@ -57,6 +78,10 @@ The file has `PARTICIPANTS` and `INDICATORS`. `PARTICIPANTS` is a list of all 91
 - `value`: the estimate (a mean, index or %). `null` when the OECD has no data or too few students.
 - `se`: its standard error. A 95% confidence interval is `value ± 1.96 * se`.
 - `coverage`: `"†"` if the estimate covers 50–75% of the population, `"‡"` if under 50%. Only present when the table marks it.
+
+**`BREAKDOWNS`** is keyed by the indicator it breaks down. Each breakdown has:
+- `label`: human-readable label, e.g. "Gender".
+- `groups`: each group, e.g. `girls` and `boys`, which is an indicator for just those students: the same `label`, `source`, `oecd_average` and `countries` as an indicator. Its `source` can be a different table from its indicator's.
 
 Things to keep in mind:
 - **Missing vs. `null`:** a participant missing from an indicator's `countries` means that country wasn't in that table. One with `null` values was in the table but has no data.

@@ -32,7 +32,7 @@ const MATERIALS = [
 export default function HomePage() {
     return (
         <div>
-            <h1 style={{ textAlign: "center" }}>How does AI usage in school affect student performance?</h1>
+            <h1 style={{ textAlign: "center" }}>What is the relationship between AI usage and student outcomes?</h1>
             <h2>Understanding the Data</h2>
             <p>
                 This website pulls data from the OECD's 2025 PISA study.
@@ -42,7 +42,7 @@ export default function HomePage() {
                 knowledge societies. The assessment is forward-looking: rather than focusing on the extent to which
                 students have mastered a specific school curriculum, it looks at their ability to use their knowledge and
                 skills to meet real-life challenges. PISA surveys have been conducted every three to four years since 2000. PISA 2025 is the ninth survey,
-                and the following is scheduled for 2029. 2025 is the first round to ask students about AI.
+                and the following is scheduled for 2029. 2025 is the first round to ask students about artificial intelligence.
             </p>
             <h3>Test Material</h3>
                 <p>
@@ -67,7 +67,7 @@ export default function HomePage() {
             <h2>Navigating the Site</h2>
             <p>
                 Use the navigation bar at the top of the page to explore the data. The <Link to="/map">Map</Link> page shows a 
-                world map of AI usage in schools around the world, and the <Link to="/stats">Statistics</Link> allows you to explore the data and discover
+                world map of AI usage in schools around the world and allows you to explore the data and discover
                 trends in student performance. Click on a country in either view to see more details about that country.
             </p>
         </div>
