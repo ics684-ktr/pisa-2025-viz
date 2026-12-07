@@ -119,6 +119,7 @@ export default function MapPage() {
           <ValueFilter
             range={filter.range}
             step={step}
+            unitLabel={unit}
             onChange={filter.setRange}
             invalid={filter.invalid}
           />
