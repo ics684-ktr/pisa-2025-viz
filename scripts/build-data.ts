@@ -53,11 +53,26 @@ const CHAPTER_4: Spreadsheet = {
           coverage: flag(row.D),
         })
 
+        const learn_weekly = (row: Row) => {
+          const weekly = num(row.BJ)
+          const daily = num(row.BM)
+          return {
+            value: weekly === null || daily === null ? null : weekly + daily,
+            se: null,
+            coverage: flag(row.BL),
+          }
+        }
+
         return {
           AIUSESCH: {
             label: "Index of students' AI use for schoolwork",
             oecd_average: ai_use(average_row),
             countries: mapRows(country_rows, ai_use),
+          },
+          AI_USE_WEEKLY: {
+            label: "Students using AI at least weekly to help them learn (%)",
+            oecd_average: learn_weekly(average_row),
+            countries: mapRows(country_rows, learn_weekly),
           },
         }
       },
