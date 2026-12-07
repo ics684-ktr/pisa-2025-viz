@@ -59,6 +59,16 @@ const CHAPTER_4: Spreadsheet = {
         const average_row = findRow(rows, "OECD average")
         const country_rows = findCountryRows(rows)
 
+        const learn_weekly = (row: Row) => {
+          const weekly = num(row.BJ)
+          const daily = num(row.BM)
+          return {
+            value: weekly === null || daily === null ? null : weekly + daily,
+            se: null,
+            coverage: flag(row.BL),
+          }
+        }
+
         return {
           indicators: {
             /* OECD's index of AI usage levels (AIUSESCH: students' AI use at school). */
@@ -66,6 +76,11 @@ const CHAPTER_4: Spreadsheet = {
               label: "Index of students' AI use for schoolwork",
               oecd_average: readEstimate(average_row, "B"),     // country mean
               countries: mapRows(country_rows, row => readEstimate(row, "B")),
+            },
+            AI_USE_WEEKLY: {
+              label: "Students using AI at least weekly to help them learn (%)",
+              oecd_average: learn_weekly(average_row),
+              countries: mapRows(country_rows, learn_weekly),
             },
           },
         }
