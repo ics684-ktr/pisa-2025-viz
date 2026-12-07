@@ -1,6 +1,6 @@
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Participants, ISO3_CODES, type Iso3, type IndicatorKey } from "@/data";
-import CountrySearch from "@/components/CountrySearch";
+import CountrySearch from "@/components/CountryPicker";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
 import CountryPanel from "@/components/CountryPanel";
