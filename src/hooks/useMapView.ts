@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Countries from "@/countries_coordinates.json";
 import type { Iso3 } from "@/data";
 
@@ -43,8 +43,11 @@ function countryView(iso3: Iso3 | null): MapView | null {
   return coordinates ? { ...coordinates, scale: COUNTRY_ZOOM } : null;
 }
 
-export function useMapView(initialCountry: Iso3 | null) {
-  const [view, setView] = useState(() => countryView(initialCountry) ?? WORLD);
+/* The map's centre and zoom. It follows the selected country: it flies to a country when one is
+selected and back out to the whole world when it's cleared, however that happens (a click, the
+search, the ranking, Back and Forward, or a pasted link). */
+export function useMapView(selectedCountry: Iso3 | null) {
+  const [view, setView] = useState(() => countryView(selectedCountry) ?? WORLD);
 
   // The latest view, including mid-animation, so a new move starts from where the map really is.
   const viewRef = useRef(view);
@@ -104,18 +107,26 @@ export function useMapView(initialCountry: Iso3 | null) {
     animationRef.current = requestAnimationFrame(animate);
   }
 
+  const shownCountryRef = useRef(selectedCountry);
+
+  // New effect event, neat!
+  const moveToCountry = useEffectEvent((country: Iso3 | null) => {
+    if (country === shownCountryRef.current) return;
+    shownCountryRef.current = country;
+
+    // Cleared: fly back out to the whole world.
+    const target = country === null ? WORLD : countryView(country);
+    if (target) animateTo(target);
+  });
+
+  // Whenever the selected country changes, just move to it. moveToCountry must be an effect event,
+  // not a regular function, to prevent infinitely redefining the function.
+  useEffect(() => {
+    moveToCountry(selectedCountry);
+  }, [selectedCountry]);
+
   return {
     view,
-
-    flyToCountry(iso3: Iso3) {
-      const target = countryView(iso3);
-      if (target) animateTo(target);
-    },
-
-    reset() {
-      stopAnimation();
-      setCurrentView(WORLD);
-    },
 
     // This is to sync this hook's map view state with the Plotly map's view state.
     handleUserMove(change: Partial<MapView>) {

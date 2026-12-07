@@ -1,32 +1,24 @@
-import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { Participants, ISO3_CODES, type Iso3, type IndicatorKey } from "@/data";
+import { type IndicatorKey } from "@/data";
 import CountryPicker from "@/components/CountryPicker";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
 import CountryPanel from "@/components/CountryPanel";
 import IndicatorScatter from "@/components/IndicatorScatter";
 import CountryRanking from "@/components/CountryRanking";
-import { useMapView } from "@/hooks/useMapView";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import MapDropdown from "@/components/MapDropdown";
 import ButtonGroup from "@/components/ButtonGroup";
 import { groupShortLabel } from "@/lib/mapTraces";
 
-const SEARCH_ENTRIES = ISO3_CODES.map((iso3) => ({
-  iso3,
-  country: Participants[iso3].name,
-}));
-
 const PERCENT_INDICATORS: readonly IndicatorKey[] = ["USE_AI", "ASSESS_AI_OUTPUT"];
 
+/* The map page: the controls above the map, then the map, country panel, scatterplot and ranking.
+Each of those reads the URL state it needs itself (useMapSettings, useSelectedCountry). */
 export default function MapPage() {
-  const [selectedCountry, setSelectedCountry] = useQueryState("country", parseAsStringLiteral(ISO3_CODES));
-  const map = useMapView(selectedCountry);
-
   const {
     selectedIndicator,
     selectIndicator,
-    selectedBreakdown,
+    activeBreakdown,
     selectBreakdown,
     selectGroup,
     activeGroup,
@@ -42,27 +34,10 @@ export default function MapPage() {
   const unit = PERCENT_INDICATORS.includes(selectedIndicator) ? "%" : "";
   const step = unit === "%" ? 1 : 0.05; // for the filter inputs' arrows
 
-  //Update the selected country and smoothly move and zoom the map to it.
-  function selectCountry(iso3: Iso3) {
-    setSelectedCountry(iso3);
-    map.flyToCountry(iso3);
-  }
-
-  function clearCountry() {
-    setSelectedCountry(null);
-    map.reset();
-  }
-
   return (
     <>
       <div className="map-controls">
-        <CountryPicker
-          participants={SEARCH_ENTRIES}
-          selectedCountry={selectedCountry}
-          onSelectCountry={(entry) => {
-            selectCountry(entry.iso3);
-          }}
-        />
+        <CountryPicker />
         <div className="map-dropdowns">
           <MapDropdown
             label="Map measure"
@@ -89,7 +64,7 @@ export default function MapPage() {
           <div className="map-split">
             <MapDropdown
               label="Breakdown"
-              value={selectedBreakdown ?? "none"}
+              value={activeBreakdown ?? "none"}
               onChange={selectBreakdown}
             >
               <option value="none">None (all students)</option>
@@ -106,7 +81,7 @@ export default function MapPage() {
                 <option value="school_type">Type of school</option>
               </optgroup>
             </MapDropdown>
-            <div className={selectedBreakdown ? undefined : "is-hidden"}>
+            <div className={activeBreakdown ? undefined : "is-hidden"}>
               <ButtonGroup
                 label="Group"
                 options={groupOptions}
@@ -135,36 +110,12 @@ export default function MapPage() {
       </div>
       <div className="map-dashboard">
         <div className="map-column">
-          <WorldMap
-            view={map.view}
-            selectedIndicator={selectedIndicator}
-            selectedBreakdown={selectedBreakdown}
-            activeGroup={activeGroup}
-            selectedCountry={selectedCountry}
-            highlightedCountries={filter.matchingCountries}
-            onSelectCountry={selectCountry}
-            onUserMove={map.handleUserMove}
-          />
-          <CountryPanel
-            iso3={selectedCountry}
-            selectedIndicator={selectedIndicator}
-            selectedBreakdown={selectedBreakdown ?? undefined}
-            selectedGroup={activeGroup ?? undefined}
-            onClear={clearCountry}
-          />
+          <WorldMap />
+          <CountryPanel />
         </div>
         <aside className="ai-sidebar" aria-label="AI use statistics">
-          <IndicatorScatter
-            selectedCountry={selectedCountry}
-            onSelectCountry={selectCountry}
-          />
-          <CountryRanking
-            selectedCountry={selectedCountry}
-            selectedIndicator={selectedIndicator}
-            selectedBreakdown={selectedBreakdown ?? undefined}
-            selectedGroup={activeGroup ?? undefined}
-            onSelectCountry={selectCountry}
-          />
+          <IndicatorScatter />
+          <CountryRanking />
         </aside>
       </div>
     </>

@@ -1,4 +1,6 @@
-import { getEstimates, Indicators, isCoverageMark, Participants, rankByIndicator, type BreakdownKey, type CoverageMark, type IndicatorKey, type Iso3 } from "@/data";
+import { getEstimates, Indicators, isCoverageMark, Participants, rankByIndicator, type CoverageMark, type IndicatorKey } from "@/data";
+import { useMapSettings } from "@/hooks/useMapSettings";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { signed } from "@/lib/format";
 
 const PANEL_INDICATORS: {
@@ -23,22 +25,11 @@ const COVERAGE_NOTES: Record<CoverageMark, string> = {
   "‡": "Estimate covers less than 50% of the population.",
 };
 
-type Props = {
-  iso3: Iso3 | null;
-  selectedIndicator: IndicatorKey;
-  selectedBreakdown?: BreakdownKey;
-  selectedGroup?: string;
-  onClear: () => void;
-};
+//info panel for the selected country, shown below the map. It follows the map's measure and group.
+export default function CountryPanel() {
+  const { selectedCountry: iso3, clearCountry } = useSelectedCountry();
+  const { selectedIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
 
-//info panel for the selected country, shown below the map
-export default function CountryPanel({
-  iso3,
-  selectedIndicator,
-  selectedBreakdown,
-  selectedGroup,
-  onClear
-}: Props) {
   if (!iso3) {
     return (
       <p className="country-panel country-panel--empty">
@@ -48,11 +39,7 @@ export default function CountryPanel({
   }
 
   const participant = Participants[iso3];
-  const rankedCountries = rankByIndicator(getEstimates(
-    selectedIndicator,
-    selectedBreakdown ?? null,
-    selectedGroup ?? null,
-  ).countries)
+  const rankedCountries = rankByIndicator(activeEstimates.countries);
   const rankIndex = rankedCountries.findIndex((row) => row.iso3 === iso3);
 
   const panelIndicator = PANEL_INDICATORS.find(({ key }) => key === selectedIndicator);
@@ -60,11 +47,7 @@ export default function CountryPanel({
   const coverageMarks = [
     ...new Set(
       PANEL_INDICATORS.flatMap(({ key }) => {
-        const mark = getEstimates(
-          key,
-          selectedBreakdown ?? null,
-          selectedGroup ?? null
-        ).countries[iso3]?.coverage;
+        const mark = getEstimates(key, activeBreakdown, activeGroup).countries[iso3]?.coverage;
         return mark && isCoverageMark(mark) ? [mark] : [];
       }),
     ),
@@ -72,7 +55,7 @@ export default function CountryPanel({
 
   return (
     <section className="country-panel" aria-label="Selected country details">
-      <button type="button" aria-label="Clear selected country" onClick={onClear}>
+      <button type="button" aria-label="Clear selected country" onClick={clearCountry}>
         ✕
       </button>
       <h2>{participant.name}</h2>
@@ -84,11 +67,7 @@ export default function CountryPanel({
 
       <dl className="country-panel__values">
         {PANEL_INDICATORS.map(({ key, label, digits, unit = "", vsOecd }) => {
-          const estimate = getEstimates(
-            key,
-            selectedBreakdown ?? null,
-            selectedGroup ?? null
-          ).countries[iso3];
+          const estimate = getEstimates(key, activeBreakdown, activeGroup).countries[iso3];
           const oecd = Indicators[key].oecd_average.value;
           const value = estimate?.value ?? null;
           const se = estimate?.se ?? null;

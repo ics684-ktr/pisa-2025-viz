@@ -1,26 +1,14 @@
-import { getEstimates, Participants, rankByIndicator, type BreakdownKey, type Iso3 } from "@/data";
-import { formatMapValue, getHoverDescription, type MapIndicator } from "@/lib/mapTraces";
-
-type Props = {
-  selectedCountry: Iso3 | null;
-  selectedIndicator: MapIndicator;
-  selectedBreakdown?: BreakdownKey;
-  selectedGroup?: string;
-  onSelectCountry: (iso3: Iso3) => void;
-};
+import { Participants, rankByIndicator } from "@/data";
+import { useMapSettings } from "@/hooks/useMapSettings";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
+import { formatMapValue, getHoverDescription } from "@/lib/mapTraces";
 
 /* The countries ranked by what the map shows (the measure, or one group of it), highest first.
 Shows the top five, or the selected country with the two above and below it. */
-export default function CountryRanking({
-  selectedCountry,
-  selectedIndicator,
-  selectedBreakdown,
-  selectedGroup,
-  onSelectCountry
-}: Props) {
-  const breakdown = selectedBreakdown ?? null;
-  const group = selectedGroup ?? null;
-  const ranked = rankByIndicator(getEstimates(selectedIndicator, breakdown, group).countries);
+export default function CountryRanking() {
+  const { selectedIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
+  const { selectedCountry, selectCountry } = useSelectedCountry();
+  const ranked = rankByIndicator(activeEstimates.countries);
 
   //it finds where this country is in the sorted list
   const selectedRankIndex = ranked.findIndex(
@@ -45,7 +33,7 @@ export default function CountryRanking({
   return (
     <section className="aiUse-ranks" aria-label="Country ranking">
       <h3>Ranking</h3>
-      <p>{getHoverDescription(selectedIndicator, breakdown, group)}, highest first ({ranked.length} countries)</p>
+      <p>{getHoverDescription(selectedIndicator, activeBreakdown, activeGroup)}, highest first ({ranked.length} countries)</p>
       {selectedCountry && selectedRankIndex === -1 && (
         <p>{Participants[selectedCountry].name} has no data for this.</p>
       )}
@@ -57,7 +45,7 @@ export default function CountryRanking({
               type="button"
               className="aiUse-ranks__row"
               aria-current={row.iso3 === selectedCountry ? "true" : undefined}
-              onClick={() => onSelectCountry(row.iso3)}
+              onClick={() => selectCountry(row.iso3)}
             >
               <span>#{row.rank}</span>
               <span>{row.country}</span>

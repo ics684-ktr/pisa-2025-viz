@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Participants, type Iso3 } from "@/data";
+import { ISO3_CODES, Participants, type Iso3 } from "@/data";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 
 //define country
 type Participant = {
@@ -7,19 +8,14 @@ type Participant = {
   iso3: Iso3;
 };
 
-//to receive from App.tsx
-type Props = {
-  participants: Participant[];
-  selectedCountry: Iso3 | null;
-  onSelectCountry: (country: Participant) => void;
-};
+// Every participant, in the order of the country list.
+const participants: Participant[] = ISO3_CODES.map((iso3) => ({
+  iso3,
+  country: Participants[iso3].name,
+}));
 
-export default function CountryPicker({
-  //to forward the entry to App.tsx
-  participants,
-  selectedCountry,
-  onSelectCountry,
-}: Props) {
+export default function CountryPicker() {
+  const { selectedCountry, selectCountry } = useSelectedCountry();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -33,9 +29,9 @@ export default function CountryPicker({
     )
     : [];
 
-  //the search bar will be empty
-  function selectCountry(country: Participant) {
-    onSelectCountry(country);
+  //select the country, then empty the search bar and close the list
+  function pickCountry(country: Participant) {
+    selectCountry(country.iso3);
     setQuery("");
     setOpen(false);
   }
@@ -106,7 +102,7 @@ export default function CountryPicker({
           <ul className="search-results country-picker__list" aria-label="Countries">
             {(normalizedQuery ? matches : participants).map((item) => (
               <li key={item.iso3}>
-                <button type="button" onClick={() => selectCountry(item)}>
+                <button type="button" onClick={() => pickCountry(item)}>
                   <span>{item.country}</span>
                   <span className="search-country-code">{item.iso3}</span>
                 </button>
