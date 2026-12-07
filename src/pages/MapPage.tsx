@@ -70,6 +70,15 @@ export default function MapPage() {
               <option value="AIUSESCH">AI use index</option>
               <option value="USE_AI">% who use AI for schoolwork</option>
             </optgroup>
+            <optgroup label="Assess AI">
+              <option disabled>% assessed AI in class</option>
+            </optgroup>
+            <optgroup label="Scores">
+              <option disabled>Science</option>
+              <option disabled>Math</option>
+              <option disabled>Reading</option>
+              <option disabled>Computational problem solving</option>
+            </optgroup>
             {/* <optgroup label="Assess AI"></optgroup>
             <optgroup label="Scores"></optgroup> */}
           </MapDropdown>
@@ -81,11 +90,11 @@ export default function MapPage() {
             >
               <option value="none">None (all students)</option>
               <optgroup label="Students">
-                <option value="gender">Gender</option>
                 <option value="ses">Socio-economic status</option>
                 <option value="immigrant_background">Immigrant background</option>
                 <option value="education_level">Education level</option>
                 <option value="programme">Programme orientation</option>
+                <option value="gender">Gender</option>
               </optgroup>
               <optgroup label="Schools">
                 <option value="school_ses">School socio-economic profile</option>
