@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
-import { isIso3, type Indicator, type Iso3 } from "@/data";
+import { isIso3, type BreakdownKey, type Iso3 } from "@/data";
 import { DOT_POSITIONS, type MapView } from "@/hooks/useMapView";
 import { COLORS } from "@/lib/colors";
 import { baseTraces, colorAxis, isDot, type MapIndicator } from "@/lib/mapTraces";
@@ -134,7 +134,8 @@ const config: Partial<Config> = {
 type Props = {
   view: MapView;
   selectedIndicator: MapIndicator;
-  activeEstimates: Indicator;
+  selectedBreakdown: BreakdownKey | null;
+  activeGroup: string | null; // the group shown, or null for the whole indicator
   selectedCountry: Iso3 | null;
   highlightedCountries: Iso3[];
   onSelectCountry: (iso3: Iso3) => void;
@@ -144,7 +145,8 @@ type Props = {
 export default function WorldMap({
   view,
   selectedIndicator,
-  activeEstimates,
+  selectedBreakdown,
+  activeGroup: activeGroup,
   selectedCountry,
   highlightedCountries,
   onSelectCountry,
@@ -152,11 +154,11 @@ export default function WorldMap({
 }: Props) {
   const data = useMemo(
     () => [
-      ...baseTraces(selectedIndicator, activeEstimates),
+      ...baseTraces(selectedIndicator, selectedBreakdown, activeGroup),
       ...filterHighlightTraces(highlightedCountries),
       ...selectionTraces(selectedCountry),
     ],
-    [selectedIndicator, activeEstimates, highlightedCountries, selectedCountry],
+    [selectedIndicator, selectedBreakdown, activeGroup, highlightedCountries, selectedCountry],
   );
 
   const plotLayout = useMemo(

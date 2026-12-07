@@ -5,11 +5,12 @@ import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
 import CountryPanel from "@/components/CountryPanel";
 import IndicatorScatter from "@/components/IndicatorScatter";
-import AIUseRanking from "@/components/AIUseRanking";
+import CountryRanking from "@/components/CountryRanking";
 import { useMapView } from "@/hooks/useMapView";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import MapDropdown from "@/components/MapDropdown";
 import ButtonGroup from "@/components/ButtonGroup";
+import { groupShortLabel } from "@/lib/mapTraces";
 
 const SEARCH_ENTRIES = ISO3_CODES.map((iso3) => ({
   iso3,
@@ -27,12 +28,16 @@ export default function MapPage() {
     selectIndicator,
     selectedBreakdown,
     selectBreakdown,
-    selectBreakdownGroup,
-    groupOptions,
+    selectGroup,
     activeGroup,
-    activeEstimates,
+    groups,
     filter,
   } = useMapSettings();
+
+  const groupOptions = Object.entries(groups).map(([key, group]) => ({
+    value: key,
+    label: groupShortLabel(key, group),
+  }));
 
   const unit = PERCENT_INDICATORS.includes(selectedIndicator) ? "%" : "";
   const step = unit === "%" ? 1 : 0.05; // for the filter inputs' arrows
@@ -104,8 +109,8 @@ export default function MapPage() {
               <ButtonGroup
                 label="Group"
                 options={groupOptions}
-                value={activeGroup?.key ?? ""}
-                onChange={selectBreakdownGroup}
+                value={activeGroup ?? ""}
+                onChange={selectGroup}
               />
             </div>
           </div>
@@ -131,21 +136,31 @@ export default function MapPage() {
           <WorldMap
             view={map.view}
             selectedIndicator={selectedIndicator}
-            activeEstimates={activeEstimates}
+            selectedBreakdown={selectedBreakdown}
+            activeGroup={activeGroup}
             selectedCountry={selectedCountry}
             highlightedCountries={filter.matchingCountries}
             onSelectCountry={selectCountry}
             onUserMove={map.handleUserMove}
           />
-          <CountryPanel iso3={selectedCountry} onClear={clearCountry} />
+          <CountryPanel
+            iso3={selectedCountry}
+            selectedIndicator={selectedIndicator}
+            selectedBreakdown={selectedBreakdown ?? undefined}
+            selectedGroup={activeGroup ?? undefined}
+            onClear={clearCountry}
+          />
         </div>
         <aside className="ai-sidebar" aria-label="AI use statistics">
           <IndicatorScatter
             selectedCountry={selectedCountry}
             onSelectCountry={selectCountry}
           />
-          <AIUseRanking
+          <CountryRanking
             selectedCountry={selectedCountry}
+            selectedIndicator={selectedIndicator}
+            selectedBreakdown={selectedBreakdown ?? undefined}
+            selectedGroup={activeGroup ?? undefined}
             onSelectCountry={selectCountry}
           />
         </aside>

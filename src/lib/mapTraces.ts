@@ -1,5 +1,5 @@
 import type { Data, Layout } from "plotly.js";
-import { ISO3_CODES, Participants, type Indicator, type IndicatorKey, type Iso3 } from "@/data";
+import { Breakdowns, getEstimates, ISO3_CODES, Indicators, Participants, type BreakdownKey, type Indicator, type IndicatorKey, type Iso3 } from "@/data";
 import { DOT_POSITIONS } from "@/hooks/useMapView";
 import { COLORS } from "@/lib/colors";
 import { signed } from "@/lib/format";
@@ -77,6 +77,11 @@ const MAP_STYLES = {
 /* The indicators the map knows how to draw. */
 export type MapIndicator = keyof typeof MAP_STYLES;
 
+/* A value as the map shows it, e.g. "+0.25" for the index or "85.1%" for a percentage. */
+export function formatMapValue(indicator: MapIndicator, value: number): string {
+  return MAP_STYLES[indicator].format(value);
+}
+
 /* Places too small for Plotly's world map, drawn as dots instead. */
 export const isDot = (code: Iso3) => code in DOT_POSITIONS;
 
@@ -90,14 +95,53 @@ function splitByData(estimates: Indicator["countries"]) {
   };
 }
 
+/* Short names for breakdown groups, used by the group buttons and the map's hover text. */
+const GROUP_SHORT_LABELS: Record<string, string> = {
+  girls: "Girls",
+  boys: "Boys",
+  disadvantaged: "Disadvantaged",
+  advantaged: "Advantaged",
+  non_immigrant: "Non-immigrant",
+  immigrant: "Immigrant",
+  lower_secondary: "Lower secondary",
+  upper_secondary: "Upper secondary",
+  vocational: "Vocational",
+  general: "General",
+  average: "Average",
+  rural: "Rural",
+  town: "Town",
+  city: "City",
+  public: "Public",
+  private: "Private",
+};
+
+/* A group's short name, or its full label from the data if it has none. */
+export function groupShortLabel(key: string, group: Indicator): string {
+  return GROUP_SHORT_LABELS[key] ?? group.label;
+}
+
+/* What the map shows, for the hover text and legend. The indicator's label, plus the breakdown
+and group when one is chosen, e.g. "Index of students' AI use for schoolwork (socio-economic
+status: disadvantaged)". */
+export function getHoverDescription(indicator: MapIndicator, breakdown: BreakdownKey | null, groupKey: string | null): string {
+  const indicatorLabel = Indicators[indicator].label;
+  const breakdownData = breakdown ? Breakdowns[indicator]?.[breakdown] : undefined;
+  const group = groupKey !== null ? breakdownData?.groups[groupKey] : undefined;
+  if (!breakdownData || !group || groupKey === null) return indicatorLabel;
+
+  return `${indicatorLabel} (${breakdownData.label.toLowerCase()}: ${groupShortLabel(groupKey, group).toLowerCase()})`;
+}
+
 /* The coloured countries and dots, and the grey "no data" countries. `indicator` picks the
-formatting; `activeEstimates` is what's drawn: the whole indicator, or one group of a breakdown. */
+formatting; the breakdown and group pick what's drawn: the whole indicator, or one group. */
 export function baseTraces(
   indicator: MapIndicator,
-  activeEstimates: Indicator,
+  breakdown: BreakdownKey | null,
+  groupKey: string | null,
 ): Data[] {
   const style = MAP_STYLES[indicator];
-  const { label, countries: estimates } = activeEstimates;
+  const estimates = getEstimates(indicator, breakdown, groupKey).countries;
+  const hoverDescription = getHoverDescription(indicator, breakdown, groupKey);
   const { withData, withoutData } = splitByData(estimates);
   const asShapes = withData.filter((code) => !isDot(code));
   const asDots = withData.filter(isDot);
@@ -114,7 +158,7 @@ export function baseTraces(
     } else {
       // ± 1.96 standard errors is the 95% confidence interval
       // https://medium.com/@alfie.baines/statistical-significance-in-1000-words-why-1-96-rules-research-c11d515b17e7
-      lines.push(`${label}: ${style.format(value)} ± ${style.formatMargin(1.96 * se)}`);
+      lines.push(`${hoverDescription}: ${style.format(value)} ± ${style.formatMargin(1.96 * se)}`);
     }
     if (country.caution) lines.push("Caution: PISA sampling standards not met");
     return lines.join("<br>");
@@ -139,7 +183,7 @@ export function baseTraces(
     },
     {
       type: "choropleth",
-      name: label,
+      name: hoverDescription,
       locationmode: "ISO-3",
       locations: asShapes,
       z: asShapes.map((code) => estimates[code]?.value ?? null),
