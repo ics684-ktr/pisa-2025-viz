@@ -733,7 +733,8 @@ the country list. */
   font-variant-numeric: tabular-nums;
 }
 
-.country-panel__notes {
+.country-panel__notes,
+.outcomes-chart__notes {
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
