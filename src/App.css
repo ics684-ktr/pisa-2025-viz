@@ -452,6 +452,18 @@ the country list. */
   outline-offset: 1px;
 }
 
+.button-group:disabled {
+  opacity: 0.5;
+}
+
+.button-group:disabled label {
+  cursor: not-allowed;
+}
+
+.button-group:disabled label:hover {
+  color: #52514e;
+}
+
 /* The radio buttons themselves are hidden; their labels are the segments. */
 .button-group input {
   position: absolute;
@@ -733,8 +745,7 @@ the country list. */
   font-variant-numeric: tabular-nums;
 }
 
-.country-panel__notes,
-.outcomes-chart__notes {
+.country-panel__notes {
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
@@ -791,9 +802,46 @@ the country list. */
   font-weight: 600;
 }
 
-.outcomes-chart .axis-label {
-  max-width: 320px;
+/* The outcome dropdown, error bars checkbox and raw/adjusted switch, in one row that wraps when narrow. */
+.outcomes-chart__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
   margin-bottom: 8px;
+}
+
+.outcomes-chart .axis-label {
+  flex: 1 1 200px; /* below 200px the other controls wrap to the next line instead */
+  max-width: 320px;
+}
+
+.outcomes-chart__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px; /* level with the dropdown */
+  margin-left: auto; /* at the right end of the row */
+  color: #52514e;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.outcomes-chart__toggle input {
+  accent-color: #2563eb;
+}
+
+/* The raw/adjusted switch with its label above, like the dropdown's. */
+.outcomes-chart__field {
+  display: grid;
+  gap: 6px;
+}
+
+.outcomes-chart__field-label {
+  color: #52514e;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .outcomes-chart__plot {

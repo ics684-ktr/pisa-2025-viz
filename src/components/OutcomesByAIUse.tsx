@@ -2,88 +2,123 @@ import { useMemo, useState } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout } from "plotly.js";
 import { COLORS } from "@/lib/colors";
-import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type Frequency, type OutcomeKey, type AIPurpose, type Iso3, type CoverageMark } from "@/data";
+import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type OutcomeKey, type AIPurpose, type Iso3, type IndicatorKey } from "@/data";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
+import { useMapSettings } from "@/hooks/useMapSettings";
+import ButtonGroup from "@/components/ButtonGroup";
 
-const CHART_TITLES: Record<OutcomeKey, string> = {
-  science: "Science scores",
-  help_seeking: "Help-seeking index",
-  curiosity: "Curiosity index",
-  likes_learning: "% who like learning new things",
+// Each outcome's chart title, and how its values are written in the hover: decimal places and a unit.
+const OUTCOMES: Record<OutcomeKey, { title: string; digits: number; unit: string }> = {
+  science: { title: "Science scores", digits: 0, unit: "" },
+  help_seeking: { title: "Help-seeking index", digits: 2, unit: "" },
+  curiosity: { title: "Curiosity index", digits: 2, unit: "" },
+  likes_learning: { title: "% who like learning new things", digits: 1, unit: "%" },
 };
 
-const COVERAGE_NOTES: Record<CoverageMark, string> = {
-  "†": "Estimate covers 50–75% of the population.",
-  "‡": "Estimate covers less than 50% of the population.",
+function isOutcomeKey(value: string): value is OutcomeKey {
+  return value in OUTCOMES;
+}
+
+// Only science has values adjusted for socio-economic status.
+function hasAdjusted(outcome: OutcomeKey): boolean {
+  return AI_PURPOSES.every(purpose => ByAIUseFrequency[outcome].purposes[purpose].adjusted != null);
+}
+
+/* Each purpose's map indicator (when the map shows it, its line is highlighted) and its colour. The colours are
+pinned because Plotly's defaults go by trace order, which changes when a line is highlighted; these are Plotly's
+first four defaults. */
+const PURPOSES: Record<AIPurpose, { indicator: IndicatorKey; color: string }> = {
+  summarise: { indicator: "USE_AI_SUMMARISE", color: "#1f77b4" },
+  research: { indicator: "USE_AI_RESEARCH", color: "#ff7f0e" },
+  draft: { indicator: "USE_AI_DRAFT", color: "#2ca02c" },
+  learn: { indicator: "USE_AI_LEARN", color: "#d62728" },
 };
 
-const config: Partial<Config> = { displayModeBar: false };
+/* How a purpose's line is drawn. "normal" when no purpose is highlighted (the map shows something other than
+one purpose); otherwise the map's purpose is "highlighted" and the other three are "dimmed": thinner, faded and
+without error bars, so they stay readable as context but don't compete. */
+type Emphasis = "normal" | "highlighted" | "dimmed";
 
-const OUTCOME_KEYS = [
-  "science", "help_seeking", "curiosity", "likes_learning"
-] as const satisfies (keyof typeof ByAIUseFrequency)[];
-
-const VALUE_FORMATS: Record<OutcomeKey, { digits: number; unit: string }> = {
-  science: { digits: 0, unit: "" },
-  help_seeking: { digits: 2, unit: "" },
-  curiosity: { digits: 2, unit: "" },
-  likes_learning: { digits: 1, unit: "%" },
+const EMPHASIS_STYLES: Record<Emphasis, {
+  lineWidth: number;
+  markerSize: number;
+  opacity: number;
+  errorBarThickness: number | null; // null: no error bars
+}> = {
+  normal: { lineWidth: 2, markerSize: 8, opacity: 1, errorBarThickness: 1 },
+  highlighted: { lineWidth: 3.5, markerSize: 11, opacity: 1, errorBarThickness: 1.5 },
+  dimmed: { lineWidth: 1.5, markerSize: 6, opacity: 0.3, errorBarThickness: null },
 };
+
+type ChartSettings = {
+  outcome: OutcomeKey;
+  errorBars: boolean;
+  adjusted: boolean; // science only: after accounting for socio-economic status
+};
+
+const DEFAULT_SETTINGS: ChartSettings = { outcome: "science", errorBars: true, adjusted: false };
+
+function placeName(country: Iso3 | null): string {
+  return country ? Participants[country].name : "OECD average";
+}
 
 function formatValue(outcome: OutcomeKey, value: number | null): string {
   if (value == null) return "no data";
-  const { digits, unit } = VALUE_FORMATS[outcome];
+  const { digits, unit } = OUTCOMES[outcome];
   return value.toFixed(digits) + unit;
 }
 
-function hoverText(outcome: OutcomeKey, purpose: AIPurpose, frequency: Frequency, country?: Iso3): string {
-  const byFrequency = ByAIUseFrequency[outcome].purposes[purpose].raw[frequency];
-  const estimate = country ? byFrequency.countries[country] : byFrequency.oecd_average;
-  const margin = estimate?.se == null ? "" : ` ± ${(1.96 * estimate.se).toFixed(VALUE_FORMATS[outcome].digits)}`;
+// One purpose's line: its value at each frequency for the country (or the OECD average), with error bars and hover.
+function getOutcomeTrace(purpose: AIPurpose, emphasis: Emphasis, settings: ChartSettings, country: Iso3 | null): Data {
+  const { outcome } = settings;
+  const purposeData = ByAIUseFrequency[outcome].purposes[purpose];
+  const byFrequency = (settings.adjusted && purposeData.adjusted) || purposeData.raw;
+  const style = EMPHASIS_STYLES[emphasis];
+  const { color } = PURPOSES[purpose];
 
-  const lines = [
-    `<b>${ByAIUseFrequency[outcome].purposes[purpose].label}</b>`,
-    byFrequency.label,
-    `${country ? Participants[country].name : "OECD average"}: ${formatValue(outcome, estimate?.value ?? null)}${margin}`,
-  ];
-  if (country) lines.push(`OECD average: ${formatValue(outcome, byFrequency.oecd_average.value)}`);
-  return lines.join("<br>");
-}
+  const points = FREQUENCIES.map(frequency => {
+    const indicator = byFrequency[frequency];
+    const estimate = country ? indicator.countries[country] : indicator.oecd_average;
+    const value = estimate?.value ?? null;
+    const margin = estimate?.se == null ? null : 1.96 * estimate.se; // the 95% margin of error
 
-function getOutcomeTrace(
-  purpose: AIPurpose,
-  outcome: OutcomeKey,
-  country?: Iso3
-): Data {
-  const raw = ByAIUseFrequency[outcome].purposes[purpose].raw;
-  const joined = FREQUENCIES.map(frequency => {
-    const estimate = country ? raw[frequency].countries[country] : raw[frequency].oecd_average
-    return {
-      x: frequency, // plotly complains if it gets a readonly array
-      y: estimate?.value ?? null,
-      yMargin: estimate?.se == null ? null : 1.96 * estimate.se,
-      hover: hoverText(outcome, purpose, frequency, country),
-    };
+    const hover = [
+      `<b>${purposeData.label}</b>`,
+      indicator.label,
+      `${placeName(country)}: ${formatValue(outcome, value)}${margin == null ? "" : ` ± ${margin.toFixed(OUTCOMES[outcome].digits)}`}`,
+      // Compare with the OECD average, unless the chart is already showing it.
+      ...(country ? [`OECD average: ${formatValue(outcome, indicator.oecd_average.value)}`] : []),
+    ].join("<br>");
+
+    return { value, margin, hover };
   });
+
   return {
     type: "scatter",
     name: purpose,
-    x: joined.map(d => d.x),
-    y: joined.map(d => d.y),
-    hovertext: joined.map(d => d.hover),
+    legendrank: AI_PURPOSES.indexOf(purpose), // the legend keeps AI_PURPOSES' order, whatever order traces are drawn in
+    x: [...FREQUENCIES], // a mutable copy: Plotly's types don't take readonly arrays
+    y: points.map(p => p.value),
+    hovertext: points.map(p => p.hover),
     hovertemplate: "%{hovertext}<extra></extra>",
-    error_y: {
+    opacity: style.opacity,
+    error_y: settings.errorBars && style.errorBarThickness != null ? {
       type: "data",
-      array: joined.map(d => d.yMargin),
+      array: points.map(p => p.margin),
       visible: true,
-      thickness: 0.75,
-    },
+      thickness: style.errorBarThickness,
+      width: 4,
+    } : undefined,
     marker: {
-      size: 8,
+      size: style.markerSize,
+      color,
+      line: { color: "#fff", width: 1.5 }, // a white ring separates the dots where lines cross
     },
-    line: { width: 2 },
+    line: { width: style.lineWidth, color },
   };
 }
+
+const config: Partial<Config> = { displayModeBar: false };
 
 const layout: Partial<Layout> = {
   autosize: true,
@@ -94,6 +129,7 @@ const layout: Partial<Layout> = {
   hovermode: "closest",
   dragmode: false,
   xaxis: {
+    tickvals: [...FREQUENCIES],
     ticktext: ["Never", "Yearly", "Monthly", "Weekly", "Daily"],
     range: [-0.4, 4.4],
     fixedrange: true,
@@ -108,43 +144,72 @@ const layout: Partial<Layout> = {
 
 // Student outcomes (science, attitudes) by how often students use AI for each purpose.
 export default function OutcomesByAIUse() {
-  const [selectedOutcome, setSelectedOutcome] = useState<OutcomeKey>("science");
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const { selectedCountry } = useSelectedCountry();
+  const { selectedIndicator } = useMapSettings();
+
+  function updateSettings(changes: Partial<ChartSettings>) {
+    setSettings(prev => ({ ...prev, ...changes }));
+  }
+
+  function changeOutcome(value: string) {
+    if (isOutcomeKey(value)) updateSettings({ outcome: value, adjusted: false });
+  }
 
   const data: Data[] = useMemo(() => {
-    return AI_PURPOSES.map(purpose => getOutcomeTrace(
-      purpose,
-      selectedOutcome,
-      selectedCountry ?? undefined
-    ));
-  }, [selectedCountry, selectedOutcome])
+    const highlighted = AI_PURPOSES.find(purpose => PURPOSES[purpose].indicator === selectedIndicator);
+    const emphasis = (purpose: AIPurpose): Emphasis =>
+      !highlighted ? "normal" : purpose === highlighted ? "highlighted" : "dimmed";
 
-  const coverageMarks: CoverageMark[] = []; // TODO: the marks on the plotted estimates, each once
-
-  function changeOutcome(v: string) {
-    const outcome = OUTCOME_KEYS.find(o => v === o);
-    if (outcome) setSelectedOutcome(outcome);
-  }
+    // Plotly draws traces in order, so the highlighted one goes last to sit on top of the others.
+    const drawOrder = [...AI_PURPOSES.filter(purpose => purpose !== highlighted), ...(highlighted ? [highlighted] : [])];
+    return drawOrder.map(purpose => getOutcomeTrace(purpose, emphasis(purpose), settings, selectedCountry));
+  }, [selectedCountry, selectedIndicator, settings]);
 
   return (
     <section className="outcomes-chart" aria-label="Student outcomes by how often students use AI">
-      <h2>{CHART_TITLES[selectedOutcome]} by how often students use AI ({selectedCountry ? Participants[selectedCountry].name : "OECD average"})</h2>
-      <label className="axis-label">
-        Outcome:
-        <select value={selectedOutcome} onChange={e => changeOutcome(e.target.value)}>
-          <optgroup label="Scores">
-            <option value="science">Science</option>
-            <option disabled>Mathematics</option>
-            <option disabled>Reading</option>
-            <option disabled>Computational problem-solving</option>
-          </optgroup>
-          <optgroup label="Attitudes">
-            <option value="help_seeking">Self-regulated help seeking</option>
-            <option value="curiosity">Curiosity</option>
-            <option value="likes_learning">% who like learning new things</option>
-          </optgroup>
-        </select>
-      </label>
+      <h2>{OUTCOMES[settings.outcome].title} by how often students use AI ({placeName(selectedCountry)})</h2>
+      <div className="outcomes-chart__controls">
+        <label className="axis-label">
+          Outcome:
+          <select value={settings.outcome} onChange={e => changeOutcome(e.target.value)}>
+            <optgroup label="Scores">
+              <option value="science">Science</option>
+              <option disabled>Mathematics</option>
+              <option disabled>Reading</option>
+              <option disabled>Computational problem-solving</option>
+            </optgroup>
+            <optgroup label="Attitudes">
+              <option value="help_seeking">Self-regulated help seeking</option>
+              <option value="curiosity">Curiosity</option>
+              <option value="likes_learning">% who like learning new things</option>
+            </optgroup>
+          </select>
+        </label>
+        {/* Only science has adjusted values, so this is disabled for the other outcomes.
+        The visible text is hidden from screen readers, which read the same words from the group's legend. */}
+        <div className="outcomes-chart__field">
+          <span className="outcomes-chart__field-label" aria-hidden="true">Adjust for socio-economic status</span>
+          <ButtonGroup
+            label="Adjust for socio-economic status"
+            options={[
+              { value: "raw", label: "Raw" },
+              { value: "adjusted", label: "Adjusted" },
+            ]}
+            value={settings.adjusted ? "adjusted" : "raw"}
+            onChange={v => updateSettings({ adjusted: v === "adjusted" })}
+            disabled={!hasAdjusted(settings.outcome)}
+          />
+        </div>
+        <label className="outcomes-chart__toggle">
+          <input
+            type="checkbox"
+            checked={settings.errorBars}
+            onChange={e => updateSettings({ errorBars: e.target.checked })}
+          />
+          95% error bars
+        </label>
+      </div>
       <div className="outcomes-chart__plot">
         <Plot
           data={data}
@@ -154,13 +219,6 @@ export default function OutcomesByAIUse() {
           style={{ width: "100%", height: "100%" }}
         />
       </div>
-      {coverageMarks.length > 0 && (
-        <ul className="outcomes-chart__notes">
-          {coverageMarks.map((mark) => (
-            <li key={mark}>{mark} {COVERAGE_NOTES[mark]}</li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }
