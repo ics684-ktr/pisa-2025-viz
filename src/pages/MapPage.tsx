@@ -3,6 +3,7 @@ import CountryPicker from "@/components/CountryPicker";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
 import CountryPanel from "@/components/CountryPanel";
+import OutcomesByAIUse from "@/components/OutcomesByAIUse";
 import IndicatorScatter from "@/components/IndicatorScatter";
 import CountryRanking from "@/components/CountryRanking";
 import { useMapSettings } from "@/hooks/useMapSettings";
@@ -122,7 +123,10 @@ export default function MapPage() {
       <div className="map-dashboard">
         <div className="map-column">
           <WorldMap />
-          <CountryPanel />
+          <div className="map-details">
+            <CountryPanel />
+            <OutcomesByAIUse />
+          </div>
         </div>
         <aside className="ai-sidebar" aria-label="AI use statistics">
           <IndicatorScatter />

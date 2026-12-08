@@ -82,7 +82,7 @@ export const ByAIUseFrequency = Data.BY_AI_USE_FREQUENCY;
 
 
 /* ------ DATA FUNCTIONS  ------ */
-// Use these to retrieve the data instead of importing and reading from the json file.
+// Helpers to retrieve the data when importing and reading from the json file is tedious.
 
 // Returns an indicator, or if a breakdown and group are provided, the values from
 // that indicator's breakdown.
