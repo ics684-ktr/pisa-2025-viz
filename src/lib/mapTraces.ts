@@ -1,5 +1,5 @@
 import type { Data, Layout } from "plotly.js";
-import { Breakdowns, getEstimates, ISO3_CODES, Indicators, Participants, type BreakdownKey, type Indicator, type IndicatorKey, type Iso3 } from "@/data";
+import { Breakdowns, getEstimates, ISO3_CODES, Indicators, Participants, type BreakdownKey, type Indicator, type IndicatorKey, type Iso3, type ScoreIndicator } from "@/data";
 import { DOT_POSITIONS } from "@/hooks/useMapView";
 import { COLORS } from "@/lib/colors";
 import { signed } from "@/lib/format";
@@ -9,10 +9,13 @@ import { signed } from "@/lib/format";
 
 type ColorAxis = Partial<Layout>["coloraxis"];
 
+// The map styles for a given indicator.
 type MapStyle = {
   format: (value: number) => string; // a value, as the hover text and colour bar show it
   formatMargin: (margin: number) => string; // the ± part of the hover text
-  colorAxis: () => ColorAxis; // given every country's value
+  // possible colorscales found here: https://plotly.com/javascript/reference/layout/coloraxis/#layout-coloraxis-colorscale
+  colorAxis: () => ColorAxis;
+  noData: { legend: string; hover: string }; // what grey countries mean on this map
 };
 
 /* Shared by every colour bar: a thin horizontal bar under the map. */
@@ -28,7 +31,28 @@ const COLORBAR = {
   tickfont: { size: 11, color: COLORS.textSecondary },
 } as const;
 
+/* What grey countries mean on the AI maps. */
+const AI_NO_DATA = { legend: "No AI data", hover: "Took part in PISA 2025, but has no AI data" };
+
+// Common plot styling helpers
 const colorbarTitle = (text: string) => ({ text, side: "top", font: { size: 12 } }) as const;
+const scaleAroundAverage = (average: number, halfRange: number) => ({
+  cmin: average - halfRange,
+  cmax: average + halfRange,
+});
+
+/* A tick on a colour bar: a plain value, or a value with a label on a second line under it. */
+type Tick = number | { value: number; label: string };
+
+/* The colour bar's tickvals and ticktext from one list, each value written with `format`. */
+function colorbarTicks(ticks: Tick[], format: (value: number) => string) {
+  return {
+    tickvals: ticks.map((tick) => (typeof tick === "number" ? tick : tick.value)),
+    ticktext: ticks.map((tick) =>
+      typeof tick === "number" ? format(tick) : `${format(tick.value)}<br>${tick.label}`,
+    ),
+  };
+}
 
 // Styles for the % use AI for x purpose, (summarize, research, draft, learn)
 function aiPurposeStyle(title: string): MapStyle {
@@ -36,7 +60,6 @@ function aiPurposeStyle(title: string): MapStyle {
     format: (value) => `${value.toFixed(1)}%`,
     formatMargin: (margin) => `${margin.toFixed(1)}%`,
     colorAxis: () => {
-      const ticks = [25, 50, 75, 100];
       return {
         colorscale: "Reds",
         cmin: 25,
@@ -44,11 +67,42 @@ function aiPurposeStyle(title: string): MapStyle {
         colorbar: {
           ...COLORBAR,
           title: colorbarTitle(title),
-          tickvals: ticks,
-          ticktext: ticks.map((tick) => `${tick}%`),
+          ...colorbarTicks([25, 50, 75, 100], (tick) => `${tick}%`),
         },
       };
     },
+    noData: AI_NO_DATA,
+  };
+}
+
+// Styles for each subject's score (science, math, reading, computational problem-solving)
+function scoreStyle(
+  title: string,
+  subject: ScoreIndicator,
+  subjectName: string, // as the no-data hover says it, e.g. "math"
+): MapStyle {
+  return {
+    format: (value) => `${value.toFixed(0)}`,
+    formatMargin: (margin) => `${margin.toFixed(0)}`,
+    colorAxis: () => {
+      const OECDAverage = Indicators[subject].oecd_average.value;
+      const { cmin, cmax } = scaleAroundAverage(OECDAverage, 175);
+      return {
+        colorscale: "Portland",
+        cmin,
+        cmax,
+        colorbar: {
+          ...COLORBAR,
+          title: colorbarTitle(title),
+          ...colorbarTicks(
+            [cmin, { value: OECDAverage, label: "(OECD average)" }, cmax],
+            (tick) => tick.toFixed(0),
+          ),
+        },
+        reversescale: true,
+      }
+    },
+    noData: { legend: "No score", hover: `Took part in PISA 2025, but has no ${subjectName} score` },
   };
 }
 
@@ -59,7 +113,6 @@ const MAP_STYLES = {
     formatMargin: (margin) => margin.toFixed(2),
     colorAxis: () => {
       const limit = 0.7;
-      const ticks = [-limit, 0, limit];
       return {
         colorscale: "RdBu", // Plotly's built-in diverging scale: blue (less AI use), grey at 0, red (more)
         cmin: -limit,
@@ -67,20 +120,19 @@ const MAP_STYLES = {
         colorbar: {
           ...COLORBAR,
           title: colorbarTitle("Less AI use ← → More AI use"),
-          tickvals: ticks,
-          ticktext: ticks.map((tick) => signed(tick)),
+          ...colorbarTicks([-limit, { value: 0, label: "(OECD average)" }, limit], (tick) => signed(tick)),
         },
       };
     },
+    noData: AI_NO_DATA,
   },
 
   USE_AI: {
     format: (value) => `${value.toFixed(1)}%`,
     formatMargin: (margin) => `${margin.toFixed(1)}%`,
     colorAxis: () => {
-      const cmin = 50;
+      const cmin = 25;
       const cmax = 100;
-      const ticks = [cmin, (cmin + cmax) / 2, cmax];
       return {
         colorscale: "Reds", // Plotly's built-in, ending in the same red as RdBu, so "more AI use" is red on both maps
         cmin,
@@ -88,17 +140,26 @@ const MAP_STYLES = {
         colorbar: {
           ...COLORBAR,
           title: colorbarTitle("% of students who use AI for schoolwork"),
-          tickvals: ticks,
-          ticktext: ticks.map((tick) => `${tick}%`),
+          ...colorbarTicks([25, 50, 75, 100], (tick) => `${tick}%`),
         },
       };
     },
+    noData: AI_NO_DATA,
   },
 
   USE_AI_SUMMARISE: aiPurposeStyle("% of students who use AI to summarise texts they had to read"),
   USE_AI_RESEARCH: aiPurposeStyle("% of students who use AI to research a new topic"),
   USE_AI_DRAFT: aiPurposeStyle("% of students who use AI to draft writing assignments"),
   USE_AI_LEARN: aiPurposeStyle("% of students who use AI to help them learn"),
+
+  SCIENCE_SCORES: scoreStyle("Mean science scores", "SCIENCE_SCORES", "science"),
+  READING_SCORES: scoreStyle("Mean reading scores", "READING_SCORES", "reading"),
+  MATHEMATICS_SCORES: scoreStyle("Mean math scores", "MATHEMATICS_SCORES", "math"),
+  COMPUTATIONAL_PROBLEM_SOLVING_SCORES: scoreStyle(
+    "Mean computational problem-solving scores",
+    "COMPUTATIONAL_PROBLEM_SOLVING_SCORES",
+    "computational problem-solving",
+  ),
 } satisfies Partial<Record<IndicatorKey, MapStyle>>;
 
 /* The indicators the map knows how to draw. */
@@ -171,7 +232,7 @@ export function baseTraces(
   const hoverDescription = getHoverDescription(indicator, breakdown, groupKey);
   const { withData, withoutData } = splitByData(estimates);
   const asShapes = withData.filter((code) => !isDot(code));
-  const asDots = withData.filter(isDot);
+  const asDots = withData.filter((code) => isDot(code));
 
   /* The text that shows when you hover over a country. */
   function hoverText(code: Iso3): string {
@@ -181,7 +242,7 @@ export function baseTraces(
 
     const lines = [`<b>${country.name}</b>`];
     if (value == null || se == null) {
-      lines.push("Took part in PISA 2025, but has no AI data");
+      lines.push(style.noData.hover);
     } else {
       // ± 1.96 standard errors is the 95% confidence interval
       // https://medium.com/@alfie.baines/statistical-significance-in-1000-words-why-1-96-rules-research-c11d515b17e7
@@ -194,7 +255,7 @@ export function baseTraces(
   return [
     {
       type: "choropleth",
-      name: "No AI data",
+      name: style.noData.legend,
       showlegend: true,
       locationmode: "ISO-3",
       locations: withoutData,

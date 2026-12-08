@@ -1,4 +1,4 @@
-import { type IndicatorKey } from "@/data";
+import { Breakdowns, PERCENT_INDICATORS, SCORE_INDICATORS } from "@/data";
 import CountryPicker from "@/components/CountryPicker";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
@@ -11,20 +11,11 @@ import MapDropdown from "@/components/MapDropdown";
 import ButtonGroup from "@/components/ButtonGroup";
 import { groupShortLabel } from "@/lib/mapTraces";
 
-const PERCENT_INDICATORS: readonly IndicatorKey[] = [
-  "USE_AI",
-  "USE_AI_SUMMARISE",
-  "USE_AI_RESEARCH",
-  "USE_AI_DRAFT",
-  "USE_AI_LEARN",
-  "ASSESS_AI_OUTPUT",
-];
-
 /* The map page: the controls above the map, then the map, country panel, scatterplot and ranking.
 Each of those reads the URL state it needs itself (useMapSettings, useSelectedCountry). */
 export default function MapPage() {
   const {
-    selectedIndicator,
+    activeIndicator,
     selectIndicator,
     activeBreakdown,
     selectBreakdown,
@@ -39,8 +30,12 @@ export default function MapPage() {
     label: groupShortLabel(key, group),
   }));
 
-  const unit = PERCENT_INDICATORS.includes(selectedIndicator) ? "%" : "";
-  const step = unit === "%" ? 1 : 0.05; // for the filter inputs' arrows
+  const unit = PERCENT_INDICATORS.some(i => activeIndicator === i) ? "%" : "";
+  const isScoreIndicator = SCORE_INDICATORS.some(i => activeIndicator === i);
+  const isPercentIndicator = PERCENT_INDICATORS.some(i => activeIndicator === i);
+  const step = (isScoreIndicator || isPercentIndicator) ? 1 : 0.05 // for the filter inputs' arrows
+
+  const breakdownAvailable = !!Breakdowns[activeIndicator];
 
   return (
     <>
@@ -49,7 +44,7 @@ export default function MapPage() {
         <div className="map-dropdowns">
           <MapDropdown
             label="Map measure"
-            value={selectedIndicator}
+            value={activeIndicator}
             hint={`Range: ${filter.dataMin.toFixed(1)}${unit} to ${filter.dataMax.toFixed(1)}${unit}`}
             onChange={selectIndicator}
           >
@@ -65,19 +60,20 @@ export default function MapPage() {
               <option disabled>% assessed AI in class</option>
             </optgroup>
             <optgroup label="Scores">
-              <option disabled>Science</option>
-              <option disabled>Math</option>
-              <option disabled>Reading</option>
-              <option disabled>Computational problem solving</option>
+              <option value="SCIENCE_SCORES">Science</option>
+              <option value="MATHEMATICS_SCORES">Math</option>
+              <option value="READING_SCORES">Reading</option>
+              <option value="COMPUTATIONAL_PROBLEM_SOLVING_SCORES">Computational problem-solving</option>
             </optgroup>
             {/* <optgroup label="Assess AI"></optgroup>
             <optgroup label="Scores"></optgroup> */}
           </MapDropdown>
           <div className="map-split">
             <MapDropdown
-              label="Breakdown"
+              label={breakdownAvailable ? "Breakdown" : "Breakdown (not available)"}
               value={activeBreakdown ?? "none"}
               onChange={selectBreakdown}
+              disabled={!breakdownAvailable}
             >
               <option value="none">None (all students)</option>
               <optgroup label="Students">

@@ -22,15 +22,20 @@ type Row = Record<string, unknown>      // one spreadsheet row, keyed by column 
 type CountryRows = {                    // each participant's row, keyed by iso3
   [iso3: string]: Row,
 }
+type Estimate = {                       // one number as a sheet gives it
+  value: number | null,                 // null for "m", "c" and the other missing-data letters
+  se: number | null,
+  coverage?: string,                    // "†" or "‡", where the sheet marks it
+}
 type Indicator = {
   label: string,                        // what the site calls it
-  oecd_average: object | null,          // null if the sheet has no OECD average
+  oecd_average: Estimate,               // always has a value and S.E.: checkIndicator stops the build otherwise
   countries: {
     [iso3: string]: object,
   },
 }
 type Breakdown = {
-  label: string,                        // what the "Split by" dropdown calls it
+  label: string,                        // what the "Breakdown" dropdown calls it
   groups: {
     [group: string]: Indicator,         // each group has the same shape as an indicator
   },
@@ -189,7 +194,7 @@ type StudentColumns = {
 
 function studentBreakdowns(
   rows: Row[],
-  estimate: (row: Row, column: string) => object,
+  estimate: (row: Row, column: string) => Estimate,
   columns: StudentColumns,
 ) {
   const average_row = findRow(rows, "OECD average")
@@ -638,10 +643,15 @@ const ISO3_BY_NAME = new Map(Object.entries(PARTICIPANTS).map(([iso3, { name }])
    ================================================================================================ */
 
 /* Checks what a sheet returned for one indicator, whatever its layout: stops on a country code
-that isn't a participant, and logs the OECD average and missing participants. */
-function checkIndicator({ oecd_average, countries }: Indicator) {
+that isn't a participant or an OECD average without a value or S.E. (the app's types assume
+every indicator has one), and logs the OECD average and missing participants. */
+function checkIndicator({ label, oecd_average, countries }: Indicator) {
   const unknown = Object.keys(countries).filter(iso3 => !(iso3 in PARTICIPANTS))
   if (unknown.length > 0) fail(`Not participants' iso3 codes: ${unknown.join(", ")}.`)
+
+  if (oecd_average.value == null || oecd_average.se == null) {
+    fail(`"${label}" has no OECD average value or S.E. (found ${JSON.stringify(oecd_average)}).`)
+  }
 
   /* A participant missing here may be spelled differently in this sheet than in PISA_CODES. */
   const missing = Object.keys(PARTICIPANTS).filter(iso3 => !(iso3 in countries))

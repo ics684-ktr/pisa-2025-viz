@@ -399,6 +399,10 @@ the country list. */
   box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
 }
 
+.map-dropdown select:disabled {
+  cursor: not-allowed;
+}
+
 /* The Split by dropdown with its group switch underneath. */
 .map-split {
   display: grid;

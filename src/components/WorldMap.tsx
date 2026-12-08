@@ -134,24 +134,24 @@ const config: Partial<Config> = {
 };
 
 export default function WorldMap() {
-  const { selectedIndicator, activeBreakdown, activeGroup, filter } = useMapSettings();
+  const { activeIndicator, activeBreakdown, activeGroup, filter } = useMapSettings();
   const { selectedCountry, selectCountry } = useSelectedCountry();
   const { view, handleUserMove } = useMapView(selectedCountry);
   const highlightedCountries = filter.matchingCountries;
 
   const data = useMemo(
     () => [
-      ...baseTraces(selectedIndicator, activeBreakdown, activeGroup),
+      ...baseTraces(activeIndicator, activeBreakdown, activeGroup),
       ...filterHighlightTraces(highlightedCountries),
       ...selectionTraces(selectedCountry),
     ],
-    [selectedIndicator, activeBreakdown, activeGroup, highlightedCountries, selectedCountry],
+    [activeIndicator, activeBreakdown, activeGroup, highlightedCountries, selectedCountry],
   );
 
   const plotLayout = useMemo(
     (): Partial<Layout> => ({
       ...layout,
-      coloraxis: colorAxis(selectedIndicator),
+      coloraxis: colorAxis(activeIndicator),
       geo: {
         ...layout.geo,
         center: {
@@ -165,7 +165,7 @@ export default function WorldMap() {
         },
       },
     }),
-    [view, selectedIndicator],
+    [view, activeIndicator],
   );
 
   return (

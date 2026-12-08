@@ -1,5 +1,5 @@
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
-import { getEstimates, getGroups, type BreakdownKey } from "@/data";
+import { getEstimates, getGroups, BREAKDOWN_KEYS } from "@/data";
 import type { MapIndicator } from "@/lib/mapTraces";
 import { useValueFilter } from "@/hooks/useValueFilter";
 
@@ -11,19 +11,11 @@ const MAP_INDICATORS = [
   "USE_AI_RESEARCH",
   "USE_AI_DRAFT",
   "USE_AI_LEARN",
+  "SCIENCE_SCORES",
+  "MATHEMATICS_SCORES",
+  "READING_SCORES",
+  "COMPUTATIONAL_PROBLEM_SOLVING_SCORES",
 ] as const satisfies readonly MapIndicator[];
-
-// List of breakdowns available in the "breakdown" dropdown
-const MAP_BREAKDOWNS = [
-  "gender",
-  "ses",
-  "immigrant_background",
-  "education_level",
-  "programme",
-  "school_ses",
-  "school_location",
-  "school_type",
-] as const satisfies readonly BreakdownKey[];
 
 /* Everything the controls above the map set: the measure, the breakdown and group, and the value
 filter. They're kept in the URL. */
@@ -34,7 +26,7 @@ export function useMapSettings() {
   );
   const [selectedBreakdown, setSelectedBreakdown] = useQueryState(
     "breakdown",
-    parseAsStringLiteral(MAP_BREAKDOWNS)
+    parseAsStringLiteral(BREAKDOWN_KEYS)
   )
   const [selectedGroup, setSelectedGroup] = useQueryState(
     "group",
@@ -56,9 +48,7 @@ export function useMapSettings() {
   const filter = useValueFilter(activeEstimates.countries);
 
   return {
-    selectedIndicator,
-    selectedBreakdown,
-    selectedGroup,
+    activeIndicator: selectedIndicator,
     activeBreakdown,
     activeGroup,
     activeEstimates,
@@ -78,7 +68,7 @@ export function useMapSettings() {
     },
 
     selectBreakdown(value: string) {
-      const breakdown = MAP_BREAKDOWNS.find(b => value === b) ?? null;
+      const breakdown = BREAKDOWN_KEYS.find(b => value === b) ?? null;
       setSelectedBreakdown(breakdown);
       setSelectedGroup(null);
     },

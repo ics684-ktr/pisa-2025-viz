@@ -6,7 +6,7 @@ import { formatMapValue, getHoverDescription } from "@/lib/mapTraces";
 /* The countries ranked by what the map shows (the measure, or one group of it), highest first.
 Shows the top five, or the selected country with the two above and below it. */
 export default function CountryRanking() {
-  const { selectedIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
+  const { activeIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
   const { selectedCountry, selectCountry } = useSelectedCountry();
   const ranked = rankByIndicator(activeEstimates.countries);
 
@@ -33,7 +33,7 @@ export default function CountryRanking() {
   return (
     <section className="aiUse-ranks" aria-label="Country ranking">
       <h3>Ranking</h3>
-      <p>{getHoverDescription(selectedIndicator, activeBreakdown, activeGroup)}, highest first ({ranked.length} countries)</p>
+      <p>{getHoverDescription(activeIndicator, activeBreakdown, activeGroup)}, highest first ({ranked.length} countries)</p>
       {selectedCountry && selectedRankIndex === -1 && (
         <p>{Participants[selectedCountry].name} has no data for this.</p>
       )}
@@ -49,7 +49,7 @@ export default function CountryRanking() {
             >
               <span>#{row.rank}</span>
               <span>{row.country}</span>
-              <strong>{formatMapValue(selectedIndicator, row.score)}</strong>
+              <strong>{formatMapValue(activeIndicator, row.score)}</strong>
             </button>
           </li>
         ))}

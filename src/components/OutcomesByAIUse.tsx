@@ -146,7 +146,7 @@ const layout: Partial<Layout> = {
 export default function OutcomesByAIUse() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const { selectedCountry } = useSelectedCountry();
-  const { selectedIndicator } = useMapSettings();
+  const { activeIndicator } = useMapSettings();
 
   function updateSettings(changes: Partial<ChartSettings>) {
     setSettings(prev => ({ ...prev, ...changes }));
@@ -157,14 +157,14 @@ export default function OutcomesByAIUse() {
   }
 
   const data: Data[] = useMemo(() => {
-    const highlighted = AI_PURPOSES.find(purpose => PURPOSES[purpose].indicator === selectedIndicator);
+    const highlighted = AI_PURPOSES.find(purpose => PURPOSES[purpose].indicator === activeIndicator);
     const emphasis = (purpose: AIPurpose): Emphasis =>
       !highlighted ? "normal" : purpose === highlighted ? "highlighted" : "dimmed";
 
     // Plotly draws traces in order, so the highlighted one goes last to sit on top of the others.
     const drawOrder = [...AI_PURPOSES.filter(purpose => purpose !== highlighted), ...(highlighted ? [highlighted] : [])];
     return drawOrder.map(purpose => getOutcomeTrace(purpose, emphasis(purpose), settings, selectedCountry));
-  }, [selectedCountry, selectedIndicator, settings]);
+  }, [selectedCountry, activeIndicator, settings]);
 
   return (
     <section className="outcomes-chart" aria-label="Student outcomes by how often students use AI">

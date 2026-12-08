@@ -4,11 +4,12 @@ type Props = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
   hint?: string; // a line under the dropdown
   children: ReactNode; // the <option>s and <optgroup>s
 };
 
-export default function MapDropdown({ label, value, onChange, hint, children }: Props) {
+export default function MapDropdown({ label, value, onChange, disabled, hint, children }: Props) {
   const hintId = useId();
 
   return (
@@ -19,6 +20,7 @@ export default function MapDropdown({ label, value, onChange, hint, children }: 
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={hint ? hintId : undefined}
+          disabled={disabled}
         >
           {children}
         </select>

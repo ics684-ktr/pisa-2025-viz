@@ -18,12 +18,14 @@ export function isCoverageMark(mark: string): mark is CoverageMark {
 // Estimate.coverage is deliberately string not CoverageMark because it'd be too complicated.
 // In the app, use isCoverageMark to coerce strings to CoverageMark when needed.
 type Estimate = { value: number | null; se: number | null; coverage?: string };
+// The OECD average is always published in the tables we use, so it's never null.
+type Average = { value: number; se: number };
 
 // An indicator for all students, or for one group of a breakdown (e.g. girls).
 export type Indicator = {
   label: string;
   source: { table: string; statlink: string };
-  oecd_average: Estimate;
+  oecd_average: Average;
   countries: Partial<Record<Iso3, Estimate>>;
 }
 
@@ -33,15 +35,17 @@ export function isIndicatorKey(key: string): key is IndicatorKey {
   return Object.hasOwn(Indicators, key);
 }
 
-export type BreakdownKey =
-  "gender" |
-  "ses" |
-  "immigrant_background" |
-  "education_level" |
-  "programme" |
-  "school_ses" |
-  "school_location" |
-  "school_type";
+export const BREAKDOWN_KEYS = [
+  "gender",
+  "ses",
+  "immigrant_background",
+  "education_level",
+  "programme",
+  "school_ses",
+  "school_location",
+  "school_type"
+] as const;
+export type BreakdownKey = (typeof BREAKDOWN_KEYS)[number];
 export type Breakdown = {
   label: string;
   groups: Record<string, Indicator>;
@@ -49,6 +53,14 @@ export type Breakdown = {
 
 // A student outcome (e.g. science) by how often students use AI for each purpose.
 export type OutcomeKey = keyof typeof PisaData.BY_AI_USE_FREQUENCY;
+
+export const PERCENT_INDICATORS = [
+  "USE_AI", "USE_AI_SUMMARISE", "USE_AI_RESEARCH", "USE_AI_DRAFT", "USE_AI_LEARN", "ASSESS_AI_OUTPUT",
+] as const satisfies readonly IndicatorKey[];
+export const SCORE_INDICATORS = [
+  "SCIENCE_SCORES", "READING_SCORES", "MATHEMATICS_SCORES", "COMPUTATIONAL_PROBLEM_SOLVING_SCORES",
+] as const satisfies readonly IndicatorKey[];
+export type ScoreIndicator = (typeof SCORE_INDICATORS)[number];
 
 // In the order charts show them: purposes as in the questionnaire, frequencies least to most often.
 export const AI_PURPOSES = ["summarise", "research", "draft", "learn"] as const;
@@ -87,9 +99,9 @@ export const ByAIUseFrequency = Data.BY_AI_USE_FREQUENCY;
 // Returns an indicator, or if a breakdown and group are provided, the values from
 // that indicator's breakdown.
 // For example, getEstimates("USE_AI", "gender", "girls") returns the girls' estimates,
-// and getEstimates("USE_AI", null, null) returns the whole USE_AI indicator. A group
-// the breakdown doesn't have, like getEstimates("USE_AI", "gender", "rural"), just
-// returns the whole indicator.
+// and getEstimates("USE_AI", null, null) returns the whole USE_AI indicator.
+// If the desired indicator doesn't have the desired breakdown and group,
+// the base indicator will be returned.
 export function getEstimates(
   indicator: IndicatorKey,
   breakdown: BreakdownKey | null,
@@ -110,13 +122,6 @@ export function getEstimates(
 export function getGroups(indicator: IndicatorKey, breakdown: BreakdownKey | null): Breakdown["groups"] | undefined {
   return breakdown ? Breakdowns[indicator]?.[breakdown].groups : undefined;
 }
-
-export const AIUseIndex = Indicators.AIUSESCH.countries;
-export const UseAI = Indicators.USE_AI.countries;
-export const ScienceScores = Indicators.SCIENCE_SCORES.countries;
-
-export const OECDScienceAverage =
-  Indicators.SCIENCE_SCORES.oecd_average.value;
 
 // Participants with data in the provided indicator, ranked in descending order.
 export function rankByIndicator(countries: Indicator["countries"]) {

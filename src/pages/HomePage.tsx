@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-/*import { Participants, AIUseIndex, ScienceScores } from "@/data";*/
 
 const MATERIALS = [
   {
@@ -47,7 +46,7 @@ export default function HomePage() {
             <h3>Test Material</h3>
                 <p>
                     The PISA 2025 assessment focused on science, along with reading, mathematics and 
-                    computational problem solving. In each round of PISA, one subject is tested 
+                    computational problem-solving. In each round of PISA, one subject is tested 
                     in detail among the core subjects of science, reading and mathematics. 
                     The main subject in 2025 was science, as it was in 2006 and 2015. 2025 
                     is the first round to ask students about AI. Test items were a mixture of 

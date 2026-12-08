@@ -16,7 +16,7 @@ const RANK_TEXT: Record<IndicatorKey, string> = {
   SCIENCE_SCORES: "science scores",
   READING_SCORES: "reading scores",
   MATHEMATICS_SCORES: "math scores",
-  COMPUTATIONAL_PROBLEM_SOLVING_SCORES: "computational problem solving scores",
+  COMPUTATIONAL_PROBLEM_SOLVING_SCORES: "computational problem-solving scores",
 };
 
 // The indicators shown as boxes in the panel, a chosen few rather than all of them.
@@ -44,7 +44,7 @@ const COVERAGE_NOTES: Record<CoverageMark, string> = {
 //info panel for the selected country, shown below the map. It follows the map's measure and group.
 export default function CountryPanel() {
   const { selectedCountry: iso3, clearCountry } = useSelectedCountry();
-  const { selectedIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
+  const { activeIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
 
   if (!iso3) {
     return (
@@ -76,7 +76,7 @@ export default function CountryPanel() {
       <p className="country-panel__meta">
         {rankIndex === -1
           ? "Not ranked (no data)"
-          : `#${rankIndex + 1} of ${rankedCountries.length} for ${RANK_TEXT[selectedIndicator]}`}
+          : `#${rankIndex + 1} of ${rankedCountries.length} for ${RANK_TEXT[activeIndicator]}`}
       </p>
 
       <dl className="country-panel__values">
@@ -101,7 +101,7 @@ export default function CountryPanel() {
                       <span className="country-panel__ci"> ± {(1.96 * se).toFixed(digits)}</span>
                     )}
                   </dd>
-                  {vsOecd && oecd !== null && (
+                  {vsOecd && (
                     <dd className="country-panel__diff">
                       {signed(value - oecd, digits)} vs OECD avg
                     </dd>
