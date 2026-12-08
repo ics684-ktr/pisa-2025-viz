@@ -33,8 +33,6 @@ export function isIndicatorKey(key: string): key is IndicatorKey {
   return Object.hasOwn(Indicators, key);
 }
 
-export const Indicators: Record<IndicatorKey, Indicator> = PisaData.INDICATORS;
-
 export type BreakdownKey =
   "gender" |
   "ses" |
@@ -48,20 +46,43 @@ export type Breakdown = {
   label: string;
   groups: Record<string, Indicator>;
 }
-export const Breakdowns: Partial<Record<
-  IndicatorKey, Record<BreakdownKey, Breakdown>
->> = PisaData.BREAKDOWNS;
 
-// Returns the specific breakdown groups of an indicator given its breakdown.
-// For example, getGroups("AIUSESCH", "ses") would return {
-//   "disadvantaged": { ... },
-//   "advantaged": { ... }
-// }
-// where ... is that group's indicator data. Returns undefined if there's
-// no breakdown, or the indicator doesn't have that breakdown.
-export function getGroups(indicator: IndicatorKey, breakdown: BreakdownKey | null): Breakdown["groups"] | undefined {
-  return breakdown ? Breakdowns[indicator]?.[breakdown].groups : undefined;
+// A student outcome (e.g. science) by how often students use AI for each purpose.
+export type OutcomeKey = keyof typeof PisaData.BY_AI_USE_FREQUENCY;
+
+// In the order charts show them: purposes as in the questionnaire, frequencies least to most often.
+export const AI_PURPOSES = ["summarise", "research", "draft", "learn"] as const;
+export type AIPurpose = (typeof AI_PURPOSES)[number];
+export const FREQUENCIES = ["never", "yearly", "monthly", "weekly", "daily"] as const;
+export type Frequency = (typeof FREQUENCIES)[number];
+
+type ByFrequency = Record<Frequency, Indicator>;
+export type Outcome = {
+  label: string;
+  purposes: Record<AIPurpose, {
+    label: string;
+    raw: ByFrequency;
+    adjusted?: ByFrequency; // after accounting for socio-economic status; science only
+  }>;
 }
+
+type PisaDataFile = {
+  PARTICIPANTS: Record<Iso3, { name: string; caution: boolean }>;
+  INDICATORS: Record<IndicatorKey, Indicator>;
+  BREAKDOWNS: Partial<Record<IndicatorKey, Record<BreakdownKey, Breakdown>>>;
+  BY_AI_USE_FREQUENCY: Record<OutcomeKey, Outcome>;
+}
+const Data: PisaDataFile = PisaData;
+
+export const Participants = Data.PARTICIPANTS;
+export const Indicators = Data.INDICATORS;
+export const Breakdowns = Data.BREAKDOWNS;
+export const ByAIUseFrequency = Data.BY_AI_USE_FREQUENCY;
+
+
+
+/* ------ DATA FUNCTIONS  ------ */
+// Use these to retrieve the data instead of importing and reading from the json file.
 
 // Returns an indicator, or if a breakdown and group are provided, the values from
 // that indicator's breakdown.
@@ -79,7 +100,17 @@ export function getEstimates(
   return chosen ?? Indicators[indicator];
 }
 
-export const Participants: Record<Iso3, { name: string; caution: boolean }> = PisaData.PARTICIPANTS;
+// Returns the specific breakdown groups of an indicator given its breakdown.
+// For example, getGroups("AIUSESCH", "ses") would return {
+//   "disadvantaged": { ... },
+//   "advantaged": { ... }
+// }
+// where ... is that group's indicator data. Returns undefined if there's
+// no breakdown, or the indicator doesn't have that breakdown.
+export function getGroups(indicator: IndicatorKey, breakdown: BreakdownKey | null): Breakdown["groups"] | undefined {
+  return breakdown ? Breakdowns[indicator]?.[breakdown].groups : undefined;
+}
+
 export const AIUseIndex = Indicators.AIUSESCH.countries;
 export const UseAI = Indicators.USE_AI.countries;
 export const ScienceScores = Indicators.SCIENCE_SCORES.countries;

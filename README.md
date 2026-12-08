@@ -17,8 +17,10 @@ npm run dev
 2. Run `npm run build:data`, which reads the spreadsheets and builds `src/pisa_data.json`.
 3. Check the diff of `src/pisa_data.json`, update any code that uses it, then commit it. If some numbers changed, it may mean your spreadsheet versions were different than the ones used to generate the previous one (this may be intended).
 
+If you edit the script and generate a different `pisa_data.json`, update the types in `data.ts` (and of course, your code) to accommodate your new shape. The whole JSON file is assigned a type there so that the build will fail if the file doesn't match the type.
+
 ### Structure of `pisa_data.json`
-The file has `PARTICIPANTS`, `INDICATORS` and `BREAKDOWNS`. `PARTICIPANTS` is a list of all 91 participants, each keyed by its ISO3 code. `INDICATORS` consists of every indicator the site uses, read directly from OECD's tables provided in the full report. `BREAKDOWNS` splits some of those indicators by student and school characteristics such as gender.
+The file has `PARTICIPANTS`, `INDICATORS`, `BREAKDOWNS` and `BY_AI_USE_FREQUENCY`. `PARTICIPANTS` is a list of all 91 participants, each keyed by its ISO3 code. `INDICATORS` consists of every indicator the site uses, read directly from OECD's tables provided in the full report. `BREAKDOWNS` splits some of those indicators by student and school characteristics such as gender. `BY_AI_USE_FREQUENCY` has student outcomes (science scores and attitudes towards learning) by how often students use AI for each purpose.
 
 ```json
 {
@@ -60,6 +62,28 @@ The file has `PARTICIPANTS`, `INDICATORS` and `BREAKDOWNS`. `PARTICIPANTS` is a 
       ...
     },
     ...
+  },
+  "BY_AI_USE_FREQUENCY": {
+    "science": {
+      "label": "Mean score in science",
+      "purposes": {
+        "summarise": {
+          "label": "To summarise a text I had to read",
+          "raw": {
+            "never": {
+              "label": "Never or almost never",
+              "source": { "table": "Table I.B1.4.61", "statlink": "https://stat.link/xmra2f" },
+              "oecd_average": { "value": 500.51122, "se": 0.6082 },
+              "countries": { ... }
+            },
+            "yearly": { ... }, "monthly": { ... }, "weekly": { ... }, "daily": { ... }
+          },
+          "adjusted": { ... }
+        },
+        "research": { ... }, "draft": { ... }, "learn": { ... }
+      }
+    },
+    "help_seeking": { ... }, "curiosity": { ... }, "likes_learning": { ... }
   }
 }
 ```
@@ -68,20 +92,29 @@ The file has `PARTICIPANTS`, `INDICATORS` and `BREAKDOWNS`. `PARTICIPANTS` is a 
 - `name`: the name the OECD uses, e.g. "Hong Kong (China)".
 - `caution`: `true` for the 6 participants that didn't meet PISA's sampling standards: Albania, Canada, the Netherlands, New Zealand, Norway and the United States.
 
-**Each indicator in `INDICATORS`** has:
-- `label`: human-readable label.
-- `source`: its source spreadsheet and the link to it.
-- `oecd_average`: the OECD average for this indicator.
-- `countries`: the values for each participant, keyed by ISO3.
-
-**Each participant's values** are usually:
-- `value`: the estimate (a mean, index or %). `null` when the OECD has no data or too few students.
+A participant's values aren't stored here but in each indicator's `countries`, keyed by the same ISO3 code (the OECD average has the same fields). Each one is an **estimate** containing:
+- `value`: the number itself (a mean, index or %). `null` when the OECD has no data or too few students.
 - `se`: its standard error. A 95% confidence interval is `value ± 1.96 * se`.
 - `coverage`: `"†"` if the estimate covers 50–75% of the population, `"‡"` if under 50%. Only present when the table marks it.
+
+**`INDICATORS`** is keyed by indicator. Each indicator has:
+- `label`: human-readable label.
+- `source`: its source spreadsheet and the link to it.
+- `oecd_average`: the OECD average for this indicator, as an estimate.
+- `countries`: each participant's estimate, keyed by ISO3.
 
 **`BREAKDOWNS`** is keyed by the indicator it breaks down. Each breakdown has:
 - `label`: human-readable label, e.g. "Gender".
 - `groups`: each group, e.g. `girls` and `boys`, which is an indicator for just those students: the same `label`, `source`, `oecd_average` and `countries` as an indicator. Its `source` can be a different table from its indicator's.
+
+**`BY_AI_USE_FREQUENCY`** is keyed by outcome: `science` (Table I.B1.4.61), `help_seeking`, `curiosity` and `likes_learning` (Tables I.B1.4.64–66). Each outcome has:
+- `label`: human-readable label, e.g. "Mean score in science".
+- `purposes`: the four things students were asked how often they use AI chatbots for: `summarise`, `research`, `draft` and `learn` (the same four as the `USE_AI_*` indicators). Each has:
+  - `label`: the purpose in the questionnaire's words, e.g. "To summarise a text I had to read".
+  - `raw`: one indicator per frequency: `never`, `yearly`, `monthly`, `weekly` and `daily`, each labelled with the questionnaire's answer, e.g. "About once or twice a year".
+  - `adjusted` (science only): the same, after accounting for students' socio-economic status. The other outcomes have no adjusted version.
+
+The OECD only publishes these for all students, so there are no breakdowns of them. In the app, `AI_PURPOSES` and `FREQUENCIES` in `src/data.ts` list the purposes and frequencies in the order charts should show them; use those rather than the JSON's key order.
 
 Things to keep in mind:
 - **Missing vs. `null`:** a participant missing from an indicator's `countries` means that country wasn't in that table. One with `null` values was in the table but has no data.
