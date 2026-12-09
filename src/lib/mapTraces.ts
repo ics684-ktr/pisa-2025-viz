@@ -152,6 +152,26 @@ const MAP_STYLES = {
   USE_AI_DRAFT: aiPurposeStyle("% of students who use AI to draft writing assignments"),
   USE_AI_LEARN: aiPurposeStyle("% of students who use AI to help them learn"),
 
+  ASSESS_AI_OUTPUT: {
+    format: (value) => `${value.toFixed(1)}%`,
+    formatMargin: (margin) => `${margin.toFixed(1)}%`,
+    colorAxis: () => {
+      const cmin = 0;
+      const cmax = 100;
+      return {
+        colorscale: "Viridis",
+        cmin,
+        cmax,
+        colorbar: {
+          ...COLORBAR,
+          title: colorbarTitle("% of students who assessed AI in class"),
+          ...colorbarTicks([0, 50, 100], (tick) => `${tick}%`),
+        },
+      };
+    },
+    noData: AI_NO_DATA,
+  },
+
   SCIENCE_SCORES: scoreStyle("Mean science scores", "SCIENCE_SCORES", "science"),
   READING_SCORES: scoreStyle("Mean reading scores", "READING_SCORES", "reading"),
   MATHEMATICS_SCORES: scoreStyle("Mean math scores", "MATHEMATICS_SCORES", "math"),

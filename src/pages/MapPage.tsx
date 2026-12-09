@@ -101,7 +101,7 @@ export default function MapPage() {
             <option value="USE_AI_LEARN">% who use AI to help them learn</option>
           </optgroup>
           <optgroup label="Assess AI">
-            <option disabled>% assessed AI in class</option>
+            <option value="ASSESS_AI_OUTPUT">% assessed AI in class</option>
           </optgroup>
           <optgroup label="Scores">
             <option value="SCIENCE_SCORES">Science</option>
