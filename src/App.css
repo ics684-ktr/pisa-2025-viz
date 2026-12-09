@@ -500,12 +500,14 @@
   min-width: 0;
   width: 100%;
   height: clamp(360px, 55vh, 520px);
+  overflow: hidden;
 }
 
 .map-dashboard > .ai-sidebar {
   display: grid;
   gap: 8px;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ai-sidebar > .aiUse-ranks,
@@ -592,7 +594,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 15px;
   color: #000000;
   font-size: 1rem;
   font-weight: 800;
@@ -610,7 +612,6 @@ select {
   background: #fcfcfb;
   text-align: center;
   text-align-last: center;
-  field-sizing: content-box;
   padding: 0px 14px;
   width: 100%;
   font-size: clamp(0.75rem, 0.6rem + 0.4vw, 1rem);
@@ -633,6 +634,7 @@ select {
 .plot-container {
   aspect-ratio: 4/3;
   width: 100%;
+  gap: 15px;
 }
 
 .plot-row {
@@ -721,6 +723,8 @@ select {
   font: inherit;
   text-align: left;
   text-align-last: left;
+  width: 100%;
+  text-overflow: ellipsis;
 }
 
 .ai-sidebar .axis-label select:focus-visible,
@@ -744,4 +748,10 @@ select {
 
 .ai-sidebar .stats-box input[type="checkbox"] {
   accent-color: #2563eb;
+}
+
+.ai-sidebar > section,
+.ai-sidebar .stats-layout,
+.ai-sidebar .axis-label select {
+  min-width: 0;
 }
