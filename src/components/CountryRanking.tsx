@@ -1,59 +1,65 @@
+import { useEffect, useRef } from "react";
 import { Participants, rankByIndicator } from "@/data";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { formatMapValue, getHoverDescription } from "@/lib/mapTraces";
 
-/* The countries ranked by what the map shows (the measure, or one group of it), highest first.
-Shows the top five, or the selected country with the two above and below it. */
+/* Every country ranked by what the map shows (the measure, or one group of it), highest first, in a
+scrolling list that keeps the selected country in view. */
 export default function CountryRanking() {
-  const { activeIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
+  const { activeIndicator, activeBreakdown, activeGroup, activeEstimates, filter } = useMapSettings();
   const { selectedCountry, selectCountry } = useSelectedCountry();
   const ranked = rankByIndicator(activeEstimates.countries);
+  const listRef = useRef<HTMLOListElement>(null);
 
-  //it finds where this country is in the sorted list
-  const selectedRankIndex = ranked.findIndex(
-    (row) => row.iso3 === selectedCountry,
-  );
+  // The bars run from the lowest value (or 0, if every value is positive) to the highest.
+  const scores = ranked.map((row) => row.score);
+  const barMin = Math.min(0, ...scores);
+  const barMax = Math.max(...scores);
 
-  //to find the countries whose values are closer to the selected country's index
-  const rows = (
-    selectedRankIndex === -1
-      ? ranked.slice(0, 5)
-      : ranked.slice(
-        Math.max(0, selectedRankIndex - 2),
-        selectedRankIndex + 3
-      )
-  ).map((row) => ({
-    ...row,
-    rank: ranked.findIndex((entry) => entry.score === row.score) + 1,
-  }));
+  // Scroll the list (not the page) so the selected country is in the middle.
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!list || !row) return;
+    list.scrollTo({ top: row.offsetTop - list.clientHeight / 2 + row.clientHeight / 2, behavior: "smooth" });
+  }, [selectedCountry, activeIndicator, activeBreakdown, activeGroup]);
 
-  if (rows.length === 0) return null;
+  if (ranked.length === 0) return null;
 
   return (
     <section className="aiUse-ranks" aria-label="Country ranking">
       <h3>Ranking</h3>
       <p>{getHoverDescription(activeIndicator, activeBreakdown, activeGroup)}, highest first ({ranked.length} countries)</p>
-      {selectedCountry && selectedRankIndex === -1 && (
+      {selectedCountry && !ranked.some((row) => row.iso3 === selectedCountry) && (
         <p>{Participants[selectedCountry].name} has no data for this.</p>
       )}
 
-      <ul>
-        {rows.map((row) => (
-          <li key={row.iso3}>
-            <button
-              type="button"
-              className="aiUse-ranks__row"
-              aria-current={row.iso3 === selectedCountry ? "true" : undefined}
-              onClick={() => selectCountry(row.iso3)}
-            >
-              <span>#{row.rank}</span>
-              <span>{row.country}</span>
-              <strong>{formatMapValue(activeIndicator, row.score)}</strong>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <ol ref={listRef} className="aiUse-ranks__list">
+        {ranked.map((row) => {
+          // Ties share a rank.
+          const rank = ranked.findIndex((entry) => entry.score === row.score) + 1;
+          // Countries outside the value filter are faded.
+          const filteredOut = filter.active && !filter.matchingCountries.includes(row.iso3);
+          return (
+            <li key={row.iso3}>
+              <button
+                type="button"
+                className={filteredOut ? "aiUse-ranks__row is-dimmed" : "aiUse-ranks__row"}
+                aria-current={row.iso3 === selectedCountry ? "true" : undefined}
+                onClick={() => selectCountry(row.iso3)}
+              >
+                <span className="aiUse-ranks__rank">#{rank}</span>
+                <span className="aiUse-ranks__name">{row.country}</span>
+                <span className="aiUse-ranks__bar" aria-hidden="true">
+                  <span style={{ width: `${((row.score - barMin) / (barMax - barMin || 1)) * 100}%` }} />
+                </span>
+                <strong>{formatMapValue(activeIndicator, row.score)}</strong>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

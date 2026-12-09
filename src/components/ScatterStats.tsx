@@ -16,30 +16,31 @@ type Props = {
   stats: { n: number; r: number; r2: number; p: number };
 };
 
+/* The fitted line and statistics toggles, one per line under the scatter, each statistic's value on
+the right while it's on. */
 export default function ScatterStats({ show, onToggle, fit, stats }: Props) {
-  return (
-    <aside className="stats-box">
-      <h3>Explore the data by toggling the options below</h3>
-      <fieldset>
-        <legend>Line of Best Fit</legend>
-        <label><input type="checkbox" checked={show.line} onChange={() => onToggle("line")} /> Show Line</label>
-        <label><input type="checkbox" checked={show.equation} onChange={() => onToggle("equation")} /> Equation</label>
-      </fieldset>
-      <fieldset>
-        <legend>Show Statistics</legend>
-        <label><input type="checkbox" checked={show.r2} onChange={() => onToggle("r2")} /> R²</label>
-        <label><input type="checkbox" checked={show.p} onChange={() => onToggle("p")} /> p-value</label>
-        <label><input type="checkbox" checked={show.r} onChange={() => onToggle("r")} /> Correlation (r)</label>
-        <label><input type="checkbox" checked={show.n} onChange={() => onToggle("n")} /> Countries (n)</label>
-      </fieldset>
+  const toggles: { key: keyof Shown; label: string; value?: string }[] = [
+    { key: "line", label: "Show Line" },
+    { key: "equation", label: "Equation", value: `y = ${fit.m.toFixed(2)}x ${fit.b >= 0 ? "+" : "−"} ${Math.abs(fit.b).toFixed(2)}` },
+    { key: "r2", label: "R²", value: stats.r2.toFixed(3) },
+    { key: "p", label: "p-value", value: formatP(stats.p) },
+    { key: "r", label: "Correlation (r)", value: stats.r.toFixed(3) },
+    { key: "n", label: "Countries (n)", value: String(stats.n) },
+  ];
 
-      <dl className="stats-values">
-        {show.equation && <><dt>Equation:</dt><dd>y = {fit.m.toFixed(2)}x {fit.b >= 0 ? "+" : "−"} {Math.abs(fit.b).toFixed(2)}</dd></>}
-        {show.r2 && <><dt>R²:</dt><dd>{stats.r2.toFixed(3)}</dd></>}
-        {show.p && <><dt>p-value:</dt><dd>{formatP(stats.p)}</dd></>}
-        {show.r && <><dt>r:</dt><dd>{stats.r.toFixed(3)}</dd></>}
-        {show.n && <><dt>n:</dt><dd>{stats.n}</dd></>}
-      </dl>
-    </aside>
+  return (
+    <dl className="stats-list">
+      {toggles.map(({ key, label, value }) => (
+        <div key={key}>
+          <dt>
+            <label className="chart-toggle">
+              <input type="checkbox" checked={show[key]} onChange={() => onToggle(key)} />
+              {label}
+            </label>
+          </dt>
+          {value && show[key] && <dd>{value}</dd>}
+        </div>
+      ))}
+    </dl>
   );
 }

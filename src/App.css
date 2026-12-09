@@ -1,12 +1,34 @@
-/* Colours match COLORS in App.tsx. */
+/* Colours match COLORS in src/lib/colors.ts where they overlap. */
+:root {
+  --surface: #fcfcfb; /* page and ocean */
+  --card: #fff;
+  --text: #0b0b0b;
+  --muted: #52514e;
+  --faint: #8a8984;
+  --border: #e1e0d9;
+  --field-border: #d5d4ce;
+  --soft: #f4f3ef;
+  --accent: #7425bb; /* the selected country, as on the map */
+  --accent-soft: #f1e7fb;
+  --focus: #2563eb;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgb(0 0 0 / 4%);
+  --header-h: 58px;
+  --control-h: 32px;
+}
+
+/* ================================================================================================
+   PAGE, HEADER, FOOTER
+   ================================================================================================ */
+
 .page {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   box-sizing: border-box;
-  padding: 16px;
-  background: #fcfcfb;
-  color: #0b0b0b;
+  padding: 0 16px 16px;
+  background: var(--surface);
+  color: var(--text);
   font-family: system-ui, sans-serif;
 }
 
@@ -28,18 +50,57 @@
   font-weight: 300;
 }
 
-.page-intro {
-  margin: 4px 0 0;
-  font-size: 0.875rem;
-  color: #52514e;
+.page a {
+  color: var(--accent);
 }
 
-.map-wrapper {
-  height: 65dvh;
-  min-height: 360px;
-  position: relative;
+/* Sticky, one fixed height, so sticky things below it know where to stop. */
+.page header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
-  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  box-sizing: border-box;
+  height: var(--header-h);
+  margin: 0 -16px 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid #dcc8ef;
+  background: rgb(250 246 254 / 94%);
+  backdrop-filter: blur(6px);
+}
+
+.page header h1 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.navigation a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.navigation a:hover {
+  background: #ece2f7;
+  color: var(--text);
+}
+
+.navigation a[aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
 }
 
 .page footer {
@@ -47,121 +108,78 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
   font-size: 0.75rem;
-  color: #52514e;
+  color: var(--muted);
 }
 
-.country-search {
-  position: relative;
-  width: min(100%, 380px);
-  margin: 20px 0;
-  color: #0b0b0b;
-}
+/* ================================================================================================
+   SHARED CONTROLS
+   ================================================================================================ */
 
-.search-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #52514e;
-}
-
-.search-input-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  background: #fff;
-  border: 1px solid #d5d4ce;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.search-input-wrapper:focus-within {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
-}
-
-.search-icon {
-  flex-shrink: 0;
-  color: #66655f;
-}
-
-.search-input-wrapper input {
-  width: 100%;
+/* A dropdown with its label beside it. */
+.map-dropdown {
   min-width: 0;
-  padding: 14px 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.95rem;
 }
 
-.search-input-wrapper input::placeholder {
-  color: #73726b;
-}
-
-.search-results {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  max-height: 280px;
-  overflow-y: auto;
-  margin: 8px 0 0;
-  padding: 6px;
-  list-style: none;
-  background: #fff;
-  border: 1px solid #e1e0d9;
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgb(0 0 0 / 10%);
-}
-
-.search-results li + li {
-  margin-top: 2px;
-}
-
-.search-results button {
+.map-dropdown label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 0;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.map-dropdown select {
+  box-sizing: border-box;
+  height: var(--control-h);
+  max-width: 220px;
+  padding: 0 8px;
+  border: 1px solid var(--field-border);
   border-radius: 8px;
-  background: transparent;
-  color: #0b0b0b;
+  background: var(--card);
+  color: var(--text);
   font: inherit;
-  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 400;
   cursor: pointer;
 }
 
-.search-results button:hover,
-.search-results button:focus-visible {
-  background: #eef3ff;
+.map-dropdown select:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
 }
 
-.search-results button:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: -2px;
+.map-dropdown select:disabled {
+  cursor: not-allowed;
 }
 
-.search-country-code {
+.map-dropdown-hint {
+  margin: 4px 0 0;
   color: #66655f;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: 0.7rem;
 }
 
 /* The country dropdown: a field like the other controls, opening a panel with a search box and
 the country list. */
+.country-search {
+  position: relative;
+  color: var(--text);
+}
+
+.search-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .country-picker__trigger {
   display: flex;
   align-items: center;
@@ -169,15 +187,15 @@ the country list. */
   gap: 10px;
   box-sizing: border-box;
   width: 100%;
-  height: var(--control-height, 50px);
-  padding: 0 14px;
-  border: 1px solid #d5d4ce;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
-  color: #0b0b0b;
+  min-width: 170px;
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   text-align: left;
   cursor: pointer;
 }
@@ -185,7 +203,7 @@ the country list. */
 .country-picker__trigger:focus-visible,
 .country-picker__trigger[aria-expanded="true"] {
   outline: none;
-  border-color: #2563eb;
+  border-color: var(--focus);
   box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
 }
 
@@ -210,13 +228,14 @@ the country list. */
   position: absolute;
   top: 100%;
   left: 0;
-  right: 0;
-  z-index: 20;
-  margin-top: 8px;
+  z-index: 40;
+  width: max(100%, 260px);
+  box-sizing: border-box;
+  margin-top: 6px;
   padding: 6px;
-  background: #fff;
-  border: 1px solid #e1e0d9;
-  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   box-shadow: 0 12px 30px rgb(0 0 0 / 10%);
 }
 
@@ -231,209 +250,115 @@ the country list. */
   gap: 8px;
   margin-bottom: 6px;
   padding: 0 10px;
-  border: 1px solid #d5d4ce;
+  border: 1px solid var(--field-border);
   border-radius: 8px;
 }
 
 .country-picker__search:focus-within {
-  border-color: #2563eb;
+  border-color: var(--focus);
 }
 
 .country-picker__search input {
   width: 100%;
   min-width: 0;
-  padding: 10px 0;
+  padding: 8px 0;
   border: 0;
   outline: none;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
-/* The list sits inside the panel, so it doesn't need the results box's own position and frame. */
-.country-picker__list.search-results {
-  position: static;
+.search-icon {
+  flex-shrink: 0;
+  color: #66655f;
+}
+
+.search-results {
   max-height: 260px;
+  overflow-y: auto;
   margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.search-results li + li {
+  margin-top: 2px;
+}
+
+.search-results button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
   border: 0;
-  box-shadow: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-results button:hover,
+.search-results button:focus-visible {
+  background: #eef3ff;
+}
+
+.search-results button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.search-country-code {
+  color: #66655f;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
 }
 
 .search-empty {
-  padding: 14px 12px;
+  padding: 12px 10px;
   color: #66655f;
-  font-size: 0.9rem;
-}
-
-.value-filter {
-  width: min(100%, 460px);
-  box-sizing: border-box;
-  margin: 16px 0 8px;
-  padding: 16px;
-  border: 1px solid #e1e0d9;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
-}
-
-.value-filter legend {
-  padding: 0 6px;
-  color: #52514e;
   font-size: 0.85rem;
-  font-weight: 600;
 }
 
-.filter-controls {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.filter-controls label {
-  display: grid;
-  flex: 1 1 120px;
-  gap: 6px;
-  color: #52514e;
-  font-size: 0.8rem;
-}
-
-.filter-controls input {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 10px;
-  border: 1px solid #d5d4ce;
-  border-radius: 8px;
-  background: #fcfcfb;
-  color: #0b0b0b;
-  font: inherit;
-}
-
-.filter-controls input:focus-visible,
-.filter-reset:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.filter-controls input[aria-invalid="true"] {
-  border-color: #b42318;
-}
-
-.filter-separator {
-  align-self: center;
-  color: #73726b;
-}
-
-.filter-reset {
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid #d5d4ce;
-  border-radius: 8px;
-  background: #fff;
-  color: #0b0b0b;
-  font: inherit;
-  cursor: pointer;
-}
-
-.filter-reset:hover {
-  background: #f0f0ed;
-}
-
-.map-controls .filter-group {
-  flex: 0 1 360px;
-  min-width: 0;
-}
-
-.map-controls .map-dropdowns {
-  display: flex;
-  flex: 0 1 720px;
-  gap: 12px;
-  min-width: 0;
-}
-
-.map-dropdown {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Matches the country search: label above, then a rounded white field. */
-.map-dropdown label {
-  display: grid;
-  gap: 8px;
-  color: #52514e;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.map-dropdown-hint {
-  margin: 6px 0 0;
-  color: #66655f;
-  font-size: 0.75rem;
-}
-
-.map-dropdown select {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #d5d4ce;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
-  color: #0b0b0b;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 400;
-  text-align: left;
-  text-align-last: left;
-  cursor: pointer;
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.map-dropdown select:focus-visible {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
-}
-
-.map-dropdown select:disabled {
-  cursor: not-allowed;
-}
-
-/* The Split by dropdown with its group switch underneath. */
-.map-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* never wider than its space, however long the button labels */
-  flex: 1;
-  gap: 8px;
-  min-width: 0;
-}
-
-/* A pill of segments sized to their labels; the chosen one is white and raised. */
+/* A pill of segments sized to their labels; the chosen one is white and raised. It has a fixed
+height with the labels filling it and centred, so the white pill sits evenly in the grey track. */
 .button-group {
-  display: flex;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  box-sizing: border-box;
+  height: var(--control-h);
   min-width: 0;
   margin: 0;
-  padding: 3px;
-  border: 1px solid #d5d4ce;
-  border-radius: 10px;
+  padding: 2px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
   background: #f0f0ed;
+}
+
+/* Taken out of the flow so it doesn't add height; ButtonGroup already hides it visually. */
+.button-group legend {
+  position: absolute;
+  float: none;
 }
 
 .button-group label {
-  flex: 1 1 auto; /* each button starts at its label's width, then they share the rest */
-  min-width: 0;
-  padding: 6px 8px;
-  border-radius: 7px;
-  color: #52514e;
-  font-size: 0.8rem;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
   transition:
     background 150ms ease,
@@ -441,18 +366,18 @@ the country list. */
 }
 
 .button-group label:hover {
-  color: #0b0b0b;
+  color: var(--text);
 }
 
 .button-group label:has(input:checked) {
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
-  color: #0b0b0b;
+  color: var(--text);
   font-weight: 600;
 }
 
 .button-group label:has(input:focus-visible) {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 
@@ -465,7 +390,7 @@ the country list. */
 }
 
 .button-group:disabled label:hover {
-  color: #52514e;
+  color: var(--muted);
 }
 
 /* The radio buttons themselves are hidden; their labels are the segments. */
@@ -475,469 +400,877 @@ the country list. */
   pointer-events: none;
 }
 
-.filter-summary {
-  margin: 8px 0 0;
-  color: #52514e;
-  font-size: 0.85rem;
-}
-
-#filter-error {
-  margin-bottom: 0;
-  color: #b42318;
-  font-size: 0.85rem;
-}
-
-.map-controls {
-  display: flex;
-  flex-wrap: wrap; /* the filter moves to its own line when the row is too narrow */
-  align-items: flex-start;
-  gap: 24px;
-  margin: 0 0 24px; /* the header's 24px bottom margin is the space above */
-}
-
-.filter-group .filter-controls {
-  gap: 8px;
-}
-
-.filter-group .filter-controls label {
-  flex: 1 1 90px;
-  min-width: 0;
-}
-
-.filter-group .filter-summary {
-  margin: 6px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.4;
-}
-
-.map-controls .country-search {
-  flex: 1;
-  width: auto;
-  min-width: 220px;
-  margin: 0;
-}
-
-/* Every field in the controls row is this tall: search, dropdowns, filter inputs and Reset. */
-.map-controls {
-  --control-height: 50px;
-}
-
-.map-controls .search-input-wrapper {
-  box-sizing: border-box;
-  min-height: var(--control-height);
-}
-
-.map-controls .map-dropdown select {
-  height: var(--control-height);
-}
-
-/* On the map page the filter looks like the other controls: a label above, then the fields. */
-.map-controls .filter-group .value-filter {
-  width: 100%;
+/* The value filter's min and max fields, in the map's filter pop-out. */
+.value-filter {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
 }
 
-.map-controls .value-filter legend {
+.value-filter legend {
   float: left; /* lets the legend sit above the fields like a normal label */
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   padding: 0;
-  color: #52514e;
-  font-size: 0.8rem;
+  color: var(--muted);
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
-.map-controls .value-filter .filter-controls {
+.filter-controls {
   clear: both;
-  align-items: center;
-}
-
-.map-controls .filter-controls input,
-.map-controls .filter-reset {
-  height: var(--control-height);
-  min-height: 0;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
-  font-size: 0.95rem;
-}
-
-.aiUse-ranks {
-  box-sizing: border-box;
-  padding: 8px 12px;
-  background: #fff;
-  border: 1px solid #e1e0d9;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
-  font-size: 0.875rem;
-}
-
-.aiUse-ranks ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.aiUse-ranks__row {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-}
-
-.aiUse-ranks__row:hover {
-  background: #eef3ff;
-}
-
-.aiUse-ranks__row[aria-current="true"] {
-  background: #f1e7fb;
-  color: #7425bb;
-  font-weight: 700;
-}
-
-.aiUse-ranks__row:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.aiUse-ranks h3 {
-  margin: 0 0 4px;
-  color: #52514e;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.aiUse-ranks p {
-  margin: 0 0 12px;
-  color: #52514e;
-  font-size: 0.875rem;
-}
-
-/* Stack the controls on smaller screens. */
-@media (max-width: 760px) {
-  .map-controls {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .map-controls .country-search,
-  .map-controls .map-dropdowns,
-  .map-controls .filter-group {
-    flex: none;
-    width: 100%;
-  }
-
-  /* Stack Map measure and Split by, so the group buttons get the full width. */
-  .map-controls .map-dropdowns {
-    flex-direction: column;
-  }
-}
-
-.map-column {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-controls label {
+  flex: 1 1 60px;
   min-width: 0;
 }
 
-.country-panel {
-  position: relative;
+.filter-controls input,
+.filter-reset {
   box-sizing: border-box;
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #e1e0d9;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
 }
 
-.country-panel button {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  min-width: 32px;
-  min-height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #52514e;
-  font: inherit;
+.filter-controls input {
+  width: 100%;
+  min-width: 0;
+}
+
+.filter-controls input:focus-visible,
+.filter-reset:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
+}
+
+.filter-controls input[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.filter-separator {
+  color: #73726b;
+}
+
+.filter-reset {
+  flex: none;
   cursor: pointer;
 }
 
-.country-panel button:hover {
+.filter-reset:hover {
   background: #f0f0ed;
 }
 
-.country-panel button:focus-visible {
-  outline: 2px solid #2563eb;
+.filter-summary {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+#filter-error {
+  margin: 6px 0 0;
+  color: #b42318;
+  font-size: 0.75rem;
+}
+
+/* A checkbox with its label, in a chart's control row. */
+.chart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chart-toggle input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* InfoTip: a small "i" button that shows an explanation on hover or keyboard focus. InfoTip puts a
+non-breaking space before the button, which is the gap before it and keeps it from wrapping onto
+a line by itself. */
+.info-tip {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.info-tip__button {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  padding: 0 0 1px; /* the italic "i" sits a touch low in Georgia */
+  border: 1px solid #b9b8b0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+  font: italic 700 10px/1 Georgia, serif;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: help;
+}
+
+.info-tip__button:hover,
+.info-tip__button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+/* InfoTip places the open bubble itself, fixed to the window and kept inside it, so scrolling
+columns and clipped cards can't cut it off. */
+.info-tip__bubble {
+  display: none;
+}
+
+.info-tip__bubble.is-open {
+  display: block;
+  position: fixed;
+  z-index: 100;
+  width: max-content;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #23222b;
+  color: #f4f3ef;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ================================================================================================
+   MAP PAGE
+
+   Three columns, flush, no page scroll: the country panel and ranking on the left, the settings bar
+   and map in the middle, the charts scrolling on the right, with a divider line between each. The
+   sidebars' widths come from --left-w and --right-w (MapPage sets them; the dividers drag them).
+   Narrower screens: see the end of the file.
+   ================================================================================================ */
+
+/* The footer's source line is on the map instead, so the page needn't scroll. */
+.page:has(.map-page) {
+  padding: 0;
+}
+
+.page:has(.map-page) > header {
+  margin: 0;
+}
+
+.page:has(.map-page) > footer {
+  display: none;
+}
+
+.map-page {
+  position: relative; /* for the right-hand divider's handle */
+  display: grid;
+  grid-template-columns: var(--left-w, 330px) minmax(0, 1fr) var(--right-w, 440px); /* minmax(0, …): never wider than its space */
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "side settings charts"
+    "side map charts";
+  height: calc(100dvh - var(--header-h));
+  min-height: 560px;
+}
+
+/* ---------- settings bar ---------- */
+
+.settings-bar {
+  grid-area: settings;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+/* The country field labels itself with its placeholder, so its "Country" label is for screen
+readers only. */
+.settings-bar .search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The value filter, at the far right. */
+.filter-pop {
+  position: relative;
+  margin-left: auto;
+}
+
+.filter-pop summary {
+  display: flex;
+  align-items: center;
+  height: var(--control-h);
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  list-style: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-pop summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-pop summary::after {
+  content: "▾";
+  margin-left: 6px;
+  font-size: 0.7rem;
+}
+
+/* Amber while a filter is on, matching the map's outlines. */
+.filter-pop summary.is-active {
+  border-color: #e0b347;
+  background: #fff8e6;
+  color: #7a5a00;
+}
+
+.filter-pop__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 280px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+/* ---------- map ---------- */
+
+.map-page__map {
+  grid-area: map;
+  position: relative;
+  min-height: 0;
+  background: var(--surface);
+}
+
+/* The map itself (WorldMap's <main>). */
+.map-wrapper {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+/* Top left, over the ocean: the legend and colour bar use the bottom. */
+.map-source {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 4;
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.68rem;
+  pointer-events: none;
+}
+
+/* ---------- left sidebar: country panel and ranking ---------- */
+
+.map-page__side {
+  grid-area: side;
+  position: relative; /* for its divider's handle */
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.side-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--card);
+}
+
+/* ---------- right sidebar: the charts, scrolling on their own ---------- */
+
+.map-page__charts {
+  grid-area: charts;
+  position: relative; /* contains Plotly's absolutely positioned layers, so they scroll with it */
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  background: var(--card);
+  scrollbar-width: thin;
+}
+
+.chart-section {
+  padding: 14px 16px 12px;
+}
+
+.chart-section + .chart-section {
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- dividers you can drag (ColumnResizer) ---------- */
+
+.col-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.col-resizer--left {
+  right: -5px;
+}
+
+.col-resizer--right {
+  right: calc(var(--right-w, 440px) - 5px);
+}
+
+/* The divider line turns purple while it's hovered, focused or dragged. */
+.col-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  transition:
+    background 120ms,
+    box-shadow 120ms;
+}
+
+.col-resizer:hover::after,
+.col-resizer:focus-visible::after,
+body.is-resizing .col-resizer::after {
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.col-resizer:focus-visible {
+  outline: none;
+}
+
+/* While dragging: no text selection, and the plots don't steal the pointer. */
+body.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.is-resizing .js-plotly-plot {
+  pointer-events: none;
+}
+
+/* ---------- phones only (see the end of the file) ---------- */
+
+.drawer-toggles,
+.drawer-close,
+.drawer-scrim {
+  display: none;
+}
+
+/* ---------- country panel ---------- */
+
+
+.country-panel {
+  flex: none;
+  padding: 10px 12px 6px;
+}
+
+.country-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page .country-panel h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.country-panel__clear {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.country-panel__clear:hover {
+  background: var(--soft);
+}
+
+.country-panel__clear:focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.country-panel h2 {
-  padding-right: 40px; 
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
 .country-panel__meta {
-  margin: 2px 0 10px;
-  color: #52514e;
-  font-size: 0.8rem;
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
-.country-panel__values {
+/* One themed row: a small caps title, then its boxes. */
+.panel-row {
+  padding: 4px 0;
+  border-top: 1px solid #f0efea;
+}
+
+.page .panel-row__title {
+  margin: 0 0 4px;
+  color: var(--faint);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Two boxes per line: the labels ("Computational problem-solving") are too long for four. */
+.panel-row__boxes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
   margin: 0;
 }
 
-.country-panel__item {
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: #fcfcfb;
-  border: 1px solid #efeee9;
+.panel-box {
+  min-width: 0;
+  padding: 2px 0 2px 8px;
+  border-left: 2px solid #ecebe5;
 }
 
-.country-panel__item dt {
-  color: #52514e;
-  font-size: 0.75rem;
+.panel-box dt {
+  color: var(--muted);
+  font-size: 0.7rem;
   font-weight: 600;
+  line-height: 1.15;
 }
 
-.country-panel__item dd {
+.panel-box dd {
   margin: 0;
 }
 
-.country-panel__value {
-  margin-top: 2px;
-  font-size: 1.1rem;
-  font-weight: 600;
+.panel-box__value {
+  font-size: 0.95rem;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.country-panel__value--missing {
-  color: #73726b;
-  font-size: 0.9rem;
+.panel-box__value.is-missing {
+  color: var(--faint);
+  font-size: 0.8rem;
   font-weight: 400;
 }
 
-.country-panel__ci {
-  color: #73726b;
-  font-size: 0.75rem;
+.panel-box__ci {
+  color: var(--faint);
+  font-size: 0.68rem;
   font-weight: 400;
 }
 
-.country-panel__diff {
-  color: #52514e;
-  font-size: 0.75rem;
+.panel-box__diff {
+  color: var(--muted);
+  font-size: 0.66rem;
   font-variant-numeric: tabular-nums;
 }
 
 .country-panel__notes {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
   color: #73726b;
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   line-height: 1.4;
 }
 
-.country-panel__notes + .country-panel__notes {
-  margin-top: 2px;
+/* ---------- ranking ---------- */
+
+.aiUse-ranks {
+  flex: 1;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 6px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.country-panel--empty {
+.page .aiUse-ranks h3 {
   margin: 0;
-  color: #52514e;
   font-size: 0.85rem;
+  font-weight: 650;
 }
 
-.map-dashboard {
+.aiUse-ranks p {
+  margin: 2px 0 6px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.aiUse-ranks__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  position: relative; /* so rows' offsetTop is measured from the list, for scrolling to the selection */
+  margin: 0 -6px;
+  padding: 0 6px;
+  list-style: none;
+}
+
+.aiUse-ranks__row {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.map-column > .map-wrapper {
-  position: relative;
-  min-width: 0;
-  width: 100%;
-  height: clamp(360px, 55vh, 520px);
-}
-
-/* The country panel and the outcomes chart, side by side under the map. */
-.map-details {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: 32px minmax(0, 1fr) 60px 56px;
+  align-items: center;
   gap: 8px;
-  align-items: start;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
 }
 
-.outcomes-chart {
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #e1e0d9;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+.aiUse-ranks__row:hover {
+  background: var(--soft);
 }
 
-.outcomes-chart h2 {
-  margin: 0 0 6px;
-  font-size: 1.1rem;
+.aiUse-ranks__row[aria-current="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.aiUse-ranks__row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Outside the value filter. */
+.aiUse-ranks__row.is-dimmed {
+  opacity: 0.35;
+}
+
+.aiUse-ranks__rank {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.aiUse-ranks__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.aiUse-ranks__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #f0efea;
+  overflow: hidden;
+}
+
+.aiUse-ranks__bar span {
+  display: block;
+  height: 100%;
+  background: #c9a7e4;
+}
+
+.aiUse-ranks__row strong {
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
+  text-align: right;
 }
 
-/* The outcome dropdown, error bars checkbox and raw/adjusted switch, in one row that wraps when narrow. */
+/* ================================================================================================
+   CHARTS (in the right sidebar, one per section)
+   ================================================================================================ */
+
+.page .chart-title {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* The country (or OECD average) a chart shows, as a subheading under its title. */
+.chart-place {
+  margin: -4px 0 8px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* A small select in a chart's control row. */
+.scatter__axes select,
+.outcomes-chart select {
+  box-sizing: border-box;
+  height: 30px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+/* ---------- scatter ---------- */
+
+.scatter__axes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+
+.scatter__axes label {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scatter__axes select {
+  flex: 1;
+  width: 100%;
+}
+
+.scatter__plot {
+  height: 300px;
+  min-height: 0;
+}
+
+/* The fitted line and statistics toggles, one per line under the plot, values on the right. */
+.stats-list {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+}
+
+.stats-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.stats-list > div:nth-child(odd) {
+  background: var(--soft);
+}
+
+.stats-list dd {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- outcomes by AI use ---------- */
+
+/* The outcome dropdown, raw/adjusted switch and error bars checkbox, each with its label beside it. */
 .outcomes-chart__controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px 16px;
-  margin-bottom: 8px;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 6px;
 }
 
+.outcomes-chart select {
+  max-width: 180px;
+}
+
+/* .axis-label is also the statistics page's stacked label; here it sits in a row. */
 .outcomes-chart .axis-label {
-  flex: 1 1 200px; /* below 200px the other controls wrap to the next line instead */
-  max-width: 320px;
+  display: flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  max-width: none;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.outcomes-chart__field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.outcomes-chart__field-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .outcomes-chart__toggle {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px; /* level with the dropdown */
-  margin-left: auto; /* at the right end of the row */
-  color: #52514e;
-  font-size: 0.8rem;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .outcomes-chart__toggle input {
-  accent-color: #2563eb;
-}
-
-/* The raw/adjusted switch with its label above, like the dropdown's. */
-.outcomes-chart__field {
-  display: grid;
-  gap: 6px;
-}
-
-.outcomes-chart__field-label {
-  color: #52514e;
-  font-size: 0.8rem;
-  font-weight: 600;
+  margin: 0;
+  accent-color: var(--accent);
 }
 
 .outcomes-chart__plot {
   width: 100%;
-  height: 320px;
+  height: 300px;
   min-height: 0;
 }
 
-@media (max-width: 1100px) {
-  .map-details {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* ================================================================================================
+   HOME AND ABOUT
+   ================================================================================================ */
+
+.home {
+  max-width: 860px;
+  margin: 0 auto;
 }
 
-.map-dashboard > .ai-sidebar {
+.home-hero {
+  padding: 32px 0 16px;
+  text-align: center;
+}
+
+.page .home-hero h1,
+.page .about-hero h1 {
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.home-text {
+  line-height: 1.6;
+}
+
+.page .home-text h2 {
+  margin-top: 24px;
+}
+
+.about {
   display: grid;
-  grid-template-columns: minmax(0, 1fr); /* otherwise the column keeps the scatter's old width when the window shrinks */
-  gap: 8px;
-  min-width: 0;
-}
-
-.ai-sidebar > .aiUse-ranks,
-.ai-sidebar > .ai-histogram {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
   width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+.about-hero {
+  text-align: center;
+}
+
+.about-hero p {
+  max-width: 620px;
+  margin: 14px auto 0;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+.page .about h2 {
+  margin: 0 0 14px;
+  font-size: 1.2rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.team {
   margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.1rem;
+  line-height: 1.9;
+  text-align: center;
 }
 
-@media (max-width: 900px) {
-  .map-dashboard {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+/* ================================================================================================
+   STATISTICS PAGE (not routed; kept as it was)
+   ================================================================================================ */
 
-@media (max-width: 767px) {
-  .map-dashboard {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .aiUse-ranks {
-    width: 100%;
-  }
-}
-
-.navigation {
+.page-header {
   display: flex;
-  flex-wrap: wrap; 
-  justify-content: center; 
-  gap: 8px;         
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
-.navigation a {
-  padding: 8px 14px;
-  border: 2px solid #c787e1;
-  border-radius: 8px;
-  color: #0b0b0b;
-  text-decoration: none;
-  font-size: 1.25rem;
-}
-
-.navigation a:hover {
-  background: #f0f0ed;
-}
-
-.navigation a[aria-current="page"] {
-  background: #0b0b0b;
-  border-color: #0b0b0b;
-  color: #fff;
-}
-
-.page header {
-  border-bottom: 3px solid #c787e1;
-  background: #f1e7fb;         
-  padding: 12px 8px;    
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 24px;    
-  margin: -16px -16px 24px;    
-  position: sticky;
-  top: 0;
-  z-index: 30 
-}
-
-.home-materials a {
-  color: #7425bb;
-  font-weight: 600;
-}
-
-.home-materials a:hover {
-  text-decoration: none;
+.page-intro {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: #52514e;
 }
 
 .axis-controls {
@@ -961,7 +1294,8 @@ the country list. */
   min-width: 0;
 }
 
-select {
+/* Was a rule for every select; now only the statistics page's. */
+.axis-controls select {
   font-size: 0.75rem;
   min-height: 44px;
   border: 2px solid #c787e1;
@@ -982,13 +1316,6 @@ select {
   box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
 }
 
-.page-header {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
 .plot-container {
   aspect-ratio: 4/3;
   width: 100%;
@@ -999,7 +1326,7 @@ select {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  flex-wrap: wrap;   
+  flex-wrap: wrap;
 }
 
 .stats-box {
@@ -1022,14 +1349,14 @@ select {
   margin: 0 0 6px;
 }
 
-.stats-box legend { 
-  font-weight: 700; 
-  margin-bottom: 4px; 
+.stats-box legend {
+  font-weight: 700;
+  margin-bottom: 4px;
 }
 
-.stats-box label { 
-  display: block; 
-  cursor: pointer; 
+.stats-box label {
+  display: block;
+  cursor: pointer;
 }
 
 .stats-values {
@@ -1039,8 +1366,8 @@ select {
   margin: 0;
 }
 
-.stats-values dt { 
-  font-weight: 600; 
+.stats-values dt {
+  font-weight: 600;
 }
 
 .stats-values dd {
@@ -1048,77 +1375,210 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-.ai-sidebar .stats-layout,
-.ai-sidebar .stats-box {
-  box-sizing: border-box;
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #e1e0d9;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+/* ================================================================================================
+   NARROWER SCREENS
+   ================================================================================================ */
+
+/* Two columns: the country panel stays on the left; the charts follow the map, and the page
+scrolls again. */
+@media (max-width: 1399px) {
+  .map-page {
+    grid-template-columns: var(--left-w, 330px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "side settings"
+      "side map"
+      "side charts";
+    height: auto;
+  }
+
+  .map-page__map {
+    height: clamp(380px, calc(100dvh - var(--header-h) - 60px), 680px);
+  }
+
+  /* The panel sticks below the header while the charts scroll past. */
+  .side-card {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100dvh - var(--header-h));
+  }
+
+  .map-page__charts {
+    overflow: visible;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .col-resizer--right {
+    display: none;
+  }
 }
 
-.ai-sidebar .axis-controls {
-  gap: 8px;
+/* Phones and small tablets: the map takes the screen under the settings bar, and each sidebar
+slides in over it from its own side, opened by the buttons above the map. */
+@media (max-width: 999px) {
+  .map-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "settings"
+      "toggles"
+      "map";
+  }
+
+  .map-page__map {
+    height: calc(100dvh - var(--header-h) - 48px);
+    min-height: 360px;
+  }
+
+  .col-resizer {
+    display: none;
+  }
+
+  .drawer-toggles {
+    grid-area: toggles;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--card);
+  }
+
+  .drawer-toggles button,
+  .drawer-close {
+    height: 32px;
+    max-width: 60%;
+    padding: 0 12px;
+    border: 1px solid var(--field-border);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .map-page__side,
+  .map-page__charts {
+    position: fixed;
+    top: var(--header-h);
+    bottom: 0;
+    z-index: 46;
+    display: flex;
+    flex-direction: column;
+    width: min(400px, 90vw);
+    overflow-y: auto;
+    border: 0;
+    background: var(--card);
+    box-shadow: 0 0 24px rgb(0 0 0 / 18%);
+    visibility: hidden;
+    transition: transform 220ms ease;
+  }
+
+  .map-page__side {
+    left: 0;
+    transform: translateX(-102%);
+  }
+
+  .map-page__charts {
+    right: 0;
+    transform: translateX(102%);
+  }
+
+  .map-page__side.is-open,
+  .map-page__charts.is-open {
+    visibility: visible;
+    transform: none;
+  }
+
+  .drawer-close {
+    display: block;
+    flex: none;
+    align-self: flex-end;
+    margin: 8px 10px 0;
+  }
+
+  .map-page__side .drawer-close {
+    align-self: flex-start;
+  }
+
+  .side-card {
+    position: static;
+    flex: 1;
+    height: auto;
+  }
+
+  .aiUse-ranks {
+    min-height: 320px;
+  }
+
+  /* Tapping the dimmed map closes the open sidebar. */
+  .drawer-scrim {
+    display: block;
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    z-index: 45;
+    background: rgb(20 18 30 / 30%);
+  }
 }
 
-.ai-sidebar .axis-label,
-.outcomes-chart .axis-label {
-  align-items: stretch;
-  gap: 6px;
-  color: #52514e;
-  font-size: 0.8rem;
-  font-weight: 600;
+@media (max-width: 999px) and (prefers-reduced-motion: reduce) {
+  .map-page__side,
+  .map-page__charts {
+    transition: none;
+  }
 }
 
-.ai-sidebar .axis-label select,
-.outcomes-chart .axis-label select {
-  min-height: 44px;
-  padding: 10px;
-  border: 1px solid #d5d4ce;
-  border-radius: 8px;
-  background: #fcfcfb;
-  color: #0b0b0b;
-  font: inherit;
-  text-align: left;
-  text-align-last: left;
-}
+@media (max-width: 640px) {
+  :root {
+    --header-h: 88px; /* the header wraps to two lines */
+  }
 
-.ai-sidebar .axis-label select:focus-visible,
-.outcomes-chart .axis-label select:focus-visible,
-.ai-sidebar .stats-box input:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
+  .page header {
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
 
-.ai-sidebar .stats-box h3 {
-  margin: 0 0 6px;
-  color: #52514e;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
+  .page header h1 {
+    font-size: 1rem;
+  }
 
-.ai-sidebar .stats-box legend {
-  color: #52514e;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
+  .settings-bar > *,
+  .map-dropdown select,
+  .country-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
 
-.ai-sidebar .stats-box input[type="checkbox"] {
-  accent-color: #2563eb;
-}
+  .map-dropdown label {
+    width: 100%;
+  }
 
-/* Hidden but still takes up its space, so the layout doesn't jump. */
-.is-hidden {
-  visibility: hidden;
-}
+  .map-dropdown select {
+    flex: 1;
+    width: 100%;
+    min-width: 0; /* shrink below the longest option's width */
+  }
 
-/* Read by screen readers, not shown. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  .filter-pop {
+    margin-left: 0;
+  }
+
+  .filter-pop summary {
+    display: inline-flex;
+  }
+
+  .filter-pop__panel {
+    left: 0;
+    right: auto;
+    width: min(280px, calc(100vw - 48px));
+  }
+
+  .aiUse-ranks__row {
+    grid-template-columns: 32px minmax(0, 1fr) 40px 56px;
+  }
 }

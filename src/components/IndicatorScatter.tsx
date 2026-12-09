@@ -115,7 +115,9 @@ export default function IndicatorScatter() {
   const layout = useMemo(
     (): Partial<Layout> => ({
       autosize: true,
-      margin: { t: 20, r: 20, b: 55, l: 55 },
+      margin: { t: 6, r: 10, b: 40, l: 52 },
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
       xaxis: { title: { text: Indicators[xKey].label } },
       yaxis: { title: { text: Indicators[yKey].label } },
       font: { family: "system-ui, sans-serif", color: "#0b0b0b" },
@@ -124,53 +126,49 @@ export default function IndicatorScatter() {
   );
 
   return (
-    <section aria-label="OECD and country comparison">
-      <div className="stats-layout">
-        <h2>All countries</h2>
-        <div className="axis-controls">
-          <label className="axis-label">
-            X axis:
-            <select value={xKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) setXKey(e.target.value); }}>
-              {indicatorKeys.map((key) => (
-                <option key={key} value={key} disabled={key === yKey}>
-                  {Indicators[key].label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="axis-label">
-            Y axis:
-            <select value={yKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) setYKey(e.target.value); }}>
-              {indicatorKeys.map((key) => (
-                <option key={key} value={key} disabled={key === xKey}>
-                  {Indicators[key].label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="plot-row">
-          <div className="plot-container">
-            <Plot
-              config={config}
-              data={data}
-              useResizeHandler
-              style={{ width: "100%", height: "100%" }}
-              layout={layout}
-              onClick={(event: PlotMouseEvent) => {
-                if (!event?.points.length) return;
-                const point: (PlotDatum & { location?: string }) | undefined =
-                  event.points[0];
-
-                const iso3 = point?.customdata;
-                if (typeof iso3 !== "string" || !isIso3(iso3)) return;
-                selectCountry(iso3);
-              }}
-            />
-          </div>
-          <ScatterStats show={show} onToggle={toggle} fit={fit} stats={stats} />
-        </div>
+    <section className="scatter" aria-label="OECD and country comparison">
+      <h2 className="chart-title">All countries</h2>
+      <div className="scatter__axes">
+        <label>
+          X axis:
+          <select value={xKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) setXKey(e.target.value); }}>
+            {indicatorKeys.map((key) => (
+              <option key={key} value={key} disabled={key === yKey}>
+                {Indicators[key].label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Y axis:
+          <select value={yKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) setYKey(e.target.value); }}>
+            {indicatorKeys.map((key) => (
+              <option key={key} value={key} disabled={key === xKey}>
+                {Indicators[key].label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      <div className="scatter__plot">
+        <Plot
+          config={config}
+          data={data}
+          useResizeHandler
+          style={{ width: "100%", height: "100%" }}
+          layout={layout}
+          onClick={(event: PlotMouseEvent) => {
+            if (!event?.points.length) return;
+            const point: (PlotDatum & { location?: string }) | undefined =
+              event.points[0];
+
+            const iso3 = point?.customdata;
+            if (typeof iso3 !== "string" || !isIso3(iso3)) return;
+            selectCountry(iso3);
+          }}
+        />
+      </div>
+      <ScatterStats show={show} onToggle={toggle} fit={fit} stats={stats} />
     </section>
   );
 }

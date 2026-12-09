@@ -19,109 +19,132 @@ const RANK_TEXT: Record<IndicatorKey, string> = {
   COMPUTATIONAL_PROBLEM_SOLVING_SCORES: "computational problem-solving scores",
 };
 
-// The indicators shown as boxes in the panel, a chosen few rather than all of them.
-const PANEL_INDICATORS: {
+type PanelIndicator = {
   key: IndicatorKey;
   label: string;
   digits: number;
   unit?: string;
   vsOecd: boolean;
-}[] = [
-    { key: "AIUSESCH", label: "AI use index", digits: 2, vsOecd: false },
-    { key: "USE_AI", label: "Use AI", digits: 1, unit: "%", vsOecd: true },
-    { key: "ASSESS_AI_OUTPUT", label: "Asked to assess AI output", digits: 1, unit: "%", vsOecd: true },
-    { key: "SCIENCE_SCORES", label: "Science", digits: 0, vsOecd: true },
-    { key: "READING_SCORES", label: "Reading", digits: 0, vsOecd: true },
-    { key: "MATHEMATICS_SCORES", label: "Mathematics", digits: 0, vsOecd: true },
-    { key: "COMPUTATIONAL_PROBLEM_SOLVING_SCORES", label: "Computational problem-solving", digits: 0, vsOecd: true },
-  ];
+};
+
+// The indicators shown as boxes in the panel, a chosen few in themed rows.
+const PANEL_ROWS: { title: string; indicators: PanelIndicator[] }[] = [
+  {
+    title: "AI use for schoolwork",
+    indicators: [
+      { key: "AIUSESCH", label: "AI use index", digits: 2, vsOecd: false },
+      { key: "USE_AI", label: "Use AI", digits: 1, unit: "%", vsOecd: true },
+    ],
+  },
+  {
+    title: "Taught to check AI output",
+    indicators: [
+      { key: "ASSESS_AI_OUTPUT", label: "Asked to assess AI output", digits: 1, unit: "%", vsOecd: true },
+    ],
+  },
+  {
+    title: "Mean scores",
+    indicators: [
+      { key: "SCIENCE_SCORES", label: "Science", digits: 0, vsOecd: true },
+      { key: "READING_SCORES", label: "Reading", digits: 0, vsOecd: true },
+      { key: "MATHEMATICS_SCORES", label: "Mathematics", digits: 0, vsOecd: true },
+      { key: "COMPUTATIONAL_PROBLEM_SOLVING_SCORES", label: "Computational problem-solving", digits: 0, vsOecd: true },
+    ],
+  },
+];
 
 const COVERAGE_NOTES: Record<CoverageMark, string> = {
   "†": "Estimate covers 50–75% of the population.",
   "‡": "Estimate covers less than 50% of the population.",
 };
 
-//info panel for the selected country, shown below the map. It follows the map's measure and group.
+// Info panel for the selected country, or the OECD average when no country is selected. It follows
+// the map's measure and group.
 export default function CountryPanel() {
   const { selectedCountry: iso3, clearCountry } = useSelectedCountry();
   const { activeIndicator, activeBreakdown, activeGroup, activeEstimates } = useMapSettings();
 
-  if (!iso3) {
+  const participant = iso3 ? Participants[iso3] : null;
+  const rankedCountries = rankByIndicator(activeEstimates.countries);
+  const rankIndex = iso3 ? rankedCountries.findIndex((row) => row.iso3 === iso3) : -1;
+
+  const coverageMarks = iso3
+    ? [
+      ...new Set(
+        PANEL_ROWS.flatMap((row) => row.indicators).flatMap(({ key }) => {
+          const mark = getEstimates(key, activeBreakdown, activeGroup).countries[iso3]?.coverage;
+          return mark && isCoverageMark(mark) ? [mark] : [];
+        }),
+      ),
+    ]
+    : [];
+
+  function renderBox({ key, label, digits, unit = "", vsOecd }: PanelIndicator) {
+    const estimates = getEstimates(key, activeBreakdown, activeGroup);
+    const estimate = iso3 ? estimates.countries[iso3] : estimates.oecd_average;
+    const oecd = Indicators[key].oecd_average.value;
+    const value = estimate?.value ?? null;
+    const se = estimate?.se ?? null;
+    const coverage = iso3 ? estimates.countries[iso3]?.coverage : undefined;
+
     return (
-      <p className="country-panel country-panel--empty">
-        Select a country on the map, in the search, or in the ranking to see its details.
-      </p>
+      <div key={key} className="panel-box">
+        <dt>{label}</dt>
+        {value === null ? (
+          <dd className="panel-box__value is-missing">No data</dd>
+        ) : (
+          <>
+            <dd className="panel-box__value">
+              {key === "AIUSESCH" ? signed(value, digits) : value.toFixed(digits)}
+              {unit}
+              {coverage && <sup>{coverage}</sup>}
+              {se !== null && (
+                <span className="panel-box__ci"> ± {(1.96 * se).toFixed(digits)}</span>
+              )}
+            </dd>
+            {iso3 && vsOecd && (
+              <dd className="panel-box__diff">
+                {signed(value - oecd, digits)} vs OECD avg
+              </dd>
+            )}
+          </>
+        )}
+      </div>
     );
   }
 
-  const participant = Participants[iso3];
-  const rankedCountries = rankByIndicator(activeEstimates.countries);
-  const rankIndex = rankedCountries.findIndex((row) => row.iso3 === iso3);
-
-  const coverageMarks = [
-    ...new Set(
-      PANEL_INDICATORS.flatMap(({ key }) => {
-        const mark = getEstimates(key, activeBreakdown, activeGroup).countries[iso3]?.coverage;
-        return mark && isCoverageMark(mark) ? [mark] : [];
-      }),
-    ),
-  ];
-
   return (
     <section className="country-panel" aria-label="Selected country details">
-      <button type="button" aria-label="Clear selected country" onClick={clearCountry}>
-        ✕
-      </button>
-      <h2>{participant.name}</h2>
+      <div className="country-panel__head">
+        <h2>{participant ? participant.name : "OECD average"}</h2>
+        {iso3 && (
+          <button type="button" className="country-panel__clear" aria-label="Clear selected country" onClick={clearCountry}>
+            Clear country
+          </button>
+        )}
+      </div>
       <p className="country-panel__meta">
-        {rankIndex === -1
-          ? "Not ranked (no data)"
-          : `#${rankIndex + 1} of ${rankedCountries.length} for ${RANK_TEXT[activeIndicator]}`}
+        {!iso3
+          ? "Select a country on the map, in the search, or in the ranking to see its details."
+          : rankIndex === -1
+            ? "Not ranked (no data)"
+            : `#${rankIndex + 1} of ${rankedCountries.length} for ${RANK_TEXT[activeIndicator]}`}
       </p>
 
-      <dl className="country-panel__values">
-        {PANEL_INDICATORS.map(({ key, label, digits, unit = "", vsOecd }) => {
-          const estimate = getEstimates(key, activeBreakdown, activeGroup).countries[iso3];
-          const oecd = Indicators[key].oecd_average.value;
-          const value = estimate?.value ?? null;
-          const se = estimate?.se ?? null;
+      {PANEL_ROWS.map((row) => (
+        <div key={row.title} className="panel-row">
+          <h3 className="panel-row__title">{row.title}</h3>
+          <dl className="panel-row__boxes">{row.indicators.map(renderBox)}</dl>
+        </div>
+      ))}
 
-          return (
-            <div key={key} className="country-panel__item">
-              <dt>{label}</dt>
-              {value === null ? (
-                <dd className="country-panel__value country-panel__value--missing">No data</dd>
-              ) : (
-                <>
-                  <dd className="country-panel__value">
-                    {key === "AIUSESCH" ? signed(value, digits) : value.toFixed(digits)}
-                    {unit}
-                    {estimate?.coverage && <sup>{estimate.coverage}</sup>}
-                    {se !== null && (
-                      <span className="country-panel__ci"> ± {(1.96 * se).toFixed(digits)}</span>
-                    )}
-                  </dd>
-                  {vsOecd && (
-                    <dd className="country-panel__diff">
-                      {signed(value - oecd, digits)} vs OECD avg
-                    </dd>
-                  )}
-                </>
-              )}
-            </div>
-          );
-        })}
-      </dl>
-
-      {(coverageMarks.length > 0 || participant.caution) && (
-        <ul className="country-panel__notes">
-          {coverageMarks.map((mark) => (
-            <li key={mark}>{mark} {COVERAGE_NOTES[mark]}</li>
-          ))}
-          {participant.caution && <li>Caution: PISA sampling standards not met.</li>}
-        </ul>
-      )}
-      <p className="country-panel__notes">± is the 95% margin of error.</p>
+      <ul className="country-panel__notes">
+        {coverageMarks.map((mark) => (
+          <li key={mark}>{mark} {COVERAGE_NOTES[mark]}</li>
+        ))}
+        {participant?.caution && <li>Caution: PISA sampling standards not met.</li>}
+        <li>± is the 95% margin of error.</li>
+      </ul>
     </section>
   );
 }

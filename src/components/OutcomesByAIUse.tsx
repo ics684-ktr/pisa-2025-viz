@@ -168,7 +168,8 @@ export default function OutcomesByAIUse() {
 
   return (
     <section className="outcomes-chart" aria-label="Student outcomes by how often students use AI">
-      <h2>{OUTCOMES[settings.outcome].title} by how often students use AI ({placeName(selectedCountry)})</h2>
+      <h2 className="chart-title">{OUTCOMES[settings.outcome].title} by how often students use AI</h2>
+      <p className="chart-place">{placeName(selectedCountry)}</p>
       <div className="outcomes-chart__controls">
         <label className="axis-label">
           Outcome:

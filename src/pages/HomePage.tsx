@@ -30,8 +30,11 @@ const MATERIALS = [
 
 export default function HomePage() {
     return (
-        <div>
-            <h1 style={{ textAlign: "center" }}>What is the relationship between AI usage and student outcomes?</h1>
+        <div className="home">
+            <section className="home-hero">
+                <h1>What is the relationship between AI usage and student outcomes?</h1>
+            </section>
+            <div className="home-text">
             <h2>Understanding the Data</h2>
             <p>
                 This website pulls data from the OECD's 2025 PISA study.
@@ -69,6 +72,7 @@ export default function HomePage() {
                 world map of AI usage in schools around the world and allows you to explore the data and discover
                 trends in student performance. Click on a country in either view to see more details about that country.
             </p>
+            </div>
         </div>
     );
 }
