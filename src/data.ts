@@ -32,8 +32,11 @@ export type Indicator = {
 export type IndicatorKey = keyof typeof PisaData.INDICATORS;
 
 export function isIndicatorKey(key: string): key is IndicatorKey {
-  return Object.hasOwn(Indicators, key);
+  return Object.hasOwn(PisaData.INDICATORS, key);
 }
+
+// This one unfortunately needs to be calculated at runtime since indicators are updated frequently.
+export const INDICATOR_KEYS = Object.keys(PisaData.INDICATORS).filter(isIndicatorKey);
 
 export const BREAKDOWN_KEYS = [
   "gender",
@@ -53,6 +56,12 @@ export type Breakdown = {
 
 // A student outcome (e.g. science) by how often students use AI for each purpose.
 export type OutcomeKey = keyof typeof PisaData.BY_AI_USE_FREQUENCY;
+
+export function isOutcomeKey(key: string): key is OutcomeKey {
+  return Object.hasOwn(PisaData.BY_AI_USE_FREQUENCY, key);
+}
+
+export const OUTCOME_KEYS = Object.keys(PisaData.BY_AI_USE_FREQUENCY).filter(isOutcomeKey);
 
 export const PERCENT_INDICATORS = [
   "USE_AI", "USE_AI_SUMMARISE", "USE_AI_RESEARCH", "USE_AI_DRAFT", "USE_AI_LEARN", "ASSESS_AI_OUTPUT",

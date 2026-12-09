@@ -2,10 +2,11 @@ import { useMemo, useState } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout } from "plotly.js";
 import { COLORS } from "@/lib/colors";
-import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type OutcomeKey, type AIPurpose, type Iso3, type IndicatorKey } from "@/data";
+import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type OutcomeKey, isOutcomeKey, type AIPurpose, type Iso3, type IndicatorKey } from "@/data";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import ButtonGroup from "@/components/ButtonGroup";
+import { useChartSettings } from "@/hooks/useChartSettings";
 
 // Each outcome's chart title, and how its values are written in the hover: decimal places and a unit.
 const OUTCOMES: Record<OutcomeKey, { title: string; digits: number; unit: string }> = {
@@ -14,10 +15,6 @@ const OUTCOMES: Record<OutcomeKey, { title: string; digits: number; unit: string
   curiosity: { title: "Curiosity index", digits: 2, unit: "" },
   likes_learning: { title: "% who like learning new things", digits: 1, unit: "%" },
 };
-
-function isOutcomeKey(value: string): value is OutcomeKey {
-  return value in OUTCOMES;
-}
 
 // Only science has values adjusted for socio-economic status.
 function hasAdjusted(outcome: OutcomeKey): boolean {
@@ -51,12 +48,11 @@ const EMPHASIS_STYLES: Record<Emphasis, {
 };
 
 type ChartSettings = {
-  outcome: OutcomeKey;
   errorBars: boolean;
   adjusted: boolean; // science only: after accounting for socio-economic status
 };
 
-const DEFAULT_SETTINGS: ChartSettings = { outcome: "science", errorBars: true, adjusted: false };
+const DEFAULT_SETTINGS: ChartSettings = { errorBars: true, adjusted: false };
 
 function placeName(country: Iso3 | null): string {
   return country ? Participants[country].name : "OECD average";
@@ -69,8 +65,7 @@ function formatValue(outcome: OutcomeKey, value: number | null): string {
 }
 
 // One purpose's line: its value at each frequency for the country (or the OECD average), with error bars and hover.
-function getOutcomeTrace(purpose: AIPurpose, emphasis: Emphasis, settings: ChartSettings, country: Iso3 | null): Data {
-  const { outcome } = settings;
+function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emphasis, settings: ChartSettings, country: Iso3 | null): Data {
   const purposeData = ByAIUseFrequency[outcome].purposes[purpose];
   const byFrequency = (settings.adjusted && purposeData.adjusted) || purposeData.raw;
   const style = EMPHASIS_STYLES[emphasis];
@@ -145,6 +140,7 @@ const layout: Partial<Layout> = {
 // Student outcomes (science, attitudes) by how often students use AI for each purpose.
 export default function OutcomesByAIUse() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const { activeOutcome: outcome, selectOutcome } = useChartSettings();
   const { selectedCountry } = useSelectedCountry();
   const { activeIndicator } = useMapSettings();
 
@@ -153,7 +149,10 @@ export default function OutcomesByAIUse() {
   }
 
   function changeOutcome(value: string) {
-    if (isOutcomeKey(value)) updateSettings({ outcome: value, adjusted: false });
+    if (isOutcomeKey(value)) {
+      selectOutcome(value);
+      updateSettings({ adjusted: false });
+    }
   }
 
   const data: Data[] = useMemo(() => {
@@ -163,17 +162,17 @@ export default function OutcomesByAIUse() {
 
     // Plotly draws traces in order, so the highlighted one goes last to sit on top of the others.
     const drawOrder = [...AI_PURPOSES.filter(purpose => purpose !== highlighted), ...(highlighted ? [highlighted] : [])];
-    return drawOrder.map(purpose => getOutcomeTrace(purpose, emphasis(purpose), settings, selectedCountry));
-  }, [selectedCountry, activeIndicator, settings]);
+    return drawOrder.map(purpose => getOutcomeTrace(outcome, purpose, emphasis(purpose), settings, selectedCountry));
+  }, [activeIndicator, outcome, settings, selectedCountry]);
 
   return (
     <section className="outcomes-chart" aria-label="Student outcomes by how often students use AI">
-      <h2 className="chart-title">{OUTCOMES[settings.outcome].title} by how often students use AI</h2>
+      <h2 className="chart-title">{OUTCOMES[outcome].title} by how often students use AI</h2>
       <p className="chart-place">{placeName(selectedCountry)}</p>
       <div className="outcomes-chart__controls">
         <label className="axis-label">
           Outcome:
-          <select value={settings.outcome} onChange={e => changeOutcome(e.target.value)}>
+          <select value={outcome} onChange={e => changeOutcome(e.target.value)}>
             <optgroup label="Scores">
               <option value="science">Science</option>
               <option disabled>Mathematics</option>
@@ -199,7 +198,7 @@ export default function OutcomesByAIUse() {
             ]}
             value={settings.adjusted ? "adjusted" : "raw"}
             onChange={v => updateSettings({ adjusted: v === "adjusted" })}
-            disabled={!hasAdjusted(settings.outcome)}
+            disabled={!hasAdjusted(outcome)}
           />
         </div>
         <label className="outcomes-chart__toggle">

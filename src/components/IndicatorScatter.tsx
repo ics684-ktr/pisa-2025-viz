@@ -3,10 +3,11 @@ import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
 import { linearRegression, linearRegressionLine } from "simple-statistics";
 import pcorrtest from "@stdlib/stats-pcorrtest";
-import { Indicators, ISO3_CODES, Participants, isIso3, type IndicatorKey } from "@/data";
+import { Indicators, INDICATOR_KEYS, isIndicatorKey, ISO3_CODES, Participants, isIso3, type IndicatorKey } from "@/data";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { COLORS } from "@/lib/colors";
-import ScatterStats, { type Shown } from "./ScatterStats";
+import ScatterStats, { type Shown } from "@/components/ScatterStats";
+import { useChartSettings } from "@/hooks/useChartSettings";
 
 /* Outside the component, so react-plotly sees the same object every render and only redraws
 when the data or layout changes. */
@@ -15,12 +16,6 @@ const config: Partial<Config> = { displayModeBar: false };
 const DEFAULT_SHOWN: Shown = {
   line: true, equation: true, r: false, r2: true, p: true, n: false,
 };
-
-function isIndicatorKey(key: string): key is IndicatorKey {
-  return Object.hasOwn(Indicators, key);
-}
-
-const indicatorKeys = Object.keys(Indicators).filter(isIndicatorKey);
 
 function joinIndicators(xKey: IndicatorKey, yKey: IndicatorKey) {
   const xCountries = Indicators[xKey].countries;
@@ -36,8 +31,12 @@ function joinIndicators(xKey: IndicatorKey, yKey: IndicatorKey) {
 
 export default function IndicatorScatter() {
   const { selectedCountry, selectCountry } = useSelectedCountry();
-  const [xKey, setXKey] = useState<IndicatorKey>("AIUSESCH");
-  const [yKey, setYKey] = useState<IndicatorKey>("SCIENCE_SCORES");
+  const {
+    scatterX: xKey,
+    scatterY: yKey,
+    selectX,
+    selectY
+  } = useChartSettings();
   const [show, setShow] = useState(DEFAULT_SHOWN);
   const toggle = (key: keyof Shown) => setShow((s) => ({ ...s, [key]: !s[key] }));
 
@@ -131,8 +130,8 @@ export default function IndicatorScatter() {
       <div className="scatter__axes">
         <label>
           X axis:
-          <select value={xKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) setXKey(e.target.value); }}>
-            {indicatorKeys.map((key) => (
+          <select value={xKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) selectX(e.target.value); }}>
+            {INDICATOR_KEYS.map((key) => (
               <option key={key} value={key} disabled={key === yKey}>
                 {Indicators[key].label}
               </option>
@@ -141,8 +140,8 @@ export default function IndicatorScatter() {
         </label>
         <label>
           Y axis:
-          <select value={yKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) setYKey(e.target.value); }}>
-            {indicatorKeys.map((key) => (
+          <select value={yKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) selectY(e.target.value); }}>
+            {INDICATOR_KEYS.map((key) => (
               <option key={key} value={key} disabled={key === xKey}>
                 {Indicators[key].label}
               </option>

@@ -13,6 +13,7 @@ import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import MapDropdown from "@/components/MapDropdown";
 import ButtonGroup from "@/components/ButtonGroup";
 import { groupShortLabel } from "@/lib/mapTraces";
+import AIUseByBreakdown from "@/components/AIUseByBreakdown";
 
 /* The sidebars' widths on wide screens: defaults and drag limits, in px. */
 const DEFAULT_LEFT = 330;
@@ -213,6 +214,9 @@ export default function MapPage() {
         </div>
         <div className="chart-section">
           <OutcomesByAIUse />
+        </div>
+        <div className="chart-section">
+          <AIUseByBreakdown />
         </div>
       </div>
     </div>
