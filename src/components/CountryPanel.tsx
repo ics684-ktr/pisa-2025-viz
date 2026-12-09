@@ -88,7 +88,7 @@ export default function CountryPanel() {
     const coverage = iso3 ? estimates.countries[iso3]?.coverage : undefined;
 
     return (
-      <div key={key} className="panel-box">
+      <div key={key} className={`panel-box ${key === activeIndicator ? "is-active" : ""}`}>
         <dt>{label}</dt>
         {value === null ? (
           <dd className="panel-box__value is-missing">No data</dd>

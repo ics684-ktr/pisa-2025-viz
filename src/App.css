@@ -885,6 +885,15 @@ body.is-resizing .js-plotly-plot {
   border-left: 2px solid #ecebe5;
 }
 
+/* The box for the measure the map is showing. */
+.panel-box.is-active {
+  border-left-color: var(--accent);
+}
+
+.panel-box.is-active dt {
+  color: var(--accent);
+}
+
 .panel-box dt {
   color: var(--muted);
   font-size: 0.7rem;
