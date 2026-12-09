@@ -1,48 +1,84 @@
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout } from "plotly.js";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
-import { Participants, Breakdowns, type Iso3, type BreakdownKey, type IndicatorKey } from "@/data";
+import { Participants, Breakdowns, getGroups, type Breakdown, type Iso3, type BreakdownKey, type IndicatorKey } from "@/data";
 import { groupShortLabel } from "@/lib/mapTraces";
 import { useMemo } from "react";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { COLORS } from "@/lib/colors"
+
+function placeName(place: Iso3 | null): string {
+  return place ? Participants[place].name : "OECD average";
+}
+
+// One group's row: its label, and the place's value with its 95% margin of error (null when missing).
+type Point = { label: string; value: number | null; margin: number | null };
+
+/* Every group of the breakdown for one place (a country, or the OECD average when null), in the JSON's order.
+Missing values stay null rather than being filtered out, so each value stays on its own group's row. */
+function getPoints(groups: Breakdown["groups"], place: Iso3 | null, selectedGroup: string | null): Point[] {
+  return Object.entries(groups).map(([groupKey, group]) => {
+    const estimate = place ? group.countries[place] : group.oecd_average;
+    const label = groupShortLabel(groupKey, group);
+    return {
+      label: groupKey === selectedGroup ? `<b>${label}</b>` : label, // Plotly renders <b> in tick labels
+      value: estimate?.value ?? null,
+      margin: estimate?.se == null ? null : 1.96 * estimate.se,
+    };
+  });
+}
+
+/* One place's dots in one panel. "main" is the place the chart is about: filled, labelled with its values.
+"reference" is the OECD average drawn behind a selected country: hollow rings, no labels. */
+function dotTrace(points: Point[], place: Iso3 | null, role: "main" | "reference", pos: "top" | "bottom", showlegend: boolean): Data {
+  const color = role === "reference" || !place ? COLORS.textSecondary : COLORS.selection;
+  return {
+    type: "scatter",
+    name: placeName(place),
+    showlegend,
+    xaxis: pos === "bottom" ? "x2" : "x",
+    yaxis: pos === "bottom" ? "y2" : "y",
+    x: points.map(p => p.value),
+    y: points.map(p => p.label),
+    mode: role === "main" ? "markers+text" : "markers",
+    text: role === "main" ? points.map(p => (p.value == null ? "" : `${p.value.toFixed(1)}%`)) : undefined,
+    textposition: "top center",
+    textfont: { size: 11, color: COLORS.textSecondary },
+    cliponaxis: false, // a label near 100% may overhang the plot area
+    hovertext: points.map(p =>
+      `${p.label}<br>${placeName(place)}: ${p.value == null ? "no data" : `${p.value.toFixed(1)}%`}${p.margin == null ? "" : ` ± ${p.margin.toFixed(1)}`}`),
+    hovertemplate: "%{hovertext}<extra></extra>",
+    error_x: {
+      type: "data",
+      array: points.map(p => p.margin),
+      visible: true,
+      color,
+      thickness: role === "main" ? 1.5 : 1,
+      width: 4,
+    },
+    marker: role === "main"
+      ? { size: 9, color }
+      : { size: 11, color: "rgba(0,0,0,0)", line: { color, width: 1.5 } },
+  };
+}
 
 function getTraces(
   indicator: IndicatorKey,
   country: Iso3 | null,
   breakdown: BreakdownKey,
   pos: "top" | "bottom",
+  selectedGroup: string | null, // the group shown on the map, bolded here; null when the map has no breakdown
 ): Data[] {
   const groups = Breakdowns[indicator]?.[breakdown].groups ?? null;
   if (!groups) return [];
-  const x = Object.values(groups).map(indicator => {
-    const estimate = country ? indicator.countries[country] : indicator.oecd_average;
-    return estimate?.value ?? null;
-  }).filter(x => x !== null);
-  const error_x = Object.values(groups).map(indicator => {
-    const estimate = country ? indicator.countries[country] : indicator.oecd_average;
-    return estimate?.se ?? null;
-  }).filter(x => x !== null);
-  const y = Object.entries(groups).map(([groupKey, group]) => groupShortLabel(groupKey, group));
 
+  // The legend is only needed when there are two things to tell apart (a country and the OECD average),
+  // and only once for both panels.
+  const showlegend = pos === "top" && country !== null;
   return [
-    {
-      name: "asd",
-      type: "scatter",
-      x,
-      y,
-      error_x: {
-        type: "data",
-        array: error_x.map(e => e * 1.96),
-        visible: true,
-      },
-      ...(pos === "bottom" && { xaxis: "x2" }),
-      ...(pos === "bottom" && { yaxis: "y2" }),
-      mode: "markers",
-      marker: {
-        size: 8,
-      },
-    }
+    // OECD rings first, so the country's dots draw on top of them.
+    ...(country ? [dotTrace(getPoints(groups, null, selectedGroup), null, "reference", pos, showlegend)] : []),
+    dotTrace(getPoints(groups, country, selectedGroup), country, "main", pos, showlegend),
   ];
 }
 
@@ -50,31 +86,42 @@ const initialLayout: Layout = {
   autosize: true,
   barmode: "group",
   // Same frame as the outcomes chart; t leaves room for the top panel's title.
-  margin: { t: 24, r: 16, b: 40, l: 56 },
+  margin: { t: 24, r: 24, b: 40, l: 56 }, // r: room for the "100%" tick label
   paper_bgcolor: "#fff",
   plot_bgcolor: "#fff",
   font: { family: "system-ui, sans-serif", color: COLORS.text },
+  // Both panels share the same 0-100% scale, so only the bottom one shows the numbers.
   xaxis: {
     range: [0, 100],
+    dtick: 25,
+    showticklabels: false,
     fixedrange: true,
     gridcolor: COLORS.border,
     zerolinecolor: COLORS.border, // 0% is just the axis's start, not a reference line
   },
   xaxis2: {
     range: [0, 100],
+    dtick: 25,
+    ticksuffix: "%",
     fixedrange: true,
     gridcolor: COLORS.border,
     zerolinecolor: COLORS.border,
   },
-  // Group names are on the y axes: no grid lines, and automargin so long names aren't cut off.
-  yaxis: { fixedrange: true, showgrid: false, automargin: true },
-  yaxis2: { fixedrange: true, showgrid: false, automargin: true },
+  /* Group names are on the y axes: a faint dotted guide along each row leads the eye from the name to its dots;
+  automargin so long names aren't cut off; reversed so the first group (e.g. disadvantaged, rural) is on top. */
+  // (Their range, reversed, is set in the component: it depends on the number of groups.)
+  yaxis: { fixedrange: true, gridcolor: COLORS.border, griddash: "dot", automargin: true },
+  yaxis2: { fixedrange: true, gridcolor: COLORS.border, griddash: "dot", automargin: true },
   hovermode: "closest",
   dragmode: false,
+  // On the same line as the top panel's title, at the right.
   legend: {
     orientation: "h",
+    x: 1,
+    xanchor: "right",
+    y: 1,
     yanchor: "bottom",
-    y: 1.1,
+    font: { size: 12, color: COLORS.textSecondary },
     itemclick: false,
     itemdoubleclick: false
   },
@@ -82,7 +129,7 @@ const initialLayout: Layout = {
     rows: 2,
     columns: 1,
     pattern: "independent",
-    ygap: 0.3, // room for the bottom panel's title under the top panel's axis
+    ygap: 0.22, // room for the bottom panel's title
   },
   // Each title sits just above its own subplot's top-left corner ("x domain"/"y domain" = that subplot's box).
   annotations: [
@@ -115,20 +162,31 @@ const config: Config = { displayModeBar: false };
 
 export default function AIUseByBreakdown() {
   const { selectedCountry } = useSelectedCountry();
-  const { activeBreakdown } = useMapSettings();
+  const { activeBreakdown, activeGroup } = useMapSettings();
 
   const data: Data[] = useMemo(() => {
-    const useAIData = getTraces("USE_AI", selectedCountry, activeBreakdown ?? "ses", "top");
-    const assessAIData = getTraces("ASSESS_AI_OUTPUT", selectedCountry, activeBreakdown ?? "ses", "bottom");
+    const useAIData = getTraces("USE_AI", selectedCountry, activeBreakdown ?? "ses", "top", activeGroup);
+    const assessAIData = getTraces("ASSESS_AI_OUTPUT", selectedCountry, activeBreakdown ?? "ses", "bottom", activeGroup);
     return [
       ...useAIData,
       ...assessAIData,
     ]
-  }, [selectedCountry, activeBreakdown]);
+  }, [selectedCountry, activeBreakdown, activeGroup]);
 
+  // Each row gets the same room whether a breakdown has two groups or three, so the chart grows with it.
+  const groupCount = Object.keys(getGroups("USE_AI", activeBreakdown ?? "ses") ?? {}).length;
+  const plotHeight = 90 + 2 * (36 + groupCount * 44);
+
+  /* The rows' range, reversed so the first group is on top: rows sit at 0, 1, 2, … and the extra room above the
+  first row (−0.8) keeps its value labels clear of the panel title; the room below the last keeps it off the axis. */
   const layout: Layout = useMemo(() => {
-    return initialLayout;
-  }, [])
+    const range: [number, number] = [groupCount - 0.4, -0.8];
+    return {
+      ...initialLayout,
+      yaxis: { ...initialLayout.yaxis, range },
+      yaxis2: { ...initialLayout.yaxis2, range },
+    };
+  }, [groupCount]);
 
   // The breakdown shown, for the title (the map's, or socio-economic status when the map has none).
   const breakdownLabel = Breakdowns.USE_AI?.[activeBreakdown ?? "ses"].label ?? "";
@@ -137,7 +195,7 @@ export default function AIUseByBreakdown() {
     <section className="breakdown-chart" aria-label="AI use and assessing AI by student group">
       <h2 className="chart-title">AI use and assessing AI by {breakdownLabel.toLowerCase()}</h2>
       <p className="chart-place">{(selectedCountry && Participants[selectedCountry].name) || "OECD average"}</p>
-      <div className="breakdown-chart__plot">
+      <div className="breakdown-chart__plot" style={{ height: plotHeight }}>
         <Plot
           data={data}
           layout={layout}
