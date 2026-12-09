@@ -124,6 +124,11 @@ export default function IndicatorScatter() {
     [xKey, yKey],
   );
 
+  function flipAxes() {
+    selectX(yKey);
+    selectY(xKey);
+  }
+
   return (
     <section className="scatter" aria-label="OECD and country comparison">
       <h2 className="chart-title">All countries</h2>
@@ -138,6 +143,15 @@ export default function IndicatorScatter() {
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          className="scatter__flip"
+          aria-label="Flip axes"
+          title="Flip axes"
+          onClick={flipAxes}
+        >
+          ⇄
+        </button>
         <label>
           Y axis:
           <select value={yKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) selectY(e.target.value); }}>

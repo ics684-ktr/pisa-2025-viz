@@ -119,15 +119,16 @@
    SHARED CONTROLS
    ================================================================================================ */
 
-/* A dropdown with its label beside it. */
+/* A dropdown with its label above it. */
 .map-dropdown {
   min-width: 0;
 }
 
 .map-dropdown label {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -610,21 +611,11 @@ columns and clipped cards can't cut it off. */
   grid-area: settings;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end; /* labels sit above the controls, so line the controls up along the bottom */
   gap: 6px 12px;
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: var(--card);
-}
-
-/* The country field labels itself with its placeholder, so its "Country" label is for screen
-readers only. */
-.settings-bar .search-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 /* The value filter, at the far right. */
@@ -1081,7 +1072,7 @@ body.is-resizing .js-plotly-plot {
 .scatter__axes {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end; /* labels sit above the selects, so the flip button lines up with the selects */
   gap: 6px 12px;
   margin-bottom: 6px;
 }
@@ -1089,8 +1080,8 @@ body.is-resizing .js-plotly-plot {
 .scatter__axes label {
   display: flex;
   flex: 1 1 180px;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
   color: var(--muted);
   font-size: 0.75rem;
@@ -1099,8 +1090,34 @@ body.is-resizing .js-plotly-plot {
 }
 
 .scatter__axes select {
-  flex: 1;
   width: 100%;
+}
+
+/* Swaps the X and Y measures. Square, the same height as the selects beside it. */
+.scatter__flip {
+  flex: none;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.scatter__flip:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+
+.scatter__flip:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
 }
 
 .scatter__plot {
@@ -1138,11 +1155,11 @@ body.is-resizing .js-plotly-plot {
 
 /* ---------- outcomes by AI use ---------- */
 
-/* The outcome dropdown, raw/adjusted switch and error bars checkbox, each with its label beside it. */
+/* The outcome dropdown (its label above it), raw/adjusted switch and error bars checkbox. */
 .outcomes-chart__controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end; /* the outcome's label sits above its select, so the other controls line up with the select */
   gap: 6px 14px;
   margin-bottom: 6px;
 }
@@ -1151,14 +1168,14 @@ body.is-resizing .js-plotly-plot {
   max-width: 180px;
 }
 
-/* .axis-label is also the statistics page's stacked label; here it sits in a row. */
+/* .axis-label is also the statistics page's label; here it's smaller, above its select. */
 .outcomes-chart .axis-label {
   display: flex;
   flex: none;
-  flex-direction: row;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   max-width: none;
-  gap: 6px;
+  gap: 4px;
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1557,7 +1574,6 @@ slides in over it from its own side, opened by the buttons above the map. */
   }
 
   .settings-bar > *,
-  .map-dropdown select,
   .country-search {
     flex: 1 1 100%;
     max-width: none;
@@ -1568,8 +1584,8 @@ slides in over it from its own side, opened by the buttons above the map. */
   }
 
   .map-dropdown select {
-    flex: 1;
     width: 100%;
+    max-width: none;
     min-width: 0; /* shrink below the longest option's width */
   }
 

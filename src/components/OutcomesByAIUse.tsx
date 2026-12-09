@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import Plot from "react-plotly.js";
 import type { Config, Data, Layout } from "plotly.js";
 import { COLORS } from "@/lib/colors";
-import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type OutcomeKey, isOutcomeKey, type AIPurpose, type Iso3, type IndicatorKey } from "@/data";
+import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type OutcomeKey, type AIPurpose, type Iso3, type IndicatorKey } from "@/data";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import ButtonGroup from "@/components/ButtonGroup";
@@ -91,6 +91,7 @@ function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emph
   return {
     type: "scatter",
     name: purpose,
+    uid: purpose,
     legendrank: AI_PURPOSES.indexOf(purpose), // the legend keeps AI_PURPOSES' order, whatever order traces are drawn in
     x: [...FREQUENCIES], // a mutable copy: Plotly's types don't take readonly arrays
     y: points.map(p => p.value),
@@ -135,6 +136,12 @@ const layout: Partial<Layout> = {
     fixedrange: true,
     gridcolor: COLORS.border,
   },
+  legend: {
+    orientation: "h",
+    yanchor: "bottom",
+    y: 1,
+  },
+  uirevision: "outcomes",
 };
 
 // Student outcomes (science, attitudes) by how often students use AI for each purpose.
@@ -146,13 +153,6 @@ export default function OutcomesByAIUse() {
 
   function updateSettings(changes: Partial<ChartSettings>) {
     setSettings(prev => ({ ...prev, ...changes }));
-  }
-
-  function changeOutcome(value: string) {
-    if (isOutcomeKey(value)) {
-      selectOutcome(value);
-      updateSettings({ adjusted: false });
-    }
   }
 
   const data: Data[] = useMemo(() => {
@@ -172,7 +172,7 @@ export default function OutcomesByAIUse() {
       <div className="outcomes-chart__controls">
         <label className="axis-label">
           Outcome:
-          <select value={outcome} onChange={e => changeOutcome(e.target.value)}>
+          <select value={outcome} onChange={e => selectOutcome(e.target.value)}>
             <optgroup label="Scores">
               <option value="science">Science</option>
               <option disabled>Mathematics</option>
@@ -186,17 +186,15 @@ export default function OutcomesByAIUse() {
             </optgroup>
           </select>
         </label>
-        {/* Only science has adjusted values, so this is disabled for the other outcomes.
-        The visible text is hidden from screen readers, which read the same words from the group's legend. */}
+        {/* Only science has adjusted values, so this is disabled for the other outcomes. */}
         <div className="outcomes-chart__field">
-          <span className="outcomes-chart__field-label" aria-hidden="true">Adjust for socio-economic status</span>
           <ButtonGroup
             label="Adjust for socio-economic status"
             options={[
               { value: "raw", label: "Raw" },
-              { value: "adjusted", label: "Adjusted" },
+              { value: "adjusted", label: "SES-Adjusted" },
             ]}
-            value={settings.adjusted ? "adjusted" : "raw"}
+            value={settings.adjusted && hasAdjusted(outcome) ? "adjusted" : "raw"}
             onChange={v => updateSettings({ adjusted: v === "adjusted" })}
             disabled={!hasAdjusted(outcome)}
           />

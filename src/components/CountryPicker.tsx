@@ -45,7 +45,7 @@ export default function CountryPicker() {
       }}
     >
       <span id="country-picker-label" className="search-label">
-        Country
+        Country ({participants.length} countries)
       </span>
 
       <button
