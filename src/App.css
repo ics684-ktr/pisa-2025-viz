@@ -1214,6 +1214,14 @@ body.is-resizing .js-plotly-plot {
   min-height: 0;
 }
 
+/* ---------- AI use and assessing AI by group ---------- */
+
+/* Two stacked panels (use, assessing). The height is set inline: it grows with the breakdown's group count. */
+.breakdown-chart__plot {
+  width: 100%;
+  min-height: 0;
+}
+
 /* ================================================================================================
    HOME AND ABOUT
    ================================================================================================ */
