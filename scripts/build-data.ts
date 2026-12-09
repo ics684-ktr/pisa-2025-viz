@@ -341,6 +341,18 @@ function assessAiOutputSheet(sheet_name: string): Sheet {
             countries: mapRows(country_rows, row => readEstimate(row, "B")),
           },
         },
+        breakdowns: {
+          ASSESS_AI_OUTPUT: studentBreakdowns(rows, readEstimate, {
+            gender: { girls: "E", boys: "H" },
+            ses: { disadvantaged: "N", advantaged: "Q" },
+            immigrant_background: { non_immigrant: "W", immigrant: "Z" },
+            education_level: { lower_secondary: "AF", upper_secondary: "AI" },
+            programme: { vocational: "AO", general: "AR" },
+            school_ses: { disadvantaged: "AX", average: "BA", advantaged: "BD" },
+            school_location: { rural: "BJ", town: "BM", city: "BP" },
+            school_type: { public: "BV", private: "BY" },
+          })
+        },
       }
     },
   }
