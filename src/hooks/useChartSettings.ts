@@ -32,7 +32,7 @@ export function useChartSettings() {
     },
     selectOutcome(value: string) {
       if (isOutcomeKey(value)) {
-        setOutcome(outcome);
+        setOutcome(value);
       }
     },
   }
