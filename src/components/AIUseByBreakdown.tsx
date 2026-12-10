@@ -215,7 +215,7 @@ export default function AIUseByBreakdown() {
         <label className={selectedCountry ? "breakdown-chart__toggle" : "breakdown-chart__toggle is-disabled"}>
           <input
             type="checkbox"
-            checked={settings.oecd}
+            checked={settings.oecd || !selectedCountry}
             disabled={!selectedCountry}
             onChange={e => updateSettings({ oecd: e.target.checked })}
           />
