@@ -1254,8 +1254,7 @@ statistics (values on the right), and the other charts' options (ChartToggles). 
   text-align: center;
 }
 
-.page .home-hero h1,
-.page .about-hero h1 {
+.page .home-hero h1 {
   font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
   font-weight: 700;
   line-height: 1.15;
@@ -1268,44 +1267,6 @@ statistics (values on the right), and the other charts' options (ChartToggles). 
 
 .page .home-text h2 {
   margin-top: 24px;
-}
-
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-  width: 100%;
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 32px 0;
-}
-
-.about-hero {
-  text-align: center;
-}
-
-.about-hero p {
-  max-width: 620px;
-  margin: 14px auto 0;
-  color: var(--muted);
-  font-size: 1.08rem;
-  line-height: 1.65;
-}
-
-.page .about h2 {
-  margin: 0 0 14px;
-  font-size: 1.2rem;
-  font-weight: 650;
-  text-align: center;
-}
-
-.team {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 1.1rem;
-  line-height: 1.9;
-  text-align: center;
 }
 
 /* ================================================================================================

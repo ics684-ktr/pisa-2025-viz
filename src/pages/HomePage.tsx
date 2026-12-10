@@ -68,9 +68,11 @@ export default function HomePage() {
                 </ul>
             <h2>Navigating the Site</h2>
             <p>
-                Use the navigation bar at the top of the page to explore the data. The <Link to="/map">Map</Link> page shows a 
+                Use the navigation bar at the top of the page to explore the data. The <Link to="/tour">Tour</Link> page
+                gives you a guided tour showing the OECD's main interpretations of the AI data shown with the same
+                charts you'll find on the map. The <Link to="/map">Map</Link> page shows a 
                 world map of AI usage in schools around the world and allows you to explore the data and discover
-                trends in student performance. Click on a country in either view to see more details about that country.
+                trends in student performance. Click on a country in it to see more details about that country.
             </p>
             </div>
         </div>
