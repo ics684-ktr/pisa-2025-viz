@@ -98,7 +98,7 @@ const initialLayout: Layout = {
   barmode: "group",
   // Same frame as the outcomes chart; t leaves room for the top panel's title.
   margin: { t: 46, r: 24, b: 40, l: 56 }, // t: room for the raised legend; r: room for the "100%" tick label
-  paper_bgcolor: "#fff",
+  paper_bgcolor: "rgba(0,0,0,0)",
   plot_bgcolor: "#fff",
   font: { family: "system-ui, sans-serif", color: COLORS.text },
   // Both panels share the same 0-100% scale, so only the bottom one shows the numbers.
@@ -171,7 +171,11 @@ const initialLayout: Layout = {
 
 const config: Config = { displayModeBar: false };
 
-export default function AIUseByBreakdown() {
+type Props = {
+  showToggles?: boolean
+}
+
+export default function AIUseByBreakdown({ showToggles = true }: Props) {
   const { selectedCountry } = useSelectedCountry();
   const { activeBreakdown, activeGroup } = useMapSettings();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -220,7 +224,7 @@ export default function AIUseByBreakdown() {
           style={{ width: "100%", height: "100%" }}
         />
       </div>
-      <ChartToggles
+      {showToggles && <ChartToggles
         toggles={[
           {
             label: "95% error bars",
@@ -234,7 +238,7 @@ export default function AIUseByBreakdown() {
             disabled: !selectedCountry,
           },
         ]}
-      />
+      />}
     </section>
   )
 }

@@ -152,7 +152,7 @@ const config: Config = { displayModeBar: false };
 const initialLayout: Layout = {
   autosize: true,
   margin: { t: 16, r: 16, b: 50, l: 56 },
-  paper_bgcolor: "#fff",
+  paper_bgcolor: "rgba(0,0,0,0)",
   plot_bgcolor: "#fff",
   font: { family: "system-ui, sans-serif", color: COLORS.text },
   hovermode: "closest",
@@ -178,8 +178,12 @@ const initialLayout: Layout = {
   uirevision: "outcomes",
 };
 
+type Props = {
+  showToggles?: boolean
+}
+
 // Student outcomes (science, attitudes) by how often students use AI for each purpose.
-export default function OutcomesByAIUse() {
+export default function OutcomesByAIUse({ showToggles = true }: Props) {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const { activeOutcome: outcome, selectOutcome } = useChartSettings();
   const { selectedCountry } = useSelectedCountry();
@@ -265,7 +269,7 @@ export default function OutcomesByAIUse() {
           style={{ width: "100%", height: "100%" }}
         />
       </div>
-      <ChartToggles
+      {showToggles && <ChartToggles
         toggles={[
           {
             label: "95% error bars",
@@ -279,7 +283,7 @@ export default function OutcomesByAIUse() {
             disabled: !selectedCountry,
           },
         ]}
-      />
+      />}
     </section>
   );
 }
