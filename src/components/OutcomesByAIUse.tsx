@@ -7,6 +7,7 @@ import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import ButtonGroup from "@/components/ButtonGroup";
 import { useChartSettings } from "@/hooks/useChartSettings";
+import { capitalize } from "@/lib/format";
 
 // Each outcome's chart title, and how its values are written in the hover: decimal places and a unit.
 const OUTCOMES: Record<OutcomeKey, { title: string; digits: number; unit: string }> = {
@@ -90,7 +91,7 @@ function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emph
 
   return {
     type: "scatter",
-    name: purpose,
+    name: capitalize(purpose),
     uid: purpose,
     legendrank: AI_PURPOSES.indexOf(purpose), // the legend keeps AI_PURPOSES' order, whatever order traces are drawn in
     x: [...FREQUENCIES], // a mutable copy: Plotly's types don't take readonly arrays

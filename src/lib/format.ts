@@ -4,3 +4,5 @@ export function signed(v: number, digits = 2) {
 }
 
 export const formatP = (p: number) => (p < 0.001 ? "< 0.001" : p.toFixed(3));
+
+export const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);

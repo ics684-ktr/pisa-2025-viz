@@ -1069,17 +1069,18 @@ body.is-resizing .js-plotly-plot {
 
 /* ---------- scatter ---------- */
 
+/* X, flip, Y in one row at every width: the two selects share the space equally (a long measure name is cut
+off with "…" when the sidebar is narrow), and the button lines up with the selects, under the labels. */
 .scatter__axes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end; /* labels sit above the selects, so the flip button lines up with the selects */
-  gap: 6px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
   margin-bottom: 6px;
 }
 
 .scatter__axes label {
   display: flex;
-  flex: 1 1 180px;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
@@ -1156,7 +1157,8 @@ body.is-resizing .js-plotly-plot {
 /* ---------- outcomes by AI use ---------- */
 
 /* The outcome dropdown (its label above it), raw/adjusted switch and error bars checkbox. */
-.outcomes-chart__controls {
+.outcomes-chart__controls,
+.breakdown-chart__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end; /* the outcome's label sits above its select, so the other controls line up with the select */
@@ -1193,7 +1195,8 @@ body.is-resizing .js-plotly-plot {
   font-weight: 600;
 }
 
-.outcomes-chart__toggle {
+.outcomes-chart__toggle,
+.breakdown-chart__toggle {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1203,9 +1206,16 @@ body.is-resizing .js-plotly-plot {
   cursor: pointer;
 }
 
-.outcomes-chart__toggle input {
+.outcomes-chart__toggle input,
+.breakdown-chart__toggle input {
   margin: 0;
   accent-color: var(--accent);
+}
+
+/* The breakdown chart's OECD toggle, when no country is selected (the OECD average is then the chart itself). */
+.breakdown-chart__toggle.is-disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .outcomes-chart__plot {

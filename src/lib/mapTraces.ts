@@ -19,12 +19,17 @@ type MapStyle = {
 };
 
 /* Shared by every colour bar: a thin horizontal bar under the map. */
+/* Floats over the bottom of the map, like the "No AI data" legend, rather than below it: a colour bar outside
+the plot area would shrink the map to make room, leaving empty strips around it. The translucent background
+keeps it readable over land. */
 const COLORBAR = {
   orientation: "h",
   x: 0.5,
   xanchor: "center",
   y: 0,
-  yanchor: "top",
+  yanchor: "bottom",
+  bgcolor: "rgba(252, 252, 251, 0.85)", // COLORS.surface, see-through
+  xpad: 24, // wide enough for the end tick labels to sit on the background too
   len: 0.5,
   thickness: 10,
   outlinewidth: 0,

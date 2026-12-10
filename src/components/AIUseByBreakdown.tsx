@@ -3,9 +3,17 @@ import type { Config, Data, Layout } from "plotly.js";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { Participants, Breakdowns, getGroups, type Breakdown, type Iso3, type BreakdownKey, type IndicatorKey } from "@/data";
 import { groupShortLabel } from "@/lib/mapTraces";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { COLORS } from "@/lib/colors"
+
+// The chart's two toggles (from issue #3): the OECD average's rings beside a country, and the error margins.
+type ChartSettings = {
+  oecd: boolean; // only matters when a country is selected; otherwise the OECD average is the chart's own dots
+  errorBars: boolean;
+};
+
+const DEFAULT_SETTINGS: ChartSettings = { oecd: true, errorBars: true };
 
 function placeName(place: Iso3 | null): string {
   return place ? Participants[place].name : "OECD average";
@@ -30,7 +38,7 @@ function getPoints(groups: Breakdown["groups"], place: Iso3 | null, selectedGrou
 
 /* One place's dots in one panel. "main" is the place the chart is about: filled, labelled with its values.
 "reference" is the OECD average drawn behind a selected country: hollow rings, no labels. */
-function dotTrace(points: Point[], place: Iso3 | null, role: "main" | "reference", pos: "top" | "bottom", showlegend: boolean): Data {
+function dotTrace(points: Point[], place: Iso3 | null, role: "main" | "reference", pos: "top" | "bottom", showlegend: boolean, errorBars: boolean): Data {
   const color = role === "reference" || !place ? COLORS.textSecondary : COLORS.selection;
   return {
     type: "scatter",
@@ -51,7 +59,7 @@ function dotTrace(points: Point[], place: Iso3 | null, role: "main" | "reference
     error_x: {
       type: "data",
       array: points.map(p => p.margin),
-      visible: true,
+      visible: errorBars,
       color,
       thickness: role === "main" ? 1.5 : 1,
       width: 4,
@@ -68,17 +76,19 @@ function getTraces(
   breakdown: BreakdownKey,
   pos: "top" | "bottom",
   selectedGroup: string | null, // the group shown on the map, bolded here; null when the map has no breakdown
+  settings: ChartSettings,
 ): Data[] {
   const groups = Breakdowns[indicator]?.[breakdown].groups ?? null;
   if (!groups) return [];
 
-  // The legend is only needed when there are two things to tell apart (a country and the OECD average),
-  // and only once for both panels.
-  const showlegend = pos === "top" && country !== null;
+  const showOECD = country !== null && settings.oecd;
+
+  // Only the top panel's traces go in the legend, so each place is listed once for both panels.
+  const showlegend = pos === "top";
   return [
     // OECD rings first, so the country's dots draw on top of them.
-    ...(country ? [dotTrace(getPoints(groups, null, selectedGroup), null, "reference", pos, showlegend)] : []),
-    dotTrace(getPoints(groups, country, selectedGroup), country, "main", pos, showlegend),
+    ...(showOECD ? [dotTrace(getPoints(groups, null, selectedGroup), null, "reference", pos, showlegend, settings.errorBars)] : []),
+    dotTrace(getPoints(groups, country, selectedGroup), country, "main", pos, showlegend, settings.errorBars),
   ];
 }
 
@@ -86,7 +96,7 @@ const initialLayout: Layout = {
   autosize: true,
   barmode: "group",
   // Same frame as the outcomes chart; t leaves room for the top panel's title.
-  margin: { t: 24, r: 24, b: 40, l: 56 }, // r: room for the "100%" tick label
+  margin: { t: 36, r: 24, b: 40, l: 56 }, // t: room for the raised legend; r: room for the "100%" tick label
   paper_bgcolor: "#fff",
   plot_bgcolor: "#fff",
   font: { family: "system-ui, sans-serif", color: COLORS.text },
@@ -114,12 +124,12 @@ const initialLayout: Layout = {
   yaxis2: { fixedrange: true, gridcolor: COLORS.border, griddash: "dot", automargin: true },
   hovermode: "closest",
   dragmode: false,
-  // On the same line as the top panel's title, at the right.
+  // At the right, raised a little above the top panel's title line so it doesn't crowd the plot.
   legend: {
     orientation: "h",
     x: 1,
     xanchor: "right",
-    y: 1,
+    y: 1.04,
     yanchor: "bottom",
     font: { size: 12, color: COLORS.textSecondary },
     itemclick: false,
@@ -163,15 +173,20 @@ const config: Config = { displayModeBar: false };
 export default function AIUseByBreakdown() {
   const { selectedCountry } = useSelectedCountry();
   const { activeBreakdown, activeGroup } = useMapSettings();
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+
+  function updateSettings(changes: Partial<ChartSettings>) {
+    setSettings(prev => ({ ...prev, ...changes }));
+  }
 
   const data: Data[] = useMemo(() => {
-    const useAIData = getTraces("USE_AI", selectedCountry, activeBreakdown ?? "ses", "top", activeGroup);
-    const assessAIData = getTraces("ASSESS_AI_OUTPUT", selectedCountry, activeBreakdown ?? "ses", "bottom", activeGroup);
+    const useAIData = getTraces("USE_AI", selectedCountry, activeBreakdown ?? "ses", "top", activeGroup, settings);
+    const assessAIData = getTraces("ASSESS_AI_OUTPUT", selectedCountry, activeBreakdown ?? "ses", "bottom", activeGroup, settings);
     return [
       ...useAIData,
       ...assessAIData,
     ]
-  }, [selectedCountry, activeBreakdown, activeGroup]);
+  }, [selectedCountry, activeBreakdown, activeGroup, settings]);
 
   // Each row gets the same room whether a breakdown has two groups or three, so the chart grows with it.
   const groupCount = Object.keys(getGroups("USE_AI", activeBreakdown ?? "ses") ?? {}).length;
@@ -195,6 +210,26 @@ export default function AIUseByBreakdown() {
     <section className="breakdown-chart" aria-label="AI use and assessing AI by student group">
       <h2 className="chart-title">AI use and assessing AI by {breakdownLabel.toLowerCase()}</h2>
       <p className="chart-place">{(selectedCountry && Participants[selectedCountry].name) || "OECD average"}</p>
+      <div className="breakdown-chart__controls">
+        {/* With no country selected the OECD average is already the chart's dots, so there's nothing to toggle. */}
+        <label className={selectedCountry ? "breakdown-chart__toggle" : "breakdown-chart__toggle is-disabled"}>
+          <input
+            type="checkbox"
+            checked={settings.oecd}
+            disabled={!selectedCountry}
+            onChange={e => updateSettings({ oecd: e.target.checked })}
+          />
+          OECD average
+        </label>
+        <label className="breakdown-chart__toggle">
+          <input
+            type="checkbox"
+            checked={settings.errorBars}
+            onChange={e => updateSettings({ errorBars: e.target.checked })}
+          />
+          95% error bars
+        </label>
+      </div>
       <div className="breakdown-chart__plot" style={{ height: plotHeight }}>
         <Plot
           data={data}
