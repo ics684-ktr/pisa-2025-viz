@@ -11,6 +11,7 @@ import ColumnResizer from "@/components/ColumnResizer";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import MapDropdown from "@/components/MapDropdown";
+import IndicatorOptions from "@/components/IndicatorOptions";
 import ButtonGroup from "@/components/ButtonGroup";
 import { groupShortLabel } from "@/lib/mapTraces";
 import AIUseByBreakdown from "@/components/AIUseByBreakdown";
@@ -93,23 +94,7 @@ export default function MapPage() {
           value={activeIndicator}
           onChange={selectIndicator}
         >
-          <optgroup label="AI Use">
-            <option value="AIUSESCH">AI use index</option>
-            <option value="USE_AI">% who use AI for schoolwork</option>
-            <option value="USE_AI_SUMMARISE">% who use AI to summarise text</option>
-            <option value="USE_AI_RESEARCH">% who use AI to research a topic</option>
-            <option value="USE_AI_DRAFT">% who use AI to draft texts</option>
-            <option value="USE_AI_LEARN">% who use AI to help them learn</option>
-          </optgroup>
-          <optgroup label="Assess AI">
-            <option value="ASSESS_AI_OUTPUT">% assessed AI in class</option>
-          </optgroup>
-          <optgroup label="Scores">
-            <option value="SCIENCE_SCORES">Science</option>
-            <option value="MATHEMATICS_SCORES">Math</option>
-            <option value="READING_SCORES">Reading</option>
-            <option value="COMPUTATIONAL_PROBLEM_SOLVING_SCORES">Computational problem-solving</option>
-          </optgroup>
+          <IndicatorOptions />
         </MapDropdown>
         <MapDropdown
           label={breakdownAvailable ? "Breakdown" : "Breakdown (not available)"}

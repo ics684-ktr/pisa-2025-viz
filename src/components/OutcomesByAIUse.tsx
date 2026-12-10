@@ -6,15 +6,16 @@ import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type OutcomeK
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import ButtonGroup from "@/components/ButtonGroup";
+import ChartToggles from "@/components/ChartToggles";
 import { useChartSettings } from "@/hooks/useChartSettings";
 import { capitalize } from "@/lib/format";
 
-// Each outcome's chart title, and how its values are written in the hover: decimal places and a unit.
-const OUTCOMES: Record<OutcomeKey, { title: string; digits: number; unit: string }> = {
-  science: { title: "Science scores", digits: 0, unit: "" },
-  help_seeking: { title: "Help-seeking index", digits: 2, unit: "" },
-  curiosity: { title: "Curiosity index", digits: 2, unit: "" },
-  likes_learning: { title: "% who like learning new things", digits: 1, unit: "%" },
+// Each outcome's chart title, its y axis's title, and how its values are written: decimal places and a unit.
+const OUTCOMES: Record<OutcomeKey, { title: string; axisTitle: string; digits: number; unit: string }> = {
+  science: { title: "Science scores", axisTitle: "Mean science score", digits: 0, unit: "" },
+  help_seeking: { title: "Help-seeking index", axisTitle: "Help-seeking index", digits: 2, unit: "" },
+  curiosity: { title: "Curiosity index", axisTitle: "Curiosity index", digits: 2, unit: "" },
+  likes_learning: { title: "% who like learning new things", axisTitle: "% who agree", digits: 1, unit: "%" },
 };
 
 // Only science has values adjusted for socio-economic status.
@@ -51,9 +52,10 @@ const EMPHASIS_STYLES: Record<Emphasis, {
 type ChartSettings = {
   errorBars: boolean;
   adjusted: boolean; // science only: after accounting for socio-economic status
+  oecd: boolean; // the OECD average's lines behind a selected country's
 };
 
-const DEFAULT_SETTINGS: ChartSettings = { errorBars: true, adjusted: false };
+const DEFAULT_SETTINGS: ChartSettings = { errorBars: true, adjusted: false, oecd: false };
 
 function placeName(country: Iso3 | null): string {
   return country ? Participants[country].name : "OECD average";
@@ -93,6 +95,7 @@ function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emph
     type: "scatter",
     name: capitalize(purpose),
     uid: purpose,
+    legendgroup: purpose, // hiding a purpose in the legend also hides its OECD line
     legendrank: AI_PURPOSES.indexOf(purpose), // the legend keeps AI_PURPOSES' order, whatever order traces are drawn in
     x: [...FREQUENCIES], // a mutable copy: Plotly's types don't take readonly arrays
     y: points.map(p => p.value),
@@ -115,9 +118,38 @@ function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emph
   };
 }
 
-const config: Partial<Config> = { displayModeBar: false };
+/* One purpose's OECD average, drawn faded and dotted behind a selected country's line: the same colour, no error
+bars, and no legend entry of its own (it shares its purpose's, so hiding the purpose hides it too). */
+function getOECDTrace(outcome: OutcomeKey, purpose: AIPurpose, settings: ChartSettings): Data {
+  const purposeData = ByAIUseFrequency[outcome].purposes[purpose];
+  const byFrequency = (settings.adjusted && purposeData.adjusted) || purposeData.raw;
+  const { color } = PURPOSES[purpose];
 
-const layout: Partial<Layout> = {
+  return {
+    type: "scatter",
+    name: `${capitalize(purpose)} (OECD average)`,
+    uid: `oecd-${purpose}`,
+    legendgroup: purpose,
+    showlegend: false,
+    x: [...FREQUENCIES],
+    y: FREQUENCIES.map(frequency => byFrequency[frequency].oecd_average.value),
+    hovertext: FREQUENCIES.map(frequency =>
+      [
+        `<b>${purposeData.label}</b>`,
+        byFrequency[frequency].label,
+        `OECD average: ${formatValue(outcome, byFrequency[frequency].oecd_average.value)}`,
+      ].join("<br>")),
+    hovertemplate: "%{hovertext}<extra></extra>",
+    opacity: 0.45,
+    marker: { size: 5, color },
+    line: { width: 1.5, color, dash: "dot" },
+  };
+}
+
+const config: Config = { displayModeBar: false };
+
+// The parts of the layout that don't change; the y axis's title and unit are added in the component.
+const initialLayout: Layout = {
   autosize: true,
   margin: { t: 16, r: 16, b: 50, l: 56 },
   paper_bgcolor: "#fff",
@@ -136,6 +168,7 @@ const layout: Partial<Layout> = {
   yaxis: {
     fixedrange: true,
     gridcolor: COLORS.border,
+    automargin: true, // room for the title beside the tick labels, however wide they are
   },
   legend: {
     orientation: "h",
@@ -161,10 +194,32 @@ export default function OutcomesByAIUse() {
     const emphasis = (purpose: AIPurpose): Emphasis =>
       !highlighted ? "normal" : purpose === highlighted ? "highlighted" : "dimmed";
 
-    // Plotly draws traces in order, so the highlighted one goes last to sit on top of the others.
+    /* The OECD average's lines, when switched on and a country is selected (otherwise the chart already shows the
+    OECD average). When the map highlights a purpose, only that purpose's: the other lines are dimmed context. */
+    const oecdPurposes = settings.oecd && selectedCountry
+      ? AI_PURPOSES.filter(purpose => !highlighted || purpose === highlighted)
+      : [];
+
+    // Plotly draws traces in order: the OECD lines go first, behind; the highlighted purpose goes last, on top.
     const drawOrder = [...AI_PURPOSES.filter(purpose => purpose !== highlighted), ...(highlighted ? [highlighted] : [])];
-    return drawOrder.map(purpose => getOutcomeTrace(outcome, purpose, emphasis(purpose), settings, selectedCountry));
+    return [
+      ...oecdPurposes.map(purpose => getOECDTrace(outcome, purpose, settings)),
+      ...drawOrder.map(purpose => getOutcomeTrace(outcome, purpose, emphasis(purpose), settings, selectedCountry)),
+    ];
   }, [activeIndicator, outcome, settings, selectedCountry]);
+
+  const adjusted = settings.adjusted && hasAdjusted(outcome);
+  const layout: Layout = useMemo(() => {
+    const { axisTitle, unit } = OUTCOMES[outcome];
+    return {
+      ...initialLayout,
+      yaxis: {
+        ...initialLayout.yaxis,
+        title: { text: adjusted ? `${axisTitle} (SES-adjusted)` : axisTitle },
+        ticksuffix: unit,
+      },
+    };
+  }, [outcome, adjusted]);
 
   return (
     <section className="outcomes-chart" aria-label="Student outcomes by how often students use AI">
@@ -174,13 +229,13 @@ export default function OutcomesByAIUse() {
         <label className="axis-label">
           Outcome:
           <select value={outcome} onChange={e => selectOutcome(e.target.value)}>
-            <optgroup label="Scores">
+            <optgroup label="Mean scores">
               <option value="science">Science</option>
-              <option disabled>Mathematics</option>
+              <option disabled>Math</option>
               <option disabled>Reading</option>
               <option disabled>Computational problem-solving</option>
             </optgroup>
-            <optgroup label="Attitudes">
+            <optgroup label="Student attitudes">
               <option value="help_seeking">Self-regulated help seeking</option>
               <option value="curiosity">Curiosity</option>
               <option value="likes_learning">% who like learning new things</option>
@@ -195,19 +250,11 @@ export default function OutcomesByAIUse() {
               { value: "raw", label: "Raw" },
               { value: "adjusted", label: "SES-Adjusted" },
             ]}
-            value={settings.adjusted && hasAdjusted(outcome) ? "adjusted" : "raw"}
+            value={adjusted ? "adjusted" : "raw"}
             onChange={v => updateSettings({ adjusted: v === "adjusted" })}
             disabled={!hasAdjusted(outcome)}
           />
         </div>
-        <label className="outcomes-chart__toggle">
-          <input
-            type="checkbox"
-            checked={settings.errorBars}
-            onChange={e => updateSettings({ errorBars: e.target.checked })}
-          />
-          95% error bars
-        </label>
       </div>
       <div className="outcomes-chart__plot">
         <Plot
@@ -218,6 +265,21 @@ export default function OutcomesByAIUse() {
           style={{ width: "100%", height: "100%" }}
         />
       </div>
+      <ChartToggles
+        toggles={[
+          {
+            label: "95% error bars",
+            checked: settings.errorBars,
+            onChange: errorBars => updateSettings({ errorBars })
+          },
+          {
+            label: "OECD average (dotted)",
+            checked: settings.oecd || !selectedCountry,
+            onChange: oecd => updateSettings({ oecd }),
+            disabled: !selectedCountry,
+          },
+        ]}
+      />
     </section>
   );
 }

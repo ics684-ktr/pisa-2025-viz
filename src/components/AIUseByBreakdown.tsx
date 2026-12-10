@@ -6,6 +6,7 @@ import { groupShortLabel } from "@/lib/mapTraces";
 import { useMemo, useState } from "react";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { COLORS } from "@/lib/colors"
+import ChartToggles from "@/components/ChartToggles";
 
 // The chart's two toggles (from issue #3): the OECD average's rings beside a country, and the error margins.
 type ChartSettings = {
@@ -96,7 +97,7 @@ const initialLayout: Layout = {
   autosize: true,
   barmode: "group",
   // Same frame as the outcomes chart; t leaves room for the top panel's title.
-  margin: { t: 36, r: 24, b: 40, l: 56 }, // t: room for the raised legend; r: room for the "100%" tick label
+  margin: { t: 46, r: 24, b: 40, l: 56 }, // t: room for the raised legend; r: room for the "100%" tick label
   paper_bgcolor: "#fff",
   plot_bgcolor: "#fff",
   font: { family: "system-ui, sans-serif", color: COLORS.text },
@@ -129,7 +130,7 @@ const initialLayout: Layout = {
     orientation: "h",
     x: 1,
     xanchor: "right",
-    y: 1.04,
+    y: 1.08,
     yanchor: "bottom",
     font: { size: 12, color: COLORS.textSecondary },
     itemclick: false,
@@ -210,26 +211,6 @@ export default function AIUseByBreakdown() {
     <section className="breakdown-chart" aria-label="AI use and assessing AI by student group">
       <h2 className="chart-title">AI use and assessing AI by {breakdownLabel.toLowerCase()}</h2>
       <p className="chart-place">{(selectedCountry && Participants[selectedCountry].name) || "OECD average"}</p>
-      <div className="breakdown-chart__controls">
-        {/* With no country selected the OECD average is already the chart's dots, so there's nothing to toggle. */}
-        <label className={selectedCountry ? "breakdown-chart__toggle" : "breakdown-chart__toggle is-disabled"}>
-          <input
-            type="checkbox"
-            checked={settings.oecd}
-            disabled={!selectedCountry}
-            onChange={e => updateSettings({ oecd: e.target.checked })}
-          />
-          OECD average
-        </label>
-        <label className="breakdown-chart__toggle">
-          <input
-            type="checkbox"
-            checked={settings.errorBars}
-            onChange={e => updateSettings({ errorBars: e.target.checked })}
-          />
-          95% error bars
-        </label>
-      </div>
       <div className="breakdown-chart__plot" style={{ height: plotHeight }}>
         <Plot
           data={data}
@@ -239,6 +220,21 @@ export default function AIUseByBreakdown() {
           style={{ width: "100%", height: "100%" }}
         />
       </div>
+      <ChartToggles
+        toggles={[
+          {
+            label: "95% error bars",
+            checked: settings.errorBars,
+            onChange: errorBars => updateSettings({ errorBars })
+          },
+          {
+            label: "OECD average",
+            checked: settings.oecd || !selectedCountry,
+            onChange: oecd => updateSettings({ oecd }),
+            disabled: !selectedCountry,
+          },
+        ]}
+      />
     </section>
   )
 }

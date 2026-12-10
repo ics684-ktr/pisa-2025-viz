@@ -3,10 +3,11 @@ import Plot from "react-plotly.js";
 import type { Config, Data, Layout, PlotDatum, PlotMouseEvent } from "plotly.js";
 import { linearRegression, linearRegressionLine } from "simple-statistics";
 import pcorrtest from "@stdlib/stats-pcorrtest";
-import { Indicators, INDICATOR_KEYS, isIndicatorKey, ISO3_CODES, Participants, isIso3, type IndicatorKey } from "@/data";
+import { Indicators, isIndicatorKey, ISO3_CODES, Participants, isIso3, type IndicatorKey } from "@/data";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { COLORS } from "@/lib/colors";
 import ScatterStats, { type Shown } from "@/components/ScatterStats";
+import IndicatorOptions from "@/components/IndicatorOptions";
 import { useChartSettings } from "@/hooks/useChartSettings";
 
 /* Outside the component, so react-plotly sees the same object every render and only redraws
@@ -48,7 +49,7 @@ export default function IndicatorScatter() {
     const xs = points.map((d) => d.x);
     const ys = points.map((d) => d.y);
     const result = pcorrtest(xs, ys);
-    const r = result.statistic;
+    const r = result.pcorr;
     return { n: xs.length, r, r2: r * r, p: result.pValue };
   }, [points]);
 
@@ -136,11 +137,7 @@ export default function IndicatorScatter() {
         <label>
           X axis:
           <select value={xKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) selectX(e.target.value); }}>
-            {INDICATOR_KEYS.map((key) => (
-              <option key={key} value={key} disabled={key === yKey}>
-                {Indicators[key].label}
-              </option>
-            ))}
+            <IndicatorOptions disabled={[yKey]} />
           </select>
         </label>
         <button
@@ -155,11 +152,7 @@ export default function IndicatorScatter() {
         <label>
           Y axis:
           <select value={yKey} onChange={(e) => { if (isIndicatorKey(e.target.value)) selectY(e.target.value); }}>
-            {INDICATOR_KEYS.map((key) => (
-              <option key={key} value={key} disabled={key === xKey}>
-                {Indicators[key].label}
-              </option>
-            ))}
+            <IndicatorOptions disabled={[xKey]} />
           </select>
         </label>
       </div>
