@@ -103,12 +103,14 @@
   color: #fff;
 }
 
+/* margin-top: auto takes the spare height, so on short pages the footer sits at the bottom of the
+screen. */
 .page footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
-  margin-top: 24px;
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--border);
   font-size: 0.75rem;
@@ -1307,6 +1309,103 @@ statistics (values on the right), and the other charts' options (ChartToggles). 
 }
 
 /* ================================================================================================
+   TOUR PAGE
+   The step's text on the left, its chart on the right.
+   ================================================================================================ */
+
+.tour {
+  display: grid;
+  grid-template-columns: minmax(280px, 440px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr); /* the one row fills the fixed height, whatever's in it */
+  gap: 32px;
+  width: 100%;
+  max-width: 1040px;
+  height: 640px;
+  margin: 0 auto 24px;
+}
+
+.tour__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.tour__counter {
+  color: var(--muted);
+}
+
+.tour__text p {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.tour__nav {
+  display: flex;
+  justify-content: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page .tour__nav a,
+.tour__nav span {
+  padding: 6px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* A step with nowhere to go (Back on the first, Next on the last) renders a span: same box, greyed. */
+.tour__nav span {
+  border-color: var(--border);
+  color: var(--faint);
+  cursor: default;
+}
+
+/* The last step's visual: one big link to the map page, as wide as the chart column and centred in
+it top to bottom. */
+.page .tour__card {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+
+.page .tour__card:hover {
+  border-color: var(--accent);
+}
+
+.tour__card strong {
+  color: var(--accent);
+  font-size: 1.6rem;
+}
+
+.tour__card span {
+  color: var(--muted);
+}
+
+/* A chart taller than the tour scrolls inside this column. */
+.tour__chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* Centred top to bottom. Auto margins (unlike justify-content: center) drop to zero when the chart
+is taller than the column, so its top never gets cut off out of scroll reach. */
+.tour__chart > * {
+  margin-block: auto;
+}
+
+/* ================================================================================================
    STATISTICS PAGE (not routed; kept as it was)
    ================================================================================================ */
 
@@ -1467,6 +1566,17 @@ scrolls again. */
 /* Phones and small tablets: the map takes the screen under the settings bar, and each sidebar
 slides in over it from its own side, opened by the buttons above the map. */
 @media (max-width: 999px) {
+  /* Tour: the text above the chart, each its own height. */
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    height: auto;
+  }
+
+  .tour__chart {
+    height: 420px;
+  }
+
   .map-page {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;

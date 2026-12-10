@@ -30,7 +30,11 @@ function joinIndicators(xKey: IndicatorKey, yKey: IndicatorKey) {
   });
 }
 
-export default function IndicatorScatter() {
+type Props = {
+  showToggles?: boolean
+}
+
+export default function IndicatorScatter({ showToggles = true }: Props) {
   const { selectedCountry, selectCountry } = useSelectedCountry();
   const {
     scatterX: xKey,
@@ -174,7 +178,7 @@ export default function IndicatorScatter() {
           }}
         />
       </div>
-      <ScatterStats show={show} onToggle={toggle} fit={fit} stats={stats} />
+      {showToggles && <ScatterStats show={show} onToggle={toggle} fit={fit} stats={stats} />}
     </section>
   );
 }

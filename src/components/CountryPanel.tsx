@@ -38,7 +38,7 @@ const PANEL_ROWS: { title: string; indicators: PanelIndicator[] }[] = [
     ],
   },
   {
-    title: "Taught to check AI output",
+    title: "Asked to assess AI",
     indicators: [
       { key: "ASSESS_AI_OUTPUT", label: "Asked to assess AI output", digits: 1, unit: "%", vsOecd: true },
     ],
