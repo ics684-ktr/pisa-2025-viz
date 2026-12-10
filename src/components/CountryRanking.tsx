@@ -48,6 +48,7 @@ export default function CountryRanking() {
                 className={filteredOut ? "aiUse-ranks__row is-dimmed" : "aiUse-ranks__row"}
                 aria-current={row.iso3 === selectedCountry ? "true" : undefined}
                 onClick={() => selectCountry(row.iso3)}
+                title={row.iso3}
               >
                 <span className="aiUse-ranks__rank">#{rank}</span>
                 <span className="aiUse-ranks__name">{row.country}</span>

@@ -1,5 +1,5 @@
-import { useState, type CSSProperties } from "react";
-import { Breakdowns, Participants, PERCENT_INDICATORS, SCORE_INDICATORS } from "@/data";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { Breakdowns, Participants, PERCENT_INDICATORS, SCORE_INDICATORS, type BreakdownKey, type IndicatorKey } from "@/data";
 import CountryPicker from "@/components/CountryPicker";
 import ValueFilter from "@/components/ValueFilter";
 import WorldMap from "@/components/WorldMap";
@@ -15,12 +15,107 @@ import IndicatorOptions from "@/components/IndicatorOptions";
 import ButtonGroup from "@/components/ButtonGroup";
 import { groupShortLabel } from "@/lib/mapTraces";
 import AIUseByBreakdown from "@/components/AIUseByBreakdown";
+import InfoTip from "@/components/InfoTip";
 
 /* The sidebars' widths on wide screens: defaults and drag limits, in px. */
 const DEFAULT_LEFT = 330;
 const DEFAULT_RIGHT = 440;
 const LEFT_LIMITS = { min: 260, max: 560 };
 const RIGHT_LIMITS = { min: 320, max: 820 };
+
+const MEASURE_INFO: Record<IndicatorKey, ReactNode> = {
+  AIUSESCH: (
+    <>
+      An index calculated by the OECD representing how often students use AI chatbots for four school tasks (summarising a text, researching a new topic, drafting writing, and "to help me learn"), combined into one score. 0 is the OECD average.
+      See "AI use at school (AIUSESCH)" in Chapter 22 of the PISA 2025 Technical Report (OECD, 2026) for information about the index.
+    </>
+  ),
+  USE_AI: (
+    <>
+      Students who reported using AI chatbots for at least one of four school tasks (summarising a text, researching a new
+      topic, drafting writing, or "to help me learn"), at least only once or twice a year.
+    </>
+  ),
+  USE_AI_SUMMARISE: <>Students who reported using AI chatbots to summarise a text they had to read, at least once or twice a year.</>,
+  USE_AI_RESEARCH: <>Students who reported using AI chatbots to do preliminary research on a new topic, at least once or twice a year.</>,
+  USE_AI_DRAFT: <>Students who reported using AI chatbots to draft texts for writing assignments, at least once or twice a year.</>,
+  USE_AI_LEARN: <>Students who reported using AI chatbots "to help me learn", at least once or twice a year.</>,
+  ASSESS_AI_OUTPUT: (
+    <>
+      Students who reported being tasked with assessing the quality of information from AI chatbots at least
+      sometimes.
+    </>
+  ),
+  SCIENCE_SCORES: <>Students' average score on the PISA 2025 science test.</>,
+  MATHEMATICS_SCORES: <>Students' average score on the PISA 2025 mathematics test.</>,
+  READING_SCORES: <>Students' average score on the PISA 2025 reading test.</>,
+  COMPUTATIONAL_PROBLEM_SOLVING_SCORES: <>Students' average score on the PISA 2025 computational problem-solving test.</>,
+};
+
+const GROUP_TOOLTIPS: Record<BreakdownKey, string> = {
+  gender: "Girls and boys.",
+  ses: "The bottom and top quarter of students by socio-economic status, within each country.",
+  immigrant_background: "Immigrant: both parents born in another country. Non-immigrant: at least one parent born in the country.",
+  education_level: "Lower secondary (ISCED 2) or upper secondary (ISCED 3).",
+  programme: "A general or a vocational programme.",
+  school_ses: "A socio-economically disadvantaged (advantaged) school is a school in the bottom (top) quarter of the index of ESCS in the relevant country/economy.",
+  school_location: "Rural: < 3000, Town: < 100,000, City 100,000+.",
+  school_type: "Public or private school.",
+}
+
+const BREAKDOWN_INFO: Record<BreakdownKey, ReactNode> = {
+  gender: (
+    <>
+      Girls and boys, as recorded by their schools and checked against students' own answers. PISA reports no
+      other genders, so non-binary students aren't included.
+    </>
+  ),
+  ses: (
+    <>
+      Disadvantaged and advantaged students are the bottom and top quarter of the PISA index of economic, social
+      and cultural status (ESCS) within their own country. The index combines parents' education, parents'
+      occupations and home possessions.
+    </>
+  ),
+  immigrant_background: (
+    <>
+      Immigrant students have a mother and father who were both born outside the country where the student took
+      the test. This includes students born abroad and students born in the country. Non-immigrant students have
+      at least one parent born in the country.
+    </>
+  ),
+  education_level: (
+    <>
+      Whether students are in lower secondary (ISCED 2) or upper secondary (ISCED 3) education, as classified by
+      the International Standard Classification of Education (ISCED 2011). Which level 15-year-olds are in
+      depends on each country's school system.
+    </>
+  ),
+  programme: (
+    <>
+      Whether students are in a general programme or a pre-vocational or vocational one, as classified by ISCED
+      2011. Vocational students are reported in only 52 of the 85 countries with AI data.
+    </>
+  ),
+  school_ses: (
+    <>
+      Schools grouped by their students' socio-economic status (ESCS). Disadvantaged and advantaged schools are
+      the bottom and top quarter of schools within each country.
+    </>
+  ),
+  school_location: (
+    <>
+      Schools grouped by the size of the community they are in: a rural area or village (fewer than 3,000 people),
+      a town (3,000 to 100,000 people) or a city (over 100,000 people).
+    </>
+  ),
+  school_type: (
+    <>
+      Schools are public or private depending on whether a public agency or a private entity has the final say
+      over the school's affairs.
+    </>
+  ),
+}
 
 /* The page's style: CSS variables the grid columns read. */
 type ColumnWidths = CSSProperties & Record<"--left-w" | "--right-w", string>;
@@ -93,6 +188,9 @@ export default function MapPage() {
           label="Map measure"
           value={activeIndicator}
           onChange={selectIndicator}
+          info={
+            <InfoTip label="this measure">{MEASURE_INFO[activeIndicator]}</InfoTip>
+          }
         >
           <IndicatorOptions />
         </MapDropdown>
@@ -101,6 +199,16 @@ export default function MapPage() {
           value={activeBreakdown ?? "none"}
           onChange={selectBreakdown}
           disabled={!breakdownAvailable}
+          info={
+            <InfoTip label="breakdowns">
+              {/* The chosen breakdown's groups, or what breakdowns do when none is chosen. */}
+              {activeBreakdown ? BREAKDOWN_INFO[activeBreakdown] : (
+                <>
+                  Show the measure for one group of students at a time. Small groups are missing in some countries and will show as "no data." Currently this site does not support breakdowns for mean scores.
+                </>
+              )}
+            </InfoTip>
+          }
         >
           <option value="none">None (all students)</option>
           <optgroup label="Students">
@@ -119,6 +227,7 @@ export default function MapPage() {
         {/* Only takes up space when something is split. */}
         {activeBreakdown && (
           <ButtonGroup
+            title={GROUP_TOOLTIPS[activeBreakdown]}
             label="Group"
             options={groupOptions}
             value={activeGroup ?? ""}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ISO3_CODES, Participants, type Iso3 } from "@/data";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
+import InfoTip from "@/components/InfoTip";
 
 //define country
 type Participant = {
@@ -44,9 +45,12 @@ export default function CountryPicker() {
         setOpen(false);
       }}
     >
-      <span id="country-picker-label" className="search-label">
-        Country ({participants.length} countries)
-      </span>
+      <div className="search-label map-dropdown__name">
+        <span id="country-picker-label">Country ({participants.length} countries)</span>
+        <InfoTip label="the countries">
+          All 91 PISA 2025 participants: 38 OECD members and 53 partner countries and economies. Note: some only participated as representative regions or cities, such as Beijing-Shanghai-Jiangsu-Zhejiang (China). 85 have data on AI use.
+        </InfoTip>
+      </div>
 
       <button
         type="button"

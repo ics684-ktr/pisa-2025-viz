@@ -20,7 +20,7 @@ const STEPS: Step[] = [
     body: (
       <>
         <p>
-          AI is used everywhere, but not equally. On average across OECD countries, 86% of 15-year old students reported they use AI for school at least occasionaly. That shouldn't surprise anyone, but it is an important reminder that schools need concern themselves with it.
+          AI is used everywhere, but not equally. On average across OECD countries, 86% of 15-year old students reported they use AI for school at least occasionally. That shouldn't surprise anyone, but it is an important reminder that schools need concern themselves with it.
         </p>
         <p>
           However, AI usage patterns differ across countries. This choropleth shows how much students use AI in each country. Values are centered around the OECD's average at 0, with red indicating more AI use than the OECD average, and blue less.
@@ -60,8 +60,8 @@ const STEPS: Step[] = [
           Students that never or almost never use AI generally perform better than those who do. However, AI users' performance appears to be related to both how much and for what purposes they use it.
         </p>
         <p>
+          Interestingly, users that use AI <i>weekly</i> to <i>help them learn</i> (shown by the red line) score similarly in science to those that never use AI, though this advantage mostly disappears when adjusting scores for socio-economic background. When students use AI <i>daily</i> for any purpose, they generally score lower, with yearly doing the worst.
         </p>
-        Interestingly, users that use AI <i>weekly</i> to <i>help them learn</i> (shown by the red line) score similarly in science to those that never use AI, though this advantage mostly disappears when adjusting scores for socio-economic background. When students use AI <i>daily</i> for any purpose, they generally score lower, with yearly doing the worst.
         <p>
           Together, these patterns reflect the importance of purposeful and moderated usage of AI. Similar performance patterns may be found within many PISA systems, both OECD and non-OECD.
         </p>

@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { COLORS } from "@/lib/colors"
 import ChartToggles from "@/components/ChartToggles";
+import InfoTip from "@/components/InfoTip";
 
 // The chart's two toggles (from issue #3): the OECD average's rings beside a country, and the error margins.
 type ChartSettings = {
@@ -213,7 +214,14 @@ export default function AIUseByBreakdown({ showToggles = true }: Props) {
 
   return (
     <section className="breakdown-chart" aria-label="AI use and assessing AI by student group">
-      <h2 className="chart-title">AI use and assessing AI by {breakdownLabel.toLowerCase()}</h2>
+      <div className="chart-head">
+        <h2 className="chart-title">AI use and assessing AI by {breakdownLabel.toLowerCase()}</h2>
+        <InfoTip label="this chart">
+          See potential disparities of AI use and assessing AI between groups of students. Choose a breakdown in the top bar of the map and a country to compare that country's groups; without them, the chart shows socio-economic status and the OECD average.<br />
+          <b>Top:</b> % of students who use AI for schoolwork.<br />
+          <b>Bottom:</b> % of students who were asked to assess AI output in class at least sometimes.
+        </InfoTip>
+      </div>
       <p className="chart-place">{(selectedCountry && Participants[selectedCountry].name) || "OECD average"}</p>
       <div className="breakdown-chart__plot" style={{ height: plotHeight }}>
         <Plot

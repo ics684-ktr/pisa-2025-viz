@@ -1,4 +1,4 @@
-import { getEstimates, Indicators, isCoverageMark, Participants, rankByIndicator, type CoverageMark, type IndicatorKey } from "@/data";
+import { getEstimates, Indicators, isCoverageMark, OECD_MEMBERS, Participants, rankByIndicator, type CoverageMark, type IndicatorKey } from "@/data";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { signed } from "@/lib/format";
@@ -117,7 +117,13 @@ export default function CountryPanel() {
   return (
     <section className="country-panel" aria-label="Selected country details">
       <div className="country-panel__head">
-        <h2>{participant ? participant.name : "OECD average"}</h2>
+        <div className="country-panel__title">
+          <h2>{participant ? participant.name : "OECD average"}</h2>
+          {/* A small "OECD" or "Partner" chip after a country's name. */}
+          {iso3 && (OECD_MEMBERS.some((code) => code === iso3)
+            ? <span className="country-panel__chip" title="One of the 38 OECD member countries">OECD</span>
+            : <span className="country-panel__chip" title="A partner country or economy, not an OECD member">Partner</span>)}
+        </div>
         {iso3 && (
           <button type="button" className="country-panel__clear" aria-label="Clear selected country" onClick={clearCountry}>
             Clear country

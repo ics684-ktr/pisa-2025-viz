@@ -6,18 +6,24 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  title?: string;
 };
 
-/* A row of buttons where exactly one is chosen. They're radio buttons underneath, so the arrow keys
-move between them. */
-export default function ButtonGroup({ label, options, value, onChange, disabled }: Props) {
+export default function ButtonGroup({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+  title
+}: Props) {
   const name = useId();
 
   return (
     <fieldset className="button-group" disabled={disabled}>
       <legend className="visually-hidden">{label}</legend>
       {options.map((option) => (
-        <label key={option.value}>
+        <label key={option.value} title={title}>
           <input
             type="radio"
             name={name}

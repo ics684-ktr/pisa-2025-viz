@@ -9,6 +9,7 @@ import ButtonGroup from "@/components/ButtonGroup";
 import ChartToggles from "@/components/ChartToggles";
 import { useChartSettings } from "@/hooks/useChartSettings";
 import { capitalize } from "@/lib/format";
+import InfoTip from "@/components/InfoTip";
 
 // Each outcome's chart title, its y axis's title, and how its values are written: decimal places and a unit.
 const OUTCOMES: Record<OutcomeKey, { title: string; axisTitle: string; digits: number; unit: string }> = {
@@ -227,7 +228,14 @@ export default function OutcomesByAIUse({ showToggles = true }: Props) {
 
   return (
     <section className="outcomes-chart" aria-label="Student outcomes by how often students use AI">
-      <h2 className="chart-title">{OUTCOMES[outcome].title} by how often students use AI</h2>
+      <div className="chart-head">
+        <h2 className="chart-title">{OUTCOMES[outcome].title} by how often students use AI</h2>
+        <InfoTip label="this chart">
+          This chart allows you to view the relationship between student outcomes with AI usage frequencies and purposes. Each dot represents the average for the group of students that use AI for the line's purpose on the x-axis' frequency.<br />
+          The OECD only published AI use frequency and purpose data for some indicators, of which we have selected a few to show. The OECD only published scores adjusted for socio-economic status for science. See note 1 to Table I.B1.4.61 in PISA 2025 Results (Volume I) (OECD, 2026) for information about the adjustment.<br />
+          Click a line in the legend to disable/enable it. Double click it to hide all other lines except for it.
+        </InfoTip>
+      </div>
       <p className="chart-place">{placeName(selectedCountry)}</p>
       <div className="outcomes-chart__controls">
         <label className="axis-label">
@@ -249,6 +257,7 @@ export default function OutcomesByAIUse({ showToggles = true }: Props) {
         {/* Only science has adjusted values, so this is disabled for the other outcomes. */}
         <div className="outcomes-chart__field">
           <ButtonGroup
+            title="Show raw scores or scores adjusted for socio-ecoonmic status."
             label="Adjust for socio-economic status"
             options={[
               { value: "raw", label: "Raw" },

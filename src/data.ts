@@ -112,6 +112,50 @@ export const REGIONS_ONLY: Partial<Record<Iso3, string>> = {
 // issue (Reader's Guide, PISA 2025 Results Volume I). Every AI measure comes from the questionnaire.
 export const QUESTIONNAIRE_CAUTION: readonly Iso3[] = ["ALB", "USA"];
 
+// The 38 OECD member countries; every other participant is a partner. Checked against the data: their plain
+// mean reproduces the JSON's OECD averages.
+// In the order and with the names of the OECD's list (oecd.org/en/about/members-partners.html).
+export const OECD_MEMBERS: readonly Iso3[] = [
+  "AUS", // Australia
+  "AUT", // Austria
+  "BEL", // Belgium
+  "CAN", // Canada
+  "CHL", // Chile
+  "COL", // Colombia
+  "CRI", // Costa Rica
+  "CZE", // Czechia
+  "DNK", // Denmark
+  "EST", // Estonia
+  "FIN", // Finland
+  "FRA", // France
+  "DEU", // Germany
+  "GRC", // Greece
+  "HUN", // Hungary
+  "ISL", // Iceland
+  "IRL", // Ireland
+  "ISR", // Israel
+  "ITA", // Italy
+  "JPN", // Japan
+  "KOR", // Korea
+  "LVA", // Latvia
+  "LTU", // Lithuania
+  "LUX", // Luxembourg
+  "MEX", // Mexico
+  "NLD", // Netherlands
+  "NZL", // New Zealand
+  "NOR", // Norway
+  "POL", // Poland
+  "PRT", // Portugal
+  "SVK", // Slovak Republic
+  "SVN", // Slovenia
+  "ESP", // Spain
+  "SWE", // Sweden
+  "CHE", // Switzerland
+  "TUR", // Türkiye
+  "GBR", // United Kingdom
+  "USA", // United States
+];
+
 
 
 /* ------ DATA FUNCTIONS  ------ */

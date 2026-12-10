@@ -46,6 +46,13 @@ export default function HomePage() {
                 skills to meet real-life challenges. PISA surveys have been conducted every three to four years since 2000. PISA 2025 is the ninth survey,
                 and the following is scheduled for 2029. 2025 is the first round to ask students about artificial intelligence.
             </p>
+            <h3>PISA 2025 Full Report</h3>
+            <p>
+                The full report is where all of this site's data comes from. It provides the findings and context that guided the direction of this project,
+                as well as the spreadsheets that contain the data in this site. We recommend reading Chapter 4, <i>Student school life and beyond</i>,
+                for detailed information regarding the AI portions of the PISA 2025 data, as well as the OECD's own insights and interpretations.
+            </p>
+            <ul><li><a href="https://doi.org/10.1787/73451bc5-en" rel="noopener noreferrer">PISA 2025 Results (Volume I), OECD 2026</a></li></ul>
             <h3>Test Material</h3>
                 <p>
                     The PISA 2025 assessment focused on science, along with reading, mathematics and 
@@ -66,6 +73,20 @@ export default function HomePage() {
                         </li>
                     ))}
                 </ul>
+            <h3>PISA 2025 Technical Report</h3>
+            <p>
+                The technical report explains how PISA 2025 was carried out and the data analyzed: how schools and students were sampled,
+                and how indices, such as the AI use index and socio-economic status, were built.
+            </p>
+            <ul>
+                <li>
+                    <a href="https://www.oecd.org/en/data/datasets/pisa-2025-database.html" target="_blank" rel="noopener noreferrer">
+                        PISA 2025 Database
+                    </a>
+                    <span> - Technical report chapters, along with the PISA 2025 data files.</span>
+                </li>
+            </ul>
+
             <h2>Navigating the Site</h2>
             <p>
                 Use the navigation bar at the top of the page to explore the data. The <Link to="/tour">Tour</Link> page

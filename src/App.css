@@ -137,6 +137,15 @@ screen. */
   white-space: nowrap;
 }
 
+/* A label line with its tip (if any) at the far right, over the control's right edge. Used by the
+dropdowns and the country picker. */
+.map-dropdown__name {
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .map-dropdown select {
   box-sizing: border-box;
   height: var(--control-h);
@@ -168,15 +177,12 @@ screen. */
   font-size: 0.7rem;
 }
 
-/* The country dropdown: a field like the other controls, opening a panel with a search box and
-the country list. */
 .country-search {
   position: relative;
   color: var(--text);
 }
 
 .search-label {
-  display: block;
   margin-bottom: 4px;
   color: var(--muted);
   font-size: 0.75rem;
@@ -530,7 +536,9 @@ a line by itself. */
   border-radius: 50%;
   background: var(--card);
   color: var(--muted);
-  font: italic 700 10px/1 Georgia, serif;
+  font:
+    italic 700 10px/1 Georgia,
+    serif;
   letter-spacing: 0;
   text-transform: none;
   cursor: help;
@@ -604,7 +612,10 @@ columns and clipped cards can't cut it off. */
 .map-page {
   position: relative; /* for the right-hand divider's handle */
   display: grid;
-  grid-template-columns: var(--left-w, 330px) minmax(0, 1fr) var(--right-w, 440px); /* minmax(0, …): never wider than its space */
+  grid-template-columns: var(--left-w, 330px) minmax(0, 1fr) var(
+      --right-w,
+      440px
+    ); /* minmax(0, …): never wider than its space */
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     "side settings charts"
@@ -810,7 +821,6 @@ body.is-resizing .js-plotly-plot {
 
 /* ---------- country panel ---------- */
 
-
 .country-panel {
   flex: none;
   padding: 10px 12px 6px;
@@ -826,6 +836,25 @@ body.is-resizing .js-plotly-plot {
 .page .country-panel h2 {
   font-size: 1.15rem;
   font-weight: 650;
+}
+
+/* The country's name with its "OECD" or "Partner" chip. */
+.country-panel__title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.country-panel__chip {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .country-panel__clear {
@@ -1073,6 +1102,14 @@ body.is-resizing .js-plotly-plot {
   line-height: 1.3;
 }
 
+/* A chart's title with its tip at the top right. */
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 /* The country (or OECD average) a chart shows, as a subheading under its title. */
 .chart-place {
   margin: -4px 0 8px;
@@ -1277,7 +1314,10 @@ statistics (values on the right), and the other charts' options (ChartToggles). 
 .tour {
   display: grid;
   grid-template-columns: minmax(280px, 440px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr); /* the one row fills the fixed height, whatever's in it */
+  grid-template-rows: minmax(
+    0,
+    1fr
+  ); /* the one row fills the fixed height, whatever's in it */
   gap: 32px;
   width: 100%;
   max-width: 1040px;

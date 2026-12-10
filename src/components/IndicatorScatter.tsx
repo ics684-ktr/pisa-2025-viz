@@ -9,6 +9,7 @@ import { COLORS } from "@/lib/colors";
 import ScatterStats, { type Shown } from "@/components/ScatterStats";
 import IndicatorOptions from "@/components/IndicatorOptions";
 import { useChartSettings } from "@/hooks/useChartSettings";
+import InfoTip from "@/components/InfoTip";
 
 /* Outside the component, so react-plotly sees the same object every render and only redraws
 when the data or layout changes. */
@@ -136,7 +137,13 @@ export default function IndicatorScatter({ showToggles = true }: Props) {
 
   return (
     <section className="scatter" aria-label="OECD and country comparison">
-      <h2 className="chart-title">All countries</h2>
+      <div className="chart-head">
+        <h2 className="chart-title">All countries</h2>
+        <InfoTip label="this chart">
+          This scatter plot allows you to compare all countries' averages for any two indicators at a time. Each dot's error bars are its 95% margin of error.<br/>
+          <b>Interpret correlations with caution</b> as correlations may be stronger or weaker <i>within</i> countries.
+        </InfoTip>
+      </div>
       <div className="scatter__axes">
         <label>
           X axis:
