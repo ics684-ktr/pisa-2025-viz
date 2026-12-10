@@ -9,12 +9,12 @@ import ButtonGroup from "@/components/ButtonGroup";
 import { useChartSettings } from "@/hooks/useChartSettings";
 import { capitalize } from "@/lib/format";
 
-// Each outcome's chart title, and how its values are written in the hover: decimal places and a unit.
-const OUTCOMES: Record<OutcomeKey, { title: string; digits: number; unit: string }> = {
-  science: { title: "Science scores", digits: 0, unit: "" },
-  help_seeking: { title: "Help-seeking index", digits: 2, unit: "" },
-  curiosity: { title: "Curiosity index", digits: 2, unit: "" },
-  likes_learning: { title: "% who like learning new things", digits: 1, unit: "%" },
+// Each outcome's chart title, its y axis's title, and how its values are written: decimal places and a unit.
+const OUTCOMES: Record<OutcomeKey, { title: string; axisTitle: string; digits: number; unit: string }> = {
+  science: { title: "Science scores", axisTitle: "Mean science score", digits: 0, unit: "" },
+  help_seeking: { title: "Help-seeking index", axisTitle: "Help-seeking index", digits: 2, unit: "" },
+  curiosity: { title: "Curiosity index", axisTitle: "Curiosity index", digits: 2, unit: "" },
+  likes_learning: { title: "% who like learning new things", axisTitle: "% who agree", digits: 1, unit: "%" },
 };
 
 // Only science has values adjusted for socio-economic status.
@@ -115,9 +115,10 @@ function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emph
   };
 }
 
-const config: Partial<Config> = { displayModeBar: false };
+const config: Config = { displayModeBar: false };
 
-const layout: Partial<Layout> = {
+// The parts of the layout that don't change; the y axis's title and unit are added in the component.
+const initialLayout: Layout = {
   autosize: true,
   margin: { t: 16, r: 16, b: 50, l: 56 },
   paper_bgcolor: "#fff",
@@ -136,6 +137,7 @@ const layout: Partial<Layout> = {
   yaxis: {
     fixedrange: true,
     gridcolor: COLORS.border,
+    automargin: true, // room for the title beside the tick labels, however wide they are
   },
   legend: {
     orientation: "h",
@@ -166,6 +168,19 @@ export default function OutcomesByAIUse() {
     return drawOrder.map(purpose => getOutcomeTrace(outcome, purpose, emphasis(purpose), settings, selectedCountry));
   }, [activeIndicator, outcome, settings, selectedCountry]);
 
+  const adjusted = settings.adjusted && hasAdjusted(outcome);
+  const layout: Layout = useMemo(() => {
+    const { axisTitle, unit } = OUTCOMES[outcome];
+    return {
+      ...initialLayout,
+      yaxis: {
+        ...initialLayout.yaxis,
+        title: { text: adjusted ? `${axisTitle} (SES-adjusted)` : axisTitle },
+        ticksuffix: unit,
+      },
+    };
+  }, [outcome, adjusted]);
+
   return (
     <section className="outcomes-chart" aria-label="Student outcomes by how often students use AI">
       <h2 className="chart-title">{OUTCOMES[outcome].title} by how often students use AI</h2>
@@ -195,7 +210,7 @@ export default function OutcomesByAIUse() {
               { value: "raw", label: "Raw" },
               { value: "adjusted", label: "SES-Adjusted" },
             ]}
-            value={settings.adjusted && hasAdjusted(outcome) ? "adjusted" : "raw"}
+            value={adjusted ? "adjusted" : "raw"}
             onChange={v => updateSettings({ adjusted: v === "adjusted" })}
             disabled={!hasAdjusted(outcome)}
           />
