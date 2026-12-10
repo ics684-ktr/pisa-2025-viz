@@ -853,6 +853,29 @@ body.is-resizing .js-plotly-plot {
   font-size: 0.75rem;
 }
 
+/* The yellow warning about the country's data, under the rank line. */
+.country-warning {
+  margin: 0 0 8px;
+  padding: 6px 10px 8px;
+  border: 1px solid #e8b931;
+  border-radius: 8px;
+  background: #fff8db;
+  color: #4a3b00;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.page .country-warning h3 {
+  margin: 0 0 2px;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.country-warning ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
 /* One themed row: a small caps title, then its boxes. */
 .panel-row {
   padding: 4px 0;

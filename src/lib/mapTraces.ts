@@ -37,7 +37,7 @@ const COLORBAR = {
 } as const;
 
 /* What grey countries mean on the AI maps. */
-const AI_NO_DATA = { legend: "No AI data", hover: "Took part in PISA 2025, but has no AI data" };
+const AI_NO_DATA = { legend: "No AI data", hover: "No data" };
 
 // Common plot styling helpers
 const colorbarTitle = (text: string) => ({ text, side: "top", font: { size: 12 } }) as const;

@@ -100,6 +100,18 @@ export const Indicators = Data.INDICATORS;
 export const Breakdowns = Data.BREAKDOWNS;
 export const ByAIUseFrequency = Data.BY_AI_USE_FREQUENCY;
 
+// Participants where only some regions of the country took part, for the country warning box.
+export const REGIONS_ONLY: Partial<Record<Iso3, string>> = {
+  CHN: "Only Beijing, Shanghai, Jiangsu and Zhejiang took part from mainland China.",
+  TJK: "Only the capital, Dushanbe, took part, not all of Tajikistan.",
+  IRQ: "Only public schools in the Kurdistan Region took part, not all of Iraq.",
+  UKR: "Only 17 of Ukraine's 27 regions took part.",
+};
+
+// Participants whose questionnaire results OECD reports "below the line" because of a coverage
+// issue (Reader's Guide, PISA 2025 Results Volume I). Every AI measure comes from the questionnaire.
+export const QUESTIONNAIRE_CAUTION: readonly Iso3[] = ["ALB", "USA"];
+
 
 
 /* ------ DATA FUNCTIONS  ------ */

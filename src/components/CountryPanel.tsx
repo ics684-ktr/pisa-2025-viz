@@ -2,6 +2,7 @@ import { getEstimates, Indicators, isCoverageMark, Participants, rankByIndicator
 import { useMapSettings } from "@/hooks/useMapSettings";
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { signed } from "@/lib/format";
+import CountryWarning from "@/components/CountryWarning";
 
 // What the rank line says the country is ranked for ("#3 of 85 for ..."). Every indicator needs
 // one, since the rank follows the map's measure.
@@ -54,8 +55,8 @@ const PANEL_ROWS: { title: string; indicators: PanelIndicator[] }[] = [
 ];
 
 const COVERAGE_NOTES: Record<CoverageMark, string> = {
-  "†": "Estimate covers 50–75% of the population.",
-  "‡": "Estimate covers less than 50% of the population.",
+  "†": "This estimate covers 50–75% of the population.",
+  "‡": "This estimate covers less than 50% of the population.",
 };
 
 // Info panel for the selected country, or the OECD average when no country is selected. It follows
@@ -130,6 +131,7 @@ export default function CountryPanel() {
             ? "Not ranked (no data)"
             : `#${rankIndex + 1} of ${rankedCountries.length} for ${RANK_TEXT[activeIndicator]}`}
       </p>
+      <CountryWarning />
 
       {PANEL_ROWS.map((row) => (
         <div key={row.title} className="panel-row">
@@ -142,7 +144,6 @@ export default function CountryPanel() {
         {coverageMarks.map((mark) => (
           <li key={mark}>{mark} {COVERAGE_NOTES[mark]}</li>
         ))}
-        {participant?.caution && <li>Caution: PISA sampling standards not met.</li>}
         <li>± is the 95% margin of error.</li>
       </ul>
     </section>
