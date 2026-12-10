@@ -566,9 +566,13 @@ function mapRows(country_rows: CountryRows, parse: (row: Row) => object) {
 // value in the first column, S.E. in the second, and coverage flag in the third.
 const readEstimate = (row: Row, column: string) => {
   const i = XLSX.utils.decode_col(column)
+  const se = num(row[XLSX.utils.encode_col(i + 1)])
   return {
-    value: num(row[column]),
-    se: num(row[XLSX.utils.encode_col(i + 1)]),
+    // Only read the value if the S.E. is also present.
+    // For example, the Philippines' upper-secondary has two such cases:
+    // Tables 55 and 59 of xmra2f.xlsx, % never using chatbots/never use to learn in upper-secondary.
+    value: se === null ? null : num(row[column]),
+    se,
     coverage: flag(row[XLSX.utils.encode_col(i + 2)]),
   }
 }
