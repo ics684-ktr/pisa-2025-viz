@@ -49,7 +49,7 @@ export default function IndicatorScatter() {
     const xs = points.map((d) => d.x);
     const ys = points.map((d) => d.y);
     const result = pcorrtest(xs, ys);
-    const r = result.statistic;
+    const r = result.pcorr;
     return { n: xs.length, r, r2: r * r, p: result.pValue };
   }, [points]);
 
