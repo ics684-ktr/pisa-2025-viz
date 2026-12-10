@@ -3,15 +3,21 @@ import Countries from "@/countries_coordinates.json";
 import type { Iso3 } from "@/data";
 
 /* Places Plotly's world map doesn't draw: too small at its default resolution,
-or (Kosovo) not on its map at all. We show these as dots instead.
-Positions are the label points (LABEL_Y, LABEL_X) from Natural Earth's 1:50m
-Admin 0 countries, version 5.1.1: https://www.naturalearthdata.com */
+or (Kosovo) not on its map at all, as well as the ones that have too little coverage to be
+properly represented by the full country's outline. We show these as dots instead.
+These positions, except TJK, IRQ, and CHN, are the label points (LABEL_Y, LABEL_X) from
+Natural Earth's 1:50m Admin 0 countries, version 5.1.1: https://www.naturalearthdata.com */
 export const DOT_POSITIONS: Partial<Record<Iso3, { lat: number; lon: number }>> = {
   HKG: { lat: 22.448829, lon: 114.097769 },
   MAC: { lat: 22.129735, lon: 113.556038 },
   SGP: { lat: 1.366587, lon: 103.816925 },
   MLT: { lat: 35.892886, lon: 14.433005 },
   XKX: { lat: 42.593587, lon: 20.860719 },
+
+  // Coordinates of Dushanbe, Kurdistan, and Jiangsu respectively, all sourced from latlong.net.
+  TJK: { lat: 38.560013, lon: 68.780777 },
+  IRQ: { lat: 36.410339, lon: 44.387196 },
+  CHN: { lat: 33.140171, lon: 119.788925 },
 };
 
 //Find and return the selected country's coordinates

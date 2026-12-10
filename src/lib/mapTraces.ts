@@ -91,7 +91,7 @@ function scoreStyle(
     formatMargin: (margin) => `${margin.toFixed(0)}`,
     colorAxis: () => {
       const OECDAverage = Indicators[subject].oecd_average.value;
-      const { cmin, cmax } = scaleAroundAverage(OECDAverage, 175);
+      const { cmin, cmax } = scaleAroundAverage(OECDAverage, 150);
       return {
         colorscale: "Portland",
         cmin,
@@ -258,6 +258,10 @@ export function baseTraces(
   const { withData, withoutData } = splitByData(estimates);
   const asShapes = withData.filter((code) => !isDot(code));
   const asDots = withData.filter((code) => isDot(code));
+  // Dot places without data stay dots (grey), not shapes: some have no shape at all, and for the ones
+  // that cover only part of their country (e.g. Dushanbe) the shape would be the whole country.
+  const noDataShapes = withoutData.filter((code) => !isDot(code));
+  const noDataDots = withoutData.filter((code) => isDot(code));
 
   /* The text that shows when you hover over a country. */
   function hoverText(code: Iso3): string {
@@ -283,15 +287,31 @@ export function baseTraces(
       name: style.noData.legend,
       showlegend: true,
       locationmode: "ISO-3",
-      locations: withoutData,
-      z: withoutData.map(() => 0),
+      locations: noDataShapes,
+      z: noDataShapes.map(() => 0),
       colorscale: [
         [0, COLORS.noData],
         [1, COLORS.noData],
       ],
       showscale: false,
       marker: { line: { color: COLORS.surface, width: 0.5 } },
-      hovertext: withoutData.map(hoverText),
+      hovertext: noDataShapes.map(hoverText),
+      hovertemplate: HOVER_TEMPLATE,
+    },
+    {
+      type: "scattergeo",
+      name: "Small places without data",
+      mode: "markers",
+      lat: noDataDots.map((code) => DOT_POSITIONS[code]?.lat ?? null),
+      lon: noDataDots.map((code) => DOT_POSITIONS[code]?.lon ?? null),
+      customdata: noDataDots.map((code) => code),
+      marker: {
+        size: 9,
+        color: COLORS.noData,
+        line: { color: COLORS.textSecondary, width: 1 },
+      },
+      showlegend: false,
+      hovertext: noDataDots.map(hoverText),
       hovertemplate: HOVER_TEMPLATE,
     },
     {
