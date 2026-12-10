@@ -485,7 +485,7 @@ height with the labels filling it and centred, so the white pill sits evenly in 
   font-size: 0.75rem;
 }
 
-/* A checkbox with its label, in a chart's control row. */
+/* A checkbox with its label, in a chart's striped list of options under the plot (.stats-list). */
 .chart-toggle {
   display: inline-flex;
   align-items: center;
@@ -499,6 +499,12 @@ height with the labels filling it and centred, so the white pill sits evenly in 
 .chart-toggle input {
   margin: 0;
   accent-color: var(--accent);
+}
+
+/* A checkbox that doesn't apply right now, e.g. "OECD average" when no country is selected. */
+.chart-toggle:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
 }
 
 /* InfoTip: a small "i" button that shows an explanation on hover or keyboard focus. InfoTip puts a
@@ -1126,7 +1132,8 @@ off with "…" when the sidebar is narrow), and the button lines up with the sel
   min-height: 0;
 }
 
-/* The fitted line and statistics toggles, one per line under the plot, values on the right. */
+/* A chart's checkboxes, one per line under the plot, in alternating row colours: the scatter's fitted line and
+statistics (values on the right), and the other charts' options (ChartToggles). */
 .stats-list {
   display: grid;
   gap: 2px;
@@ -1156,9 +1163,8 @@ off with "…" when the sidebar is narrow), and the button lines up with the sel
 
 /* ---------- outcomes by AI use ---------- */
 
-/* The outcome dropdown (its label above it), raw/adjusted switch and error bars checkbox. */
-.outcomes-chart__controls,
-.breakdown-chart__controls {
+/* The outcome dropdown (its label above it) and raw/adjusted switch. The checkboxes are under the plot. */
+.outcomes-chart__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end; /* the outcome's label sits above its select, so the other controls line up with the select */
@@ -1193,29 +1199,6 @@ off with "…" when the sidebar is narrow), and the button lines up with the sel
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
-}
-
-.outcomes-chart__toggle,
-.breakdown-chart__toggle {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.outcomes-chart__toggle input,
-.breakdown-chart__toggle input {
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-/* The breakdown chart's OECD toggle, when no country is selected (the OECD average is then the chart itself). */
-.breakdown-chart__toggle.is-disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .outcomes-chart__plot {

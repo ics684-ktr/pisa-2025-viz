@@ -6,6 +6,7 @@ import { Participants, ByAIUseFrequency, AI_PURPOSES, FREQUENCIES, type OutcomeK
 import { useSelectedCountry } from "@/hooks/useSelectedCountry";
 import { useMapSettings } from "@/hooks/useMapSettings";
 import ButtonGroup from "@/components/ButtonGroup";
+import ChartToggles from "@/components/ChartToggles";
 import { useChartSettings } from "@/hooks/useChartSettings";
 import { capitalize } from "@/lib/format";
 
@@ -51,9 +52,10 @@ const EMPHASIS_STYLES: Record<Emphasis, {
 type ChartSettings = {
   errorBars: boolean;
   adjusted: boolean; // science only: after accounting for socio-economic status
+  oecd: boolean; // the OECD average's lines behind a selected country's
 };
 
-const DEFAULT_SETTINGS: ChartSettings = { errorBars: true, adjusted: false };
+const DEFAULT_SETTINGS: ChartSettings = { errorBars: true, adjusted: false, oecd: false };
 
 function placeName(country: Iso3 | null): string {
   return country ? Participants[country].name : "OECD average";
@@ -93,6 +95,7 @@ function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emph
     type: "scatter",
     name: capitalize(purpose),
     uid: purpose,
+    legendgroup: purpose, // hiding a purpose in the legend also hides its OECD line
     legendrank: AI_PURPOSES.indexOf(purpose), // the legend keeps AI_PURPOSES' order, whatever order traces are drawn in
     x: [...FREQUENCIES], // a mutable copy: Plotly's types don't take readonly arrays
     y: points.map(p => p.value),
@@ -112,6 +115,34 @@ function getOutcomeTrace(outcome: OutcomeKey, purpose: AIPurpose, emphasis: Emph
       line: { color: "#fff", width: 1.5 }, // a white ring separates the dots where lines cross
     },
     line: { width: style.lineWidth, color },
+  };
+}
+
+/* One purpose's OECD average, drawn faded and dotted behind a selected country's line: the same colour, no error
+bars, and no legend entry of its own (it shares its purpose's, so hiding the purpose hides it too). */
+function getOECDTrace(outcome: OutcomeKey, purpose: AIPurpose, settings: ChartSettings): Data {
+  const purposeData = ByAIUseFrequency[outcome].purposes[purpose];
+  const byFrequency = (settings.adjusted && purposeData.adjusted) || purposeData.raw;
+  const { color } = PURPOSES[purpose];
+
+  return {
+    type: "scatter",
+    name: `${capitalize(purpose)} (OECD average)`,
+    uid: `oecd-${purpose}`,
+    legendgroup: purpose,
+    showlegend: false,
+    x: [...FREQUENCIES],
+    y: FREQUENCIES.map(frequency => byFrequency[frequency].oecd_average.value),
+    hovertext: FREQUENCIES.map(frequency =>
+      [
+        `<b>${purposeData.label}</b>`,
+        byFrequency[frequency].label,
+        `OECD average: ${formatValue(outcome, byFrequency[frequency].oecd_average.value)}`,
+      ].join("<br>")),
+    hovertemplate: "%{hovertext}<extra></extra>",
+    opacity: 0.45,
+    marker: { size: 5, color },
+    line: { width: 1.5, color, dash: "dot" },
   };
 }
 
@@ -163,9 +194,18 @@ export default function OutcomesByAIUse() {
     const emphasis = (purpose: AIPurpose): Emphasis =>
       !highlighted ? "normal" : purpose === highlighted ? "highlighted" : "dimmed";
 
-    // Plotly draws traces in order, so the highlighted one goes last to sit on top of the others.
+    /* The OECD average's lines, when switched on and a country is selected (otherwise the chart already shows the
+    OECD average). When the map highlights a purpose, only that purpose's: the other lines are dimmed context. */
+    const oecdPurposes = settings.oecd && selectedCountry
+      ? AI_PURPOSES.filter(purpose => !highlighted || purpose === highlighted)
+      : [];
+
+    // Plotly draws traces in order: the OECD lines go first, behind; the highlighted purpose goes last, on top.
     const drawOrder = [...AI_PURPOSES.filter(purpose => purpose !== highlighted), ...(highlighted ? [highlighted] : [])];
-    return drawOrder.map(purpose => getOutcomeTrace(outcome, purpose, emphasis(purpose), settings, selectedCountry));
+    return [
+      ...oecdPurposes.map(purpose => getOECDTrace(outcome, purpose, settings)),
+      ...drawOrder.map(purpose => getOutcomeTrace(outcome, purpose, emphasis(purpose), settings, selectedCountry)),
+    ];
   }, [activeIndicator, outcome, settings, selectedCountry]);
 
   const adjusted = settings.adjusted && hasAdjusted(outcome);
@@ -189,13 +229,13 @@ export default function OutcomesByAIUse() {
         <label className="axis-label">
           Outcome:
           <select value={outcome} onChange={e => selectOutcome(e.target.value)}>
-            <optgroup label="Scores">
+            <optgroup label="Mean scores">
               <option value="science">Science</option>
-              <option disabled>Mathematics</option>
+              <option disabled>Math</option>
               <option disabled>Reading</option>
               <option disabled>Computational problem-solving</option>
             </optgroup>
-            <optgroup label="Attitudes">
+            <optgroup label="Student attitudes">
               <option value="help_seeking">Self-regulated help seeking</option>
               <option value="curiosity">Curiosity</option>
               <option value="likes_learning">% who like learning new things</option>
@@ -215,14 +255,6 @@ export default function OutcomesByAIUse() {
             disabled={!hasAdjusted(outcome)}
           />
         </div>
-        <label className="outcomes-chart__toggle">
-          <input
-            type="checkbox"
-            checked={settings.errorBars}
-            onChange={e => updateSettings({ errorBars: e.target.checked })}
-          />
-          95% error bars
-        </label>
       </div>
       <div className="outcomes-chart__plot">
         <Plot
@@ -233,6 +265,21 @@ export default function OutcomesByAIUse() {
           style={{ width: "100%", height: "100%" }}
         />
       </div>
+      <ChartToggles
+        toggles={[
+          {
+            label: "95% error bars",
+            checked: settings.errorBars,
+            onChange: errorBars => updateSettings({ errorBars })
+          },
+          {
+            label: "OECD average (dotted)",
+            checked: settings.oecd || !selectedCountry,
+            onChange: oecd => updateSettings({ oecd }),
+            disabled: !selectedCountry,
+          },
+        ]}
+      />
     </section>
   );
 }

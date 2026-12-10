@@ -22,7 +22,7 @@ const SECTIONS: {
       ],
     },
     {
-      label: "Scores",
+      label: "Mean scores",
       measures: [
         { key: "SCIENCE_SCORES", name: "Science" },
         { key: "MATHEMATICS_SCORES", name: "Math" },
